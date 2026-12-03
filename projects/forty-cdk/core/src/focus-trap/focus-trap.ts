@@ -12,6 +12,7 @@ import {
   leavesTabSequence,
   queryFocusableCandidates,
 } from './focusable-candidate';
+import { runInitialFocusMove } from './initial-focus-move';
 import { fortyWarn } from '../errors/errors';
 import { MODAL_EXEMPT_ATTRIBUTE, MODAL_PEER_ATTRIBUTE } from '../host-attributes/modal-attributes';
 
@@ -178,7 +179,10 @@ export class FocusTrap {
       return;
     }
 
-    const initial = options.initialFocus ?? 'first';
+    runInitialFocusMove(() => this.#moveInitialFocus(options.initialFocus ?? 'first'));
+  }
+
+  #moveInitialFocus(initial: 'first' | 'container' | HTMLElement): void {
     if (initial === 'first') {
       const first = findFirstFocusable(this.#container);
       if (first) {
