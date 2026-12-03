@@ -17,8 +17,8 @@ import { ERROR_CODE_AREAS, ERROR_CODE_INDEX } from '../doc/error-codes';
         the console said.
       </p>
       <p class="hint">
-        A value in braces, like <code>{{ placeholder }}</code
-        >, is filled in when the message is reported.
+        A value in braces, like <code>{{ placeholder }}</code>, is filled in when the message is
+        reported.
       </p>
       <p class="hint">
         To keep one misconfigured primitive from taking down the view it renders in, wrap it in an

@@ -180,21 +180,6 @@ function toVirtualItem(item: CoreVirtualItem): VirtualItem {
 
 type OffsetObserver = CoreVirtualizerOptions<HTMLElement, HTMLElement>['observeElementOffset'];
 
-type ScrollWriter = CoreVirtualizerOptions<HTMLElement, HTMLElement>['scrollToFn'];
-
-const scrollInWritingDirection: ScrollWriter = (offset, scrollOptions, instance) => {
-  const { horizontal, isRtl } = instance.options;
-  if (!horizontal || !isRtl) {
-    elementScroll(offset, scrollOptions, instance);
-    return;
-  }
-  elementScroll(
-    -offset,
-    { ...scrollOptions, adjustments: -(scrollOptions.adjustments ?? 0) },
-    instance,
-  );
-};
-
 function readElementOffset(
   instance: Virtualizer<HTMLElement, HTMLElement>,
   element: HTMLElement,
@@ -306,7 +291,7 @@ export function injectVirtualizer(options: VirtualizerOptions): ForVirtualizer {
     overscan,
     horizontal,
     scrollMargin: 0,
-    scrollToFn: scrollInWritingDirection,
+    scrollToFn: elementScroll,
     observeElementRect,
     observeElementOffset: observeOffsetAcrossReattach,
     onChange: () => notify.set(0),

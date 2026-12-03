@@ -64,10 +64,9 @@ const SEED_TAGS = ['design', 'engineering', 'marketing', 'product', 'sales'] as 
     </div>
 
     <p class="ca-hint">
-      Selected: <strong>{{ value().at(0) ?? '—' }}</strong
-      >. Type a name that isn't in the list and the <em>Create</em> action appears at the top —
-      <kbd>Tab</kbd> reaches it without walking the options, and activating it never touches
-      <code>value()</code> until your handler decides to.
+      Selected: <strong>{{ value().at(0) ?? '—' }}</strong>. Type a name that isn't in the list and
+      the <em>Create</em> action appears at the top — <kbd>Tab</kbd> reaches it without walking the
+      options, and activating it never touches <code>value()</code> until your handler decides to.
     </p>
   `,
   styles: `
