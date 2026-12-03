@@ -3,6 +3,7 @@ import {
   createPressFocus,
   hostDescribedBy,
   hostId,
+  isInitialFocusMove,
   isNonTouchPointer,
   registerHandle,
 } from 'forty-cdk/core';
@@ -35,7 +36,10 @@ import {
  * a pointer press on the trigger (mouse, pen, or touch): hover already covers
  * pointer users, so pointer-induced focus is ignored. A press that does not
  * focus the trigger (a `<button>` in macOS Safari, a toolbar preventing
- * `mousedown`) leaves a later keyboard focus opening it as usual.
+ * `mousedown`) leaves a later keyboard focus opening it as usual. The initial
+ * focus a dialog, drawer, popover or other overlay moves onto the trigger as it
+ * opens does not open the tooltip either; a later focus move inside the overlay
+ * does.
  *
  * This makes a touch tap a no-op on both the hover-open and the focus-open
  * paths, because a tap is not a hover and the APG flags hover-tooltips as
@@ -150,7 +154,7 @@ export class ForTooltipTrigger {
   }
 
   private onFocus(): void {
-    if (this.#pressFocus.consume() || !this.canOpen()) {
+    if (this.#pressFocus.consume() || isInitialFocusMove() || !this.canOpen()) {
       return;
     }
     this.#enter().focusTrigger();

@@ -22,6 +22,7 @@ import {
   ModalOwnedRegions,
   resolveActiveElement,
   ReturnFocusResolver,
+  runInitialFocusMove,
   type VetoableEvent,
   type VetoableNativeEvent,
 } from 'forty-cdk/core';
@@ -365,8 +366,12 @@ export function injectModalShell(config: ModalShellConfig): ModalShellHandle {
           preventInitialFocus: true,
           returnFocus: returnFocusTarget,
         });
-        if (!skipInitialFocus && !moveCfg.move()) {
-          focusTrap.container.focus();
+        if (!skipInitialFocus) {
+          runInitialFocusMove(() => {
+            if (!moveCfg.move()) {
+              focusTrap.container.focus();
+            }
+          });
         }
       } else {
         focusTrap.activate({
@@ -387,17 +392,19 @@ export function injectModalShell(config: ModalShellConfig): ModalShellHandle {
       );
       if (!skipInitialFocus) {
         const el = focusTrap.container;
-        if (moveCfg) {
-          if (!moveCfg.move()) {
+        runInitialFocusMove(() => {
+          if (moveCfg) {
+            if (!moveCfg.move()) {
+              (findFirstFocusable(el) ?? el).focus();
+            }
+          } else if (markedTarget) {
+            markedTarget.focus();
+          } else if (literalFocus === 'container') {
+            el.focus();
+          } else {
             (findFirstFocusable(el) ?? el).focus();
           }
-        } else if (markedTarget) {
-          markedTarget.focus();
-        } else if (literalFocus === 'container') {
-          el.focus();
-        } else {
-          (findFirstFocusable(el) ?? el).focus();
-        }
+        });
       }
     }
   };

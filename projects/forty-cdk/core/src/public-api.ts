@@ -240,6 +240,7 @@ export {
   stepFocusableCycle,
 } from './focus-trap/focusable-candidate';
 export { injectHasFocusableContent } from './focus-trap/focusable-content';
+export { isInitialFocusMove, runInitialFocusMove } from './focus-trap/initial-focus-move';
 export { ReturnFocusResolver } from './focus-trap/return-focus';
 export { FormUiControlBase } from './form-ui-control/form-ui-control-base';
 export { injectHiddenInput } from './form-ui-control/hidden-input';

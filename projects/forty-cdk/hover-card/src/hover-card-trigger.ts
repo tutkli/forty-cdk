@@ -1,5 +1,10 @@
 import { Directive, ElementRef, inject, input } from '@angular/core';
-import { createPressFocus, isNonTouchPointer, registerHandle } from 'forty-cdk/core';
+import {
+  createPressFocus,
+  isInitialFocusMove,
+  isNonTouchPointer,
+  registerHandle,
+} from 'forty-cdk/core';
 
 import {
   type ForHoverCardContext,
@@ -21,7 +26,8 @@ import {
  * that a tap induces is ignored too — only keyboard focus (focus that does not
  * follow a pointer press on the trigger) opens the card, and a press that does
  * not focus the trigger leaves a later keyboard focus opening it as usual.
- * Because the trigger must already convey full
+ * The initial focus a dialog, drawer, popover or other overlay moves onto the
+ * trigger as it opens does not open the card either. Because the trigger must already convey full
  * meaning on its own, touch / keyboard-only users miss nothing when the
  * preview stays closed, and keyboard focus is the touch-accessible way to
  * reveal it. This mirrors `ForTooltipTrigger`.
@@ -127,7 +133,7 @@ export class ForHoverCardTrigger {
   }
 
   private onFocus(): void {
-    if (this.#pressFocus.consume() || !this.canOpen()) {
+    if (this.#pressFocus.consume() || isInitialFocusMove() || !this.canOpen()) {
       return;
     }
     this.#enter().focusTrigger();

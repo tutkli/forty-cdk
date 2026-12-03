@@ -9,6 +9,7 @@ import {
   leavesTabSequence,
   resolveActiveElement,
   resolveEventTarget,
+  runInitialFocusMove,
   type VetoableNativeEvent,
 } from 'forty-cdk/core';
 import {
@@ -345,21 +346,23 @@ export function injectOverlayShell(config: OverlayShellConfig): OverlayShell {
       }
       const marked = focusCfg.target?.() ?? null;
       const move = focusCfg.move;
-      if (marked !== null && isInitialFocusTarget(marked, el)) {
-        marked.focus();
-      } else if (move === 'first') {
-        (findFirstFocusable(el) ?? el).focus();
-      } else if (move === 'container') {
-        el.focus();
-      } else {
-        // Primitive-owned focus algorithm (Menu's first/last item, Select's
-        // selected option, etc.). Returns true on success; on miss we fall
-        // back to the host so keyboard users land somewhere predictable.
-        const moved = move();
-        if (!moved) {
+      runInitialFocusMove(() => {
+        if (marked !== null && isInitialFocusTarget(marked, el)) {
+          marked.focus();
+        } else if (move === 'first') {
+          (findFirstFocusable(el) ?? el).focus();
+        } else if (move === 'container') {
           el.focus();
+        } else {
+          // Primitive-owned focus algorithm (Menu's first/last item, Select's
+          // selected option, etc.). Returns true on success; on miss we fall
+          // back to the host so keyboard users land somewhere predictable.
+          const moved = move();
+          if (!moved) {
+            el.focus();
+          }
         }
-      }
+      });
     }
   };
 

@@ -225,7 +225,7 @@ For an **instant, unconditional** open or close that ignores the delays and ever
 
 ## Keyboard
 
-- **Tab** to the trigger → opens the card after `openDelay`. The scroll that brings an off-screen trigger into view does not cancel it.
+- **Tab** to the trigger → opens the card after `openDelay`. The scroll that brings an off-screen trigger into view does not cancel it. The focus a dialog, drawer or popover moves onto the trigger as it opens does not open the card; a later Tab to it does.
 - **Blur** (Tab away) → closes the card after `closeDelay`.
 - **Escape** while open → closes immediately, regardless of where focus currently lives (trigger, portaled content, or an unrelated element). Routed through a document-level dismissible layer that is active only while the card is open. Call `preventDefault()` on the `(escapeKeyDown)` output to keep it open. When focus is inside the card, it returns to the trigger, and the card stays closed until the trigger is hovered or focused again.
 - **Escape** while an open is pending (the trigger is hovered or focused but `openDelay` has not elapsed) → cancels it, so the card does not appear. An Escape that ends an IME composition does not.
