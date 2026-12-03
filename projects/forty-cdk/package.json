@@ -28,10 +28,10 @@
   "license": "MIT",
   "author": "tutkli (https://github.com/tutkli)",
   "peerDependencies": {
-    "@angular/common": "^22.1.0",
-    "@angular/core": "^22.1.0",
-    "@angular/forms": "^22.1.0",
-    "@angular/platform-browser": "^22.1.0",
+    "@angular/common": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/forms": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
     "@internationalized/date": "^3.0.0"
   },
   "peerDependenciesMeta": {

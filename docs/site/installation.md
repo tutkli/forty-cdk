@@ -20,10 +20,10 @@ Three peers are required, and every other one is optional and unlocks a specific
 
 | Peer                        | Range     | Required | What it is for                                                                        |
 | --------------------------- | --------- | -------- | ------------------------------------------------------------------------------------- |
-| `@angular/core`             | `^22.1.0` | Yes      | Signals, standalone directives and DI, which the whole library is built on.           |
-| `@angular/common`           | `^22.1.0` | Yes      | `DOCUMENT`, platform checks and the SSR-safe branches every primitive takes.          |
-| `@angular/platform-browser` | `^22.1.0` | Yes      | `CssVarNamespacer`, so every `--for-*` property follows `provideCssVarNamespacing()`. |
-| `@angular/forms`            | `^22.1.0` | No       | Signal Forms. Needed by the form-control primitives, which bind with `[formField]`.   |
+| `@angular/core`             | `^22.3.2` | Yes      | Signals, standalone directives and DI, which the whole library is built on.           |
+| `@angular/common`           | `^22.3.2` | Yes      | `DOCUMENT`, platform checks and the SSR-safe branches every primitive takes.          |
+| `@angular/platform-browser` | `^22.3.2` | Yes      | `CssVarNamespacer`, so every `--for-*` property follows `provideCssVarNamespacing()`. |
+| `@angular/forms`            | `^22.3.2` | No       | Signal Forms. Needed by the form-control primitives, which bind with `[formField]`.   |
 | `@internationalized/date`   | `^3.0.0`  | No       | The calendar adapters behind `forty-cdk/internationalized-date`.                      |
 
 An optional peer you have not installed costs you nothing. Nothing outside the entry point that needs it imports it by value, so a bundle that never touches Signal Forms never resolves `@angular/forms`.
@@ -64,7 +64,7 @@ Six entry points are shared rather than per-primitive:
 
 ## Angular version support
 
-forty-cdk targets **Angular 22**: the peer range is `^22.1.0`, so an Angular 23 application needs a forty-cdk release built for it. Within that major the library tracks the latest minor. The library is pre-1.0, so a breaking change can land in a minor release. Pin the version you build against and read the [changelog](https://github.com/tutkli/forty-cdk/blob/main/CHANGELOG.md) before upgrading.
+forty-cdk targets **Angular 22**: the peer range is `^22.3.2`, so an Angular 23 application needs a forty-cdk release built for it. Within that major the library tracks the latest minor. The library is pre-1.0, so a breaking change can land in a minor release. Pin the version you build against and read the [changelog](https://github.com/tutkli/forty-cdk/blob/main/CHANGELOG.md) before upgrading.
 
 Two application-level requirements are worth stating, because both are properties of the library rather than settings you turn on:
 
