@@ -1235,8 +1235,7 @@ class GroupedHost {
         [attr.aria-label]="row.id === 1 ? 'Pinned row' : null"
         [textValue]="row.id === 2 ? 'Custom row' : null"
       >
-        <strong>{{ row.label }}</strong
-        ><span>today</span>
+        <strong>{{ row.label }}</strong><span>today</span>
       </div>
     </div>
   `,
