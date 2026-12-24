@@ -86,6 +86,7 @@ let railViewports = 0;
 let menuButtons = 0;
 let skipLinks = 0;
 let searchButtons = 0;
+let generatedMarks = 0;
 
 /**
  * The `localStorage` key the site persists the theme under, read from the source
@@ -320,6 +321,17 @@ function checkBuildDay(label, html) {
   if (marks > 0) {
     dated.push(`${label} (${marks})`);
   }
+}
+
+const GENERATED_MARK = /<[a-z][^>]*\sdata-for-generated="[^"]+"/gi;
+
+/**
+ * Counts the elements the library marked as carrying attributes it generated itself. The SSR specs
+ * cannot stand in for this: an application build replaces `ngServerMode` with a constant, the test
+ * bundle does not render under that constant, and a marker that is never written only shows here.
+ */
+function checkGeneratedMarks(html) {
+  generatedMarks += html.match(GENERATED_MARK)?.length ?? 0;
 }
 
 const APP_SHELL = /<div\b[^>]*\bclass="[^"]*\bapp-shell\b[^"]*"[^>]*>/i;
@@ -714,6 +726,7 @@ if (!existsSync(homeFile)) {
   checkContentFocus('(home)', homeHtml, null);
   checkSearchEntry('(home)', homeHtml);
   checkBuildDay('(home)', homeHtml);
+  checkGeneratedMarks(homeHtml);
   catalogued = checkLanding(homeHtml);
 }
 
@@ -735,6 +748,7 @@ for (const { path, title } of routes) {
   checkContentFocus(path, html, path);
   checkSearchEntry(path, html);
   checkBuildDay(path, html);
+  checkGeneratedMarks(html);
 }
 
 if (missing.length > 0) {
@@ -820,6 +834,14 @@ if (dated.length > 0) {
   );
 }
 
+if (generatedMarks === 0) {
+  fail(
+    'the prerendered output marks no element with data-for-generated, so a hydrating client reads ' +
+      "every attribute the library generated as the consumer's own and never updates it — " +
+      'isServerRender() in core/host-attributes/server-generated.ts answers false in this build',
+  );
+}
+
 if (currentLinks === 0 || railViewports === 0 || menuButtons === 0) {
   fail(
     `the prerendered output renders ${currentLinks} current rail link(s), ${railViewports} rail ` +
@@ -870,6 +892,7 @@ console.log(
     `with ${currentLinks} current rail link(s) carrying aria-current, ${railViewports} rail ` +
     `viewport(s) out of the tab order, ${menuButtons} navigation button(s) announcing their drawer, ` +
     `${skipLinks} skip link(s) opening the tab order onto their page's focusable <main> and ` +
-    `${searchButtons} search button(s) announcing their dialog and shortcut, and no page marking ` +
-    'the build day as today',
+    `${searchButtons} search button(s) announcing their dialog and shortcut, no page marking ` +
+    `the build day as today, and ${generatedMarks} element(s) marked with the attributes the ` +
+    'library generated',
 );
