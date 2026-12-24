@@ -8,12 +8,12 @@ import { effect } from '@angular/core';
 const SERVER_GENERATED_ATTRIBUTE = 'data-for-generated';
 
 /**
- * Whether a server render is running. Read off `globalThis`, where `@angular/platform-server` sets
- * it: the bare identifier is a build-time constant that a browser-targeted build, the test bundle
- * included, replaces with `false` even when it renders for the server.
+ * Whether a server render is running. Both reads are needed. An application build replaces the bare
+ * identifier with a constant and leaves the global unset; without one, or in the test bundle, where
+ * the constant is `false` even for a server render, `@angular/platform-server` sets the global.
  */
 function isServerRender(): boolean {
-  return globalThis.ngServerMode === true;
+  return (typeof ngServerMode !== 'undefined' && ngServerMode) || globalThis.ngServerMode === true;
 }
 
 /** Whether the server render wrote `name` on `element` on the library's behalf. */
