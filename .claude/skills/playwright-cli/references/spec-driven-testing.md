@@ -215,7 +215,7 @@ test.describe('Singing in and out', () => {
 
 Rules:
 
-- **One test per file.** File path, describe name, and test name come verbatim from the spec (minus the ordinal).
+- Add each scenario to the primitive's existing `<primitive>.e2e.ts`. Describe name and test name come verbatim from the spec (minus the ordinal).
 - Prefix each numbered step with a `// N. <step text>` comment before its actions.
 - Use the describe group name verbatim from the spec (no `1.` ordinal).
 - Import from `./fixtures` if the project has one; otherwise `@playwright/test`.
