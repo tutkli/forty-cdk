@@ -1,5 +1,7 @@
 import { untracked } from '@angular/core';
 
+import { authoredAttribute, markServerGenerated } from './server-generated';
+
 export interface DescribedByContribution {
   readonly consumer: string | null;
   write(): void;
@@ -19,7 +21,7 @@ export function contributeDescribedBy(
 ): DescribedByContribution {
   let owner = owners.get(element);
   if (!owner) {
-    owner = { consumer: element.getAttribute('aria-describedby') || null, sources: new Set() };
+    owner = { consumer: authoredAttribute(element, 'aria-describedby'), sources: new Set() };
     owners.set(element, owner);
   }
   const current = owner;
@@ -47,8 +49,13 @@ function writeDescribedBy(element: Element, owner: DescribedByOwner): void {
   }
   if (value === null) {
     element.removeAttribute('aria-describedby');
-  } else if (element.getAttribute('aria-describedby') !== value) {
+    return;
+  }
+  if (element.getAttribute('aria-describedby') !== value) {
     element.setAttribute('aria-describedby', value);
+  }
+  if (owner.consumer === null) {
+    markServerGenerated(element, 'aria-describedby');
   }
 }
 

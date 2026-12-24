@@ -1,6 +1,7 @@
 import { untracked } from '@angular/core';
 
 import { fortyWarn } from '../errors/errors';
+import { authoredAttribute, markServerGenerated } from './server-generated';
 
 /** An id-reference attribute whose value one owner replaces rather than composes. */
 export type ReplacedAttribute = 'aria-labelledby' | 'aria-errormessage';
@@ -45,7 +46,7 @@ export function claimReplacedAttribute(
   const registry = owners[name];
   let owner = registry.get(element);
   if (!owner) {
-    owner = { consumer: element.getAttribute(name) || null, claims: new Set(), warned: false };
+    owner = { consumer: authoredAttribute(element, name), claims: new Set(), warned: false };
     registry.set(element, owner);
   }
   const current = owner;
@@ -86,8 +87,13 @@ function writeReplaced(
   }
   if (value === null) {
     element.removeAttribute(name);
-  } else if (element.getAttribute(name) !== value) {
+    return;
+  }
+  if (element.getAttribute(name) !== value) {
     element.setAttribute(name, value);
+  }
+  if (owner.consumer === null) {
+    markServerGenerated(element, name);
   }
 }
 
