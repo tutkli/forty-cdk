@@ -240,6 +240,8 @@ It has to be its own file because the smoke suite's profile is the exact opposit
 - **`hydrate never` for any assertion about the dehydrated state, `hydrate when` for the one trigger a test fires.** Both are deterministic — a timer or viewport trigger would race the assertion instead of the DOM. The `hydrate when` expression reads a signal on the fixture, which `renderThenHydrate` hands back as `instance`.
 - **`settleHydration(appRef)` is the drain, and it must be awaited** (`forty-cdk/no-floating-flush` covers the name). It is the `ApplicationRef` counterpart of `flush(fixture)` — there is no `ComponentFixture` here — and `hydration.ts` joins `flush.ts` as the second file exempt from `forty-cdk/no-bare-whenstable`.
 
+`hydrated-attribute-adoption.spec.ts`, beside it, uses the same harness for the attribute seams: a value the library wrote on the server must keep following its signal once the client claims the element.
+
 A primitive does **not** owe this suite a fixture the way it owes the smoke suite one: what the four disclosure cases and the virtualized listbox case pin is the library-wide id-adoption contract, not per-primitive markup. Add a case here when a primitive introduces a _new kind_ of cross-piece reference (a registry-resolved id, an id cached outside the handle it names), because that is what the contract in `.claude/rules/conventions.md` is stated over.
 
 ### Every Angular runtime diagnostic fails the test that emitted it ([#1964](https://github.com/tutkli/forty-cdk/issues/1964))

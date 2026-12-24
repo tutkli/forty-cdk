@@ -1,5 +1,7 @@
 import { effect, ElementRef, inject, type Signal } from '@angular/core';
 
+import { isServerGenerated, markServerGenerated } from './server-generated';
+
 /**
  * Non-destructively reflects a `disabled` signal onto the host element's native
  * `disabled` attribute.
@@ -40,11 +42,12 @@ import { effect, ElementRef, inject, type Signal } from '@angular/core';
  */
 export function reflectDisabled(disabled: Signal<boolean>): void {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  let owned = false;
+  let owned = isServerGenerated(host, 'disabled');
   effect(() => {
     if (disabled()) {
       if (!host.hasAttribute('disabled')) {
         host.setAttribute('disabled', '');
+        markServerGenerated(host, 'disabled');
         owned = true;
       }
     } else if (owned) {

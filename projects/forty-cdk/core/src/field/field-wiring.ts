@@ -9,6 +9,7 @@ import {
   claimReplacedAttribute,
   type ReplacedAttributeClaim,
 } from '../host-attributes/replaced-attribute-owner';
+import { isServerGenerated, markServerGenerated } from '../host-attributes/server-generated';
 
 /**
  * A validation error a form control reports to its surrounding `[forField]`.
@@ -265,6 +266,9 @@ export function injectFieldWiring(handle: Omit<FieldControlHandle, 'host'> = {})
 
     if (!target.getAttribute('id')) {
       target.setAttribute('id', field.controlId());
+      markServerGenerated(target, 'id');
+      ownsId = true;
+    } else if (isServerGenerated(target, 'id')) {
       ownsId = true;
     }
     association?.write();

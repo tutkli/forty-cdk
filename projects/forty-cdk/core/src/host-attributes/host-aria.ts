@@ -3,6 +3,11 @@ import { computed, DestroyRef, effect, ElementRef, inject, type Signal } from '@
 import { fortyWarn } from '../errors/errors';
 import { composeIds, contributeDescribedBy } from './described-by-owner';
 import { claimReplacedAttribute } from './replaced-attribute-owner';
+import {
+  authoredAttribute,
+  isServerGenerated,
+  markServerGeneratedBinding,
+} from './server-generated';
 
 /**
  * Writes the `aria-labelledby` a piece exposes onto its host and returns it: the host element's
@@ -54,7 +59,10 @@ export function hostLabelledBy(fallback: () => string | null): Signal<string | n
  */
 export function hostAriaLabel(fallback: () => string | null): Signal<string | null> {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  const consumer = host.getAttribute('aria-label') || null;
+  const consumer = authoredAttribute(host, 'aria-label');
+  if (consumer === null) {
+    markServerGeneratedBinding(host, 'aria-label', fallback);
+  }
   const resolved = computed(() => consumer ?? fallback());
   if (typeof ngDevMode === 'undefined' || ngDevMode) {
     return warnOnRemovedBoundLabel(host, resolved);
@@ -70,7 +78,7 @@ function warnOnRemovedBoundLabel(
   host: HTMLElement,
   resolved: Signal<string | null>,
 ): Signal<string | null> {
-  let written: string | null = null;
+  let written = isServerGenerated(host, 'aria-label') ? host.getAttribute('aria-label') : null;
   let warned = false;
   return computed(() => {
     const value = resolved();
