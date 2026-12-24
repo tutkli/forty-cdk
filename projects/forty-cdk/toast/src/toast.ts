@@ -19,6 +19,7 @@ import {
 import { CssVarNamespacer } from '@angular/platform-browser';
 
 import {
+  cancelDefault,
   LiveAnnouncer,
   hostDescribedBy,
   hostLabelledBy,
@@ -475,7 +476,7 @@ export class ForToast implements ForToastContext {
     if (event.key !== 'Escape' || isImeComposing(event) || !this.dismissible()) {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
     this.requestClose('escape');
   }

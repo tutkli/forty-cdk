@@ -10,6 +10,7 @@ import {
 
 import {
   assertInputBound,
+  cancelDefault,
   hostAriaLabel,
   isUnset,
   registerHandle,
@@ -165,23 +166,23 @@ export class ForSliderThumb {
       case 'ArrowDown':
       case 'ArrowLeft':
       case 'ArrowRight':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.bumpAt(index, event.key as SliderArrowKey, false);
         return;
       case 'PageUp':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.bumpAt(index, 'PageUp', true);
         return;
       case 'PageDown':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.bumpAt(index, 'PageDown', true);
         return;
       case 'Home':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.setExtreme(index, 'min');
         return;
       case 'End':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.setExtreme(index, 'max');
         return;
       default:

@@ -14,6 +14,7 @@ import {
 import {
   assertVirtualizedSelectionFollowsFocusSupported,
   bucketedFind,
+  cancelDefault,
   Collection,
   createPointerHighlight,
   createVetoableNativeEvent,
@@ -657,7 +658,7 @@ export class ForTree<T = string> implements ForTreeContext<T>, ForTreeContainerC
     if (!this.#virtualized() || this.disabled()) return;
     const host = this.#host.nativeElement;
     if (this.multiple() && this.#isMultiSelectShortcut(event)) {
-      event.preventDefault();
+      cancelDefault(event);
       this.#virtualModel().rejectRangeSelect();
       return;
     }
@@ -665,7 +666,7 @@ export class ForTree<T = string> implements ForTreeContext<T>, ForTreeContainerC
       return;
     }
     if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activateActiveDescendant(event);
       return;
     }
@@ -674,7 +675,7 @@ export class ForTree<T = string> implements ForTreeContext<T>, ForTreeContainerC
       dir: this.dir(),
     });
     if (action === 'next' || action === 'prev' || action === 'first' || action === 'last') {
-      event.preventDefault();
+      cancelDefault(event);
       this.navigate(host, action);
       return;
     }
@@ -683,17 +684,17 @@ export class ForTree<T = string> implements ForTreeContext<T>, ForTreeContainerC
       dir: this.dir(),
     });
     if (intent === 'expand') {
-      event.preventDefault();
+      cancelDefault(event);
       this.expandOrEnter(host);
       return;
     }
     if (intent === 'collapse') {
-      event.preventDefault();
+      cancelDefault(event);
       this.collapseOrLeave(host);
       return;
     }
     if (event.key === '*') {
-      event.preventDefault();
+      cancelDefault(event);
       return;
     }
     this.handleTypeahead(event);

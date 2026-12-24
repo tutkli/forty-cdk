@@ -2,6 +2,7 @@ import { computed, DestroyRef, Directive, ElementRef, inject, input, model } fro
 import type { FormValueControl } from '@angular/forms/signals';
 
 import {
+  cancelDefault,
   reflectDisabled,
   reflectRequired,
   FormUiControlBase,
@@ -322,25 +323,25 @@ export class ForNumberInput
     }
     switch (event.key) {
       case 'ArrowUp':
-        event.preventDefault();
+        cancelDefault(event);
         this.increment();
         return;
       case 'ArrowDown':
-        event.preventDefault();
+        cancelDefault(event);
         this.decrement();
         return;
       case 'PageUp':
-        event.preventDefault();
+        cancelDefault(event);
         this.increment(this.#pageStep());
         return;
       case 'PageDown':
-        event.preventDefault();
+        cancelDefault(event);
         this.decrement(this.#pageStep());
         return;
       case 'Home': {
         const min = this.min();
         if (min !== undefined) {
-          event.preventDefault();
+          cancelDefault(event);
           this.#applyValue(min);
         }
         return;
@@ -348,7 +349,7 @@ export class ForNumberInput
       case 'End': {
         const max = this.max();
         if (max !== undefined) {
-          event.preventDefault();
+          cancelDefault(event);
           this.#applyValue(max);
         }
         return;

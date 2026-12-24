@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 
 import {
+  claimKey,
   hostButtonType,
   createVetoableEvent,
   emitVetoableEvent,
@@ -125,8 +126,7 @@ export class ForMenuRadioItem {
     // menu (Enter and click still close via native button activation).
     // preventDefault here suppresses the browser-synthesized click.
     if (event.key === ' ' && !this.effectiveDisabled()) {
-      event.preventDefault();
-      if (this.menu.handleTypeahead(event)) {
+      if (!claimKey(event) || this.menu.handleTypeahead(event)) {
         return;
       }
       this.group.select(this.value());

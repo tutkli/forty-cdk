@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 
 import {
+  cancelDefault,
   composedContains,
   fortyWarn,
   hostId,
@@ -288,7 +289,7 @@ export class ForContextMenuTrigger {
       return;
     }
     // Stop the browser from opening its own context menu on top of ours.
-    event.preventDefault();
+    cancelDefault(event);
     this.#openFromFocusedRect();
     if (this.ctx().open()) {
       this.#guardTrailingContextMenu();

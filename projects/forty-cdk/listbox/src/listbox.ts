@@ -15,6 +15,7 @@ import {
   accessibleTextContent,
   assertVirtualizedSelectionFollowsFocusSupported,
   bucketedFind,
+  cancelDefault,
   Collection,
   createPointerHighlight,
   firstEnabledHost,
@@ -648,7 +649,7 @@ export class ForListbox<T = string>
       return;
     }
     if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activateActiveDescendant();
       return;
     }
@@ -658,7 +659,7 @@ export class ForListbox<T = string>
       pageKeys: true,
     });
     if (action) {
-      event.preventDefault();
+      cancelDefault(event);
       this.#assertSelectionFollowsFocusSupported();
       this.#virtualModel().navigator().navigate(action);
       return;

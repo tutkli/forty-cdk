@@ -18,6 +18,7 @@ import { isPlatformBrowser } from '@angular/common';
 
 import {
   assertInputBound,
+  cancelDefault,
   isImeComposing,
   navigateFromRovingItem,
   registerHandle,
@@ -342,12 +343,12 @@ export class ForDraggable implements ForDraggableContext {
     const host = this.#host.nativeElement;
     if (this.lifted()) {
       if (event.key === ' ' || event.key === 'Enter') {
-        event.preventDefault();
+        cancelDefault(event);
         this.#list.drop();
         return;
       }
       if (event.key === 'Escape' && !isImeComposing(event)) {
-        event.preventDefault();
+        cancelDefault(event);
         event.stopPropagation();
         this.#list.cancel();
         return;
@@ -357,7 +358,7 @@ export class ForDraggable implements ForDraggableContext {
         dir: this.#list.dir(),
       });
       if (action) {
-        event.preventDefault();
+        cancelDefault(event);
         this.#list.moveLifted(action);
       }
       return;
@@ -373,7 +374,7 @@ export class ForDraggable implements ForDraggableContext {
       if (this.#liftGuard && !this.#liftGuard.canLiftOnKey(event, host)) {
         return;
       }
-      event.preventDefault();
+      cancelDefault(event);
       this.#list.lift(host);
       return;
     }

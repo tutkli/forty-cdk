@@ -11,6 +11,8 @@ import {
 
 import {
   assertInputBound,
+  cancelDefault,
+  claimKey,
   hostButtonType,
   adoptHostId,
   registerHandle,
@@ -260,19 +262,20 @@ export class ForMenubarTrigger extends AnchoredOverlayPositioningBase {
       return;
     }
     if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.#open('first');
+      if (claimKey(event)) {
+        this.#open('first');
+      }
       return;
     }
     const historyChord =
       isHistoryChord(event) && (event.key === 'ArrowLeft' || event.key === 'ArrowRight');
     if (event.key === axis.openFirstKey && !historyChord) {
-      event.preventDefault();
+      cancelDefault(event);
       this.#open('first');
       return;
     }
     if (event.key === axis.openLastKey) {
-      event.preventDefault();
+      cancelDefault(event);
       this.#open('last');
       return;
     }

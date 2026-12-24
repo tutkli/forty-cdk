@@ -817,6 +817,15 @@ The single exception is **Tabs panels**: it's idiomatic to keep all panels mount
 
 Form-value primitives (`Switch`, `Checkbox`, `RadioGroup`, `Listbox` selection, `Tabs` selection) keep `[(checked)]` / `[(value)]` — that's form state, not visibility, and the rule above doesn't apply.
 
+### A keyboard handler cancels through `cancelDefault` or `claimKey`
+
+With event replay on, Angular re-dispatches to the hydrated listeners a key pressed before hydration, and `event.preventDefault()` and `event.composedPath()` throw on that event. A handler that cancels before acting therefore loses the key. `core/event-replay` recognises the event by `eventPhase === 101` (Angular's `EventPhase.REPLAY`) and `forty-cdk/core` exports two functions, which `pnpm lint` requires in any function whose first parameter is `event: KeyboardEvent`:
+
+- **`cancelDefault(event)`** replaces `event.preventDefault()`. On a replayed event it still sets `defaultPrevented`, which nested handlers read to avoid acting twice.
+- **`claimKey(event)`** also returns whether to act, for a key the browser acts on by itself: `Enter` / `Space` on a host with a `(click)` listener, `Tab`, and `Backspace` in a text field. By the time of the replay the browser has fired the click, moved focus or edited the text, and the click is replayed too, so acting on the key as well would toggle twice. A key that lifts a drag or that no `(click)` duplicates uses `cancelDefault`.
+
+`resolveEventTarget` already falls back to `event.target` for a replayed event. The executable record is [`src/lib/ssr/event-replay.spec.ts`](../../projects/forty-cdk/src/lib/ssr/event-replay.spec.ts).
+
 ### Which `core` modules a new overlay composes ([#1729](https://github.com/tutkli/forty-cdk/issues/1729))
 
 The free-floating / trigger-anchored split above is the first fork; it does not say which of the overlay modules in `forty-cdk/core-overlay` and `forty-cdk/core-anchored` implement each side. Four questions settle it, and the first column of the table below is their combined answer: **is the surface free-floating or trigger-anchored**, **is it modal** (focus trap + scroll lock + inert siblings), **is it opened declaratively from a trigger or imperatively from an injectable**, and **does it carry a collection the overlay itself navigates**. Answer them first, then compose the row — do not read the modules and infer a combination from their JSDoc, which describes what each does rather than when it is the right choice.

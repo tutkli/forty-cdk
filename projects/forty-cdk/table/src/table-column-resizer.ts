@@ -17,6 +17,7 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 
 import {
+  cancelDefault,
   clamp,
   createPointerDragSession,
   type PointerDragSession,
@@ -372,7 +373,7 @@ export class ForTableColumnResizer {
     }
     const base = this.width() ?? this.#measureBaseWidth();
     const next = clamp(base + delta, this.min(), this.#upperBound());
-    event.preventDefault();
+    cancelDefault(event);
     if (next === this.width()) {
       return;
     }

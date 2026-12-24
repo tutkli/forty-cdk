@@ -12,6 +12,7 @@ import {
 import {
   accessibleTextContent,
   assertInputBound,
+  cancelDefault,
   registerHandle,
   hostId,
   injectPointerMove,
@@ -344,7 +345,7 @@ export class ForTreeItem<T = string> implements ForTreeItemContext<T> {
     const tree = this.#tree;
     if (this.effectiveDisabled()) {
       if (event.key === '*' && !tree.disabled()) {
-        event.preventDefault();
+        cancelDefault(event);
         tree.expandSiblings(host);
         return;
       }
@@ -359,7 +360,7 @@ export class ForTreeItem<T = string> implements ForTreeItemContext<T> {
         !event.altKey &&
         (event.key === 'a' || event.key === 'A')
       ) {
-        event.preventDefault();
+        cancelDefault(event);
         tree.selectAll();
         return;
       }
@@ -369,12 +370,12 @@ export class ForTreeItem<T = string> implements ForTreeItemContext<T> {
           dir: tree.dir(),
         });
         if (action === 'next' || action === 'prev') {
-          event.preventDefault();
+          cancelDefault(event);
           tree.extendByArrow(host, action);
           return;
         }
         if (event.key === ' ' || event.key === 'Spacebar') {
-          event.preventDefault();
+          cancelDefault(event);
           tree.selectRangeToFocused(host);
           return;
         }
@@ -385,12 +386,12 @@ export class ForTreeItem<T = string> implements ForTreeItemContext<T> {
       return;
     }
     if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
-      event.preventDefault();
+      cancelDefault(event);
       tree.activateItem(this, event);
       return;
     }
     if (event.key === '*') {
-      event.preventDefault();
+      cancelDefault(event);
       tree.expandSiblings(host);
       return;
     }
@@ -411,7 +412,7 @@ export class ForTreeItem<T = string> implements ForTreeItemContext<T> {
     if (intent === null) {
       return false;
     }
-    event.preventDefault();
+    cancelDefault(event);
     if (intent === 'expand') {
       tree.expandOrEnter(this.#host.nativeElement);
     } else {

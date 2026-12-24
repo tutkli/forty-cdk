@@ -17,6 +17,7 @@ import {
 
 import {
   arbitrateLiftPress,
+  cancelDefault,
   consumeUnmappedLiftedKey,
   createDragPreview,
   focusWhenMounted,
@@ -257,7 +258,7 @@ export class ForTreeNodeDrag<T = string> implements ForTreeNodeDragContext {
     if (!entry || entry.handle.disabled()) {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
     this.#lift(entry.handle.host, visible.indexOf(entry), visible, 'keyboard');
   }
@@ -268,7 +269,7 @@ export class ForTreeNodeDrag<T = string> implements ForTreeNodeDragContext {
       consumeUnmappedLiftedKey(event);
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
 
     if (action === 'cancel') {

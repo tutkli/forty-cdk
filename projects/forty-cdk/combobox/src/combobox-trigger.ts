@@ -1,6 +1,12 @@
 import { computed, Directive, ElementRef, inject, input } from '@angular/core';
 
-import { hostButtonType, hostId, reflectDisabled, registerHandle } from 'forty-cdk/core';
+import {
+  cancelDefault,
+  hostButtonType,
+  hostId,
+  reflectDisabled,
+  registerHandle,
+} from 'forty-cdk/core';
 import {
   COMBOBOX_TRIGGERS,
   type ForComboboxContext,
@@ -128,13 +134,13 @@ export class ForComboboxTrigger<T = unknown> {
       return;
     }
     if (event.key === 'ArrowDown') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activate();
       this.ctx().openOverlay('selected');
       return;
     }
     if (event.key === 'ArrowUp') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activate();
       this.ctx().openOverlay(this.ctx().value().length > 0 ? 'selected' : 'last');
     }

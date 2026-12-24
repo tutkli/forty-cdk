@@ -1,6 +1,6 @@
 import { computed, Directive, input, output } from '@angular/core';
 
-import { hostAriaLabel, hostButtonType } from 'forty-cdk/core';
+import { claimKey, hostAriaLabel, hostButtonType } from 'forty-cdk/core';
 
 import { injectTableCellTabIndex } from './cell-tab-index';
 import { injectTableContext, type TableSelectAllState } from './table-context';
@@ -85,8 +85,7 @@ export class ForTableSelectAll {
   }
 
   private onKeyDown(event: KeyboardEvent): void {
-    if (event.key === ' ' || event.key === 'Enter') {
-      event.preventDefault();
+    if ((event.key === ' ' || event.key === 'Enter') && claimKey(event)) {
       this.#toggle();
     }
   }

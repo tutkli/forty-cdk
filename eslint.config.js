@@ -4105,6 +4105,13 @@ module.exports = tseslint.config(
           message:
             'A static `type: "button"` host attribute is banned: it is invalid on a non-button host and a consumer `type="submit"` beats it. Use the `hostButtonType()` core seam host-bound as `\'[attr.type]\': \'buttonType()\'` (.claude/rules/conventions.md § "Forcing type=button").',
         },
+        // ---- A keydown may be a replayed one, whose `preventDefault()` throws ----
+        {
+          selector:
+            ':function[params.0.typeAnnotation.typeAnnotation.typeName.name="KeyboardEvent"] CallExpression[callee.object.name="event"][callee.property.name="preventDefault"]',
+          message:
+            'A keyboard handler must not call `event.preventDefault()`: Angular replays a key pressed before hydration and that call throws on it, so the action never runs. Use `cancelDefault(event)`, or `claimKey(event)` when the browser acts on the key too, from `forty-cdk/core`.',
+        },
         {
           selector:
             'TryStatement[handler][block.body.length=1] > .block CallExpression[callee.name="inject"]:not(:matches(ArrowFunctionExpression, FunctionExpression) > CallExpression)',

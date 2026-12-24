@@ -1,3 +1,5 @@
+import { isReplayedEvent } from '../event-replay/event-replay';
+
 /**
  * Resolves the element that actually holds focus, descending through open
  * shadow roots.
@@ -23,10 +25,11 @@ export function resolveActiveElement(root: DocumentOrShadowRoot): Element | null
  * checks. Prefers `composedPath()[0]` so a pointer-down / focus inside a shadow
  * tree reports the real originating node rather than the shadow host the event
  * was retargeted to. Falls back to `event.target` in environments without
- * `composedPath`.
+ * `composedPath` and for an event Angular replays after hydration, whose path is
+ * gone.
  */
 export function resolveEventTarget(event: Event): Node | null {
-  const path = event.composedPath?.();
+  const path = isReplayedEvent(event) ? null : event.composedPath?.();
   const first = path && path.length > 0 ? path[0] : null;
   return (first ?? event.target) as Node | null;
 }

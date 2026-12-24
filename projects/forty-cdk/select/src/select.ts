@@ -16,6 +16,7 @@ import type { FormValueControl } from '@angular/forms/signals';
 import {
   accessibleTextContent,
   assertVirtualizedSelectionFollowsFocusSupported,
+  cancelDefault,
   createPointerHighlight,
   injectHiddenInput,
   injectNativeFormResetToInitial,
@@ -788,7 +789,7 @@ export class ForSelect<T = string>
       return;
     }
     if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activateActiveDescendant();
       return;
     }
@@ -798,7 +799,7 @@ export class ForSelect<T = string>
       pageKeys: true,
     });
     if (action) {
-      event.preventDefault();
+      cancelDefault(event);
       this.#assertSelectionFollowsFocusSupported();
       this.#virtualModel().navigator().navigate(action);
       return;

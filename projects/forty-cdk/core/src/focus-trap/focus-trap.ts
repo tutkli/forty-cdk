@@ -15,6 +15,7 @@ import {
 import { runInitialFocusMove } from './initial-focus-move';
 import { fortyWarn } from '../errors/errors';
 import { MODAL_EXEMPT_ATTRIBUTE, MODAL_PEER_ATTRIBUTE } from '../host-attributes/modal-attributes';
+import { cancelDefault } from '../event-replay/event-replay';
 
 const INDEPENDENT_SURFACE_SELECTOR = `[${MODAL_EXEMPT_ATTRIBUTE}], [${MODAL_PEER_ATTRIBUTE}]`;
 
@@ -297,13 +298,13 @@ export class FocusTrap {
     const backward = event.shiftKey;
     const edges = findTabbableEdges(this.#container);
     if (leavesTabSequence(edges, active, backward)) {
-      event.preventDefault();
+      cancelDefault(event);
       (backward ? edges.last : edges.first)?.focus();
     }
   }
 
   #pullBack(event: KeyboardEvent, fromSurface: boolean): void {
-    event.preventDefault();
+    cancelDefault(event);
     const { first, last } = findTabbableEdges(this.#container);
     const target = fromSurface && event.shiftKey ? last : first;
     if (target) {

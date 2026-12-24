@@ -1,6 +1,8 @@
 import { computed, Directive, ElementRef, inject, type Signal } from '@angular/core';
 
 import {
+  cancelDefault,
+  claimKey,
   hostButtonType,
   registerHandle,
   hostId,
@@ -145,12 +147,13 @@ export class ForNavigationMenuTrigger {
     if (this.effectiveDisabled()) return;
     // Activation: Enter / Space toggle the disclosure.
     if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.menu.toggle(this.value());
+      if (claimKey(event)) {
+        this.menu.toggle(this.value());
+      }
       return;
     }
     if (event.key === 'Escape' && !isImeComposing(event) && this.isOpen()) {
-      event.preventDefault();
+      cancelDefault(event);
       event.stopPropagation();
       this.menu.close();
       this.#host.nativeElement.focus();
@@ -160,7 +163,7 @@ export class ForNavigationMenuTrigger {
     const openKey =
       orientation === 'horizontal' ? 'ArrowDown' : dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
     if (event.key === openKey && !isHistoryChord(event)) {
-      event.preventDefault();
+      cancelDefault(event);
       this.menu.scheduleOpen(this.value(), 'keyboard');
     }
   }

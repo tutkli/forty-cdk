@@ -1,6 +1,7 @@
 import { ElementRef, inject, signal, type Signal } from '@angular/core';
 
 import {
+  cancelDefault,
   injectPointerMove,
   isHoverCapablePointer,
   registerHandle,
@@ -113,7 +114,7 @@ export function createMenuItemInteraction(config: {
       }
       const action = resolveListNavigation(event, { orientation: 'vertical' });
       if (action) {
-        event.preventDefault();
+        cancelDefault(event);
         ctx.navigate(host, action);
         return true;
       }

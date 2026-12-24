@@ -10,7 +10,7 @@ import {
   output,
 } from '@angular/core';
 
-import { injectHostCarriesDragItem } from 'forty-cdk/core';
+import { claimKey, injectHostCarriesDragItem } from 'forty-cdk/core';
 import { eventFromInteractiveDescendant } from './interactive-descendant';
 import { injectTableContext } from './table-context';
 import { ForTableHeaderCell } from './table-header-cell';
@@ -191,8 +191,9 @@ export class ForTableSortHeader {
     if (draggableCanLift && (isSpace || this.#host.hasAttribute('data-dragging'))) {
       return;
     }
-    event.preventDefault();
-    this.activate();
+    if (claimKey(event)) {
+      this.activate();
+    }
   }
 
   #next(current: TableSortDirection): TableSortDirection {

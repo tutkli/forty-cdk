@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 import {
+  claimKey,
   hostButtonType,
   createVetoableEvent,
   emitVetoableEvent,
@@ -124,8 +125,7 @@ export class ForMenuCheckboxItem {
     // (Enter and click still close via native button activation). preventDefault
     // here suppresses the browser-synthesized click so the menu stays open.
     if (event.key === ' ' && !this.effectiveDisabled()) {
-      event.preventDefault();
-      if (this.ctx.handleTypeahead(event)) {
+      if (!claimKey(event) || this.ctx.handleTypeahead(event)) {
         return;
       }
       this.checked.update((v) => !v);

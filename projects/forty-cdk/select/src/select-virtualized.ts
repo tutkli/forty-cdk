@@ -1,6 +1,7 @@
 import { Directive, effect, input, numberAttribute, output } from '@angular/core';
 
 import {
+  cancelDefault,
   isRangeSelectShortcut,
   runVirtualizedNavigatorBridge,
   throwUnsupportedVirtualizedRangeSelect,
@@ -161,7 +162,7 @@ export class ForSelectVirtualized {
     ) {
       return false;
     }
-    event.preventDefault();
+    cancelDefault(event);
     throwUnsupportedVirtualizedRangeSelect({
       primitive: 'select',
       focusModel: 'DOM-focus',
