@@ -1,7 +1,9 @@
 import { Component, signal } from '@angular/core';
 
 import { ForButton } from 'forty-cdk/button';
+import { ForCombobox, ForComboboxInput, ForComboboxTrigger } from 'forty-cdk/combobox';
 import { ForDropdownMenu, ForDropdownMenuTrigger } from 'forty-cdk/dropdown-menu';
+import { ForField, ForLabel } from 'forty-cdk/field';
 import { ForMenuContent, ForMenuItem } from 'forty-cdk/menu';
 import { ForRadio, ForRadioGroup } from 'forty-cdk/radio-group';
 import { ForTabs, ForTabsContent, ForTabsList, ForTabsTrigger } from 'forty-cdk/tabs';
@@ -12,8 +14,13 @@ import { afterEachOverlayCleanup, hydrationHarness } from '../../test-utils';
   selector: 'for-event-replay',
   imports: [
     ForButton,
+    ForCombobox,
+    ForComboboxInput,
+    ForComboboxTrigger,
     ForDropdownMenu,
     ForDropdownMenuTrigger,
+    ForField,
+    ForLabel,
     ForMenuContent,
     ForMenuItem,
     ForRadio,
@@ -46,6 +53,14 @@ import { afterEachOverlayCleanup, hydrationHarness } from '../../test-utils';
     </div>
 
     <div forButton (click)="presses.set(presses() + 1)" data-testid="div-button">Press</div>
+
+    <div forField>
+      <label forLabel data-testid="combobox-label">Fruit</label>
+      <div forCombobox [(open)]="comboboxOpen">
+        <input forComboboxInput data-testid="combobox-input" />
+        <button forComboboxTrigger data-testid="combobox-trigger">Toggle</button>
+      </div>
+    </div>
   `,
 })
 class EventReplayFixture {
@@ -53,6 +68,7 @@ class EventReplayFixture {
   readonly tab = signal<string | null>('one');
   readonly menuOpen = signal(false);
   readonly presses = signal(0);
+  readonly comboboxOpen = signal(false);
 }
 
 function el(testid: string): HTMLElement {
@@ -64,7 +80,7 @@ function press(testid: string, key: string): void {
   el(testid).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 }
 
-describe('event replay — a key pressed before hydration', () => {
+describe('event replay — an interaction before hydration', () => {
   afterEachOverlayCleanup();
   const harness = hydrationHarness();
   const hydrateAfter = (beforeHydration: () => void) =>
@@ -93,5 +109,16 @@ describe('event replay — a key pressed before hydration', () => {
   it('activates a non-native button once', async () => {
     const { instance } = await hydrateAfter(() => press('div-button', 'Enter'));
     expect(instance.presses()).toBe(1);
+  });
+
+  it('opens a combobox from a press on its native label', async () => {
+    let forwarded: Element | null = null;
+    const { instance } = await hydrateAfter(() => {
+      const input = el('combobox-input');
+      input.addEventListener('click', () => (forwarded = input), { once: true });
+      el('combobox-label').click();
+    });
+    expect(forwarded).toBe(el('combobox-input'));
+    expect(instance.comboboxOpen()).toBe(true);
   });
 });
