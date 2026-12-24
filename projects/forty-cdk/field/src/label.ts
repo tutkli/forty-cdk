@@ -1,6 +1,7 @@
 import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 
 import {
+  cancelDefault,
   crossesInteractiveContent,
   hostStaticAttribute,
   preventPointerFocus,
@@ -92,7 +93,7 @@ export class ForLabel {
       return;
     }
     if (nativeControl) {
-      event.preventDefault();
+      cancelDefault(event);
     }
     this.ctx.clickControl();
   }
