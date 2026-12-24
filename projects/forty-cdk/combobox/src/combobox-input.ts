@@ -1,6 +1,8 @@
 import { computed, Directive, DOCUMENT, effect, ElementRef, inject } from '@angular/core';
 
 import {
+  cancelDefault,
+  claimKey,
   composedContains,
   foldTypeaheadText,
   injectNativeFormReset,
@@ -273,15 +275,16 @@ export class ForComboboxInput {
       const chips = this.ctx.chips();
       const last = chips[chips.length - 1];
       if (last) {
-        event.preventDefault();
-        last.host.focus();
+        if (claimKey(event)) {
+          last.host.focus();
+        }
         return;
       }
     }
 
     switch (event.key) {
       case 'ArrowDown':
-        event.preventDefault();
+        cancelDefault(event);
         if (!this.ctx.open()) {
           // Open with the natural extreme as the auto-highlight bias —
           // navigate('next') won't fire here because items aren't registered
@@ -294,7 +297,7 @@ export class ForComboboxInput {
         break;
 
       case 'ArrowUp':
-        event.preventDefault();
+        cancelDefault(event);
         if (!this.ctx.open()) {
           this.ctx.openFromExtreme('last');
         } else {
@@ -304,7 +307,7 @@ export class ForComboboxInput {
 
       case 'Home':
         if (this.ctx.open()) {
-          event.preventDefault();
+          cancelDefault(event);
           this.ctx.navigate('first');
         } else {
           this.#acceptCompletion();
@@ -313,7 +316,7 @@ export class ForComboboxInput {
 
       case 'End':
         if (this.ctx.open()) {
-          event.preventDefault();
+          cancelDefault(event);
           this.ctx.navigate('last');
         } else {
           this.#acceptCompletion();
@@ -327,21 +330,21 @@ export class ForComboboxInput {
 
       case 'PageUp':
         if (this.ctx.open()) {
-          event.preventDefault();
+          cancelDefault(event);
           this.ctx.navigate('first');
         }
         break;
 
       case 'PageDown':
         if (this.ctx.open()) {
-          event.preventDefault();
+          cancelDefault(event);
           this.ctx.navigate('last');
         }
         break;
 
       case 'Enter':
         if (this.ctx.open() && this.ctx.activateActive()) {
-          event.preventDefault();
+          cancelDefault(event);
         } else {
           this.#acceptCompletion();
         }
@@ -354,7 +357,7 @@ export class ForComboboxInput {
         // focus stays in the input — the Escape belongs to this input
         // and shouldn't bubble through nested layers before it sees it.
         if (this.ctx.open()) {
-          event.preventDefault();
+          cancelDefault(event);
           event.stopPropagation();
           this.ctx.emitEscapeKeyDown(event);
         }
@@ -364,8 +367,9 @@ export class ForComboboxInput {
         this.#acceptCompletion();
         if (this.ctx.open()) {
           if (this.ctx.hasEnabledActions()) {
-            event.preventDefault();
-            this.ctx.moveActionFocus(null, event.shiftKey ? 'prev' : 'next');
+            if (claimKey(event)) {
+              this.ctx.moveActionFocus(null, event.shiftKey ? 'prev' : 'next');
+            }
           } else if (!this.#insidePickerPanel()) {
             this.ctx.trigger()?.focus();
             this.ctx.closeOverlay('tab');

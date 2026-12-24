@@ -15,6 +15,7 @@ import type { RovingTabindex } from '../roving-tabindex/roving-tabindex';
 import { captureContent } from './editable-content';
 import type { SegmentEditorDelegate, SegmentType } from './segment-editor';
 import { unicodeDigitValue } from './unicode-digit';
+import { cancelDefault } from '../event-replay/event-replay';
 
 /**
  * The coordination surface a date / time root exposes to its segment children,
@@ -236,7 +237,7 @@ export abstract class ForDateTimeSegmentBase {
     const type = this.segment();
     const key = event.key;
     if (!isShortcutChord(event) && this.#typeCharacter(type, key)) {
-      event.preventDefault();
+      cancelDefault(event);
       return;
     }
     if (isHistoryChord(event) && isSegmentNavigationKey(key)) {
@@ -245,35 +246,35 @@ export abstract class ForDateTimeSegmentBase {
     const rtl = this.ctx.dir() === 'rtl';
     switch (key) {
       case 'ArrowUp':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.delegate.step(type, 1);
         return;
       case 'ArrowDown':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.delegate.step(type, -1);
         return;
       case 'ArrowRight':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.delegate.focusSibling(type, rtl ? -1 : 1);
         return;
       case 'ArrowLeft':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.delegate.focusSibling(type, rtl ? 1 : -1);
         return;
       case 'Home':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.delegate.goToBound(type, 'min');
         return;
       case 'End':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.delegate.goToBound(type, 'max');
         return;
       case 'Backspace':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.delegate.backspace(type);
         return;
       case 'Delete':
-        event.preventDefault();
+        cancelDefault(event);
         this.ctx.delegate.clear(type);
         return;
       default:

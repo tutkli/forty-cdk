@@ -10,6 +10,8 @@ import {
 } from '@angular/core';
 
 import {
+  cancelDefault,
+  claimKey,
   focusAfterPress,
   fortyError,
   hostButtonType,
@@ -163,8 +165,7 @@ export class ForComboboxAction {
         if (this.disabled()) {
           return;
         }
-        event.preventDefault();
-        if (!this.#isInert()) {
+        if (claimKey(event) && !this.#isInert()) {
           this.activate.emit();
         }
         break;
@@ -173,15 +174,16 @@ export class ForComboboxAction {
         if (!this.#ctx.open()) {
           return;
         }
-        event.preventDefault();
-        this.#ctx.moveActionFocus(this.id(), event.shiftKey ? 'prev' : 'next');
+        if (claimKey(event)) {
+          this.#ctx.moveActionFocus(this.id(), event.shiftKey ? 'prev' : 'next');
+        }
         break;
 
       case 'Escape':
         if (this.disabled() || isImeComposing(event)) {
           return;
         }
-        event.preventDefault();
+        cancelDefault(event);
         event.stopPropagation();
         this.#ctx.emitEscapeKeyDown(event);
         if (!this.#ctx.open() && this.#ctx.trigger() === null) {

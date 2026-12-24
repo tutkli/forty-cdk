@@ -12,6 +12,8 @@ import {
 
 import {
   assertInputBound,
+  cancelDefault,
+  claimKey,
   hostButtonType,
   accessibleTextContent,
   type DisabledRovingItemKeyOptions,
@@ -260,7 +262,7 @@ export class ForSelectOption<T = string> {
     if (this.#ctx.multiple()) {
       if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
         if (event.key === 'a' || event.key === 'A') {
-          event.preventDefault();
+          cancelDefault(event);
           this.#ctx.selectAll();
           return;
         }
@@ -268,20 +270,21 @@ export class ForSelectOption<T = string> {
 
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey) {
         if (event.key === 'Home') {
-          event.preventDefault();
+          cancelDefault(event);
           this.#ctx.selectFromCurrentToEdge(this.#host.nativeElement, 'first');
           return;
         }
         if (event.key === 'End') {
-          event.preventDefault();
+          cancelDefault(event);
           this.#ctx.selectFromCurrentToEdge(this.#host.nativeElement, 'last');
           return;
         }
       }
 
       if (event.shiftKey && event.key === ' ') {
-        event.preventDefault();
-        this.#ctx.selectRangeToFocused(this.#host.nativeElement);
+        if (claimKey(event)) {
+          this.#ctx.selectRangeToFocused(this.#host.nativeElement);
+        }
         return;
       }
 
@@ -291,7 +294,7 @@ export class ForSelectOption<T = string> {
           dir: this.#ctx.dir(),
         });
         if (rangeAction === 'next' || rangeAction === 'prev') {
-          event.preventDefault();
+          cancelDefault(event);
           this.#ctx.extendByArrow(this.#host.nativeElement, rangeAction);
           return;
         }

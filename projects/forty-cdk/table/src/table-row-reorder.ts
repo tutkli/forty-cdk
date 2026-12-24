@@ -22,6 +22,7 @@ import {
 } from 'forty-cdk/drag-drop';
 import {
   arbitrateLiftPress,
+  cancelDefault,
   consumeUnmappedLiftedKey,
   createKeyboardDragMediator,
   createPointerDragSession,
@@ -274,7 +275,7 @@ export class ForTableRowReorder {
     if (resolved === null || (!resolved.liftable && !this.#gridMode())) {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     if (!resolved.liftable) {
       return;
     }
@@ -285,13 +286,13 @@ export class ForTableRowReorder {
   #onLiftedKeydown(event: KeyboardEvent): void {
     const control = resolveLiftedDragControl(event);
     if (control === 'commit') {
-      event.preventDefault();
+      cancelDefault(event);
       event.stopPropagation();
       this.#commitActive();
       return;
     }
     if (control === 'cancel') {
-      event.preventDefault();
+      cancelDefault(event);
       event.stopPropagation();
       this.#cancelActive();
       return;
@@ -300,7 +301,7 @@ export class ForTableRowReorder {
       consumeUnmappedLiftedKey(event);
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
     this.#moveActive(event.key);
   }

@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 
 import {
+  cancelDefault,
   type WritingDirection,
   createPointerDragSession,
   type PointerDragSession,
@@ -324,14 +325,14 @@ export class ForPaneResizer {
       case 'Enter':
       case ' ':
         if (!this.collapsible()) return;
-        event.preventDefault();
+        cancelDefault(event);
         this.#toggleCollapsed();
         return;
       default:
         return;
     }
 
-    event.preventDefault();
+    cancelDefault(event);
     const current = this.value();
     if (next === current) {
       return;

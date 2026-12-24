@@ -2,6 +2,7 @@ import { computed, Directive, ElementRef, inject, input, type InputSignal } from
 
 import {
   assertInputBound,
+  cancelDefault,
   isHistoryChord,
   isImeComposing,
   isUnset,
@@ -121,7 +122,7 @@ export class ForComboboxChip<T = string> {
 
     switch (event.key) {
       case prevKey: {
-        event.preventDefault();
+        cancelDefault(event);
         const prev = chips[index - 1];
         if (prev) {
           prev.host.focus();
@@ -129,7 +130,7 @@ export class ForComboboxChip<T = string> {
         break;
       }
       case nextKey: {
-        event.preventDefault();
+        cancelDefault(event);
         const next = chips[index + 1];
         if (next) {
           next.host.focus();
@@ -145,7 +146,7 @@ export class ForComboboxChip<T = string> {
         if (isUnset(v) || this.ctx.readonly()) {
           break;
         }
-        event.preventDefault();
+        cancelDefault(event);
         const prev = chips[index - 1];
         const next = chips[index + 1];
         this.ctx.removeValue(v);
@@ -168,7 +169,7 @@ export class ForComboboxChip<T = string> {
         if (isImeComposing(event)) {
           return;
         }
-        event.preventDefault();
+        cancelDefault(event);
         if (this.ctx.open()) {
           event.stopPropagation();
           this.ctx.emitEscapeKeyDown(event);

@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 
 import {
+  cancelDefault,
   emitVetoableNativeEvent,
   injectPrefersReducedMotion,
   type VetoableNativeEvent,
@@ -354,7 +355,7 @@ export class ForHoverCard extends AnchoredOverlayPositioningBase implements ForH
     }
     const vetoed = emitVetoableNativeEvent(this.escapeKeyDown, event);
     if (!vetoed) {
-      event.preventDefault();
+      cancelDefault(event);
       event.stopPropagation();
       this.scheduleClose('escape');
     }

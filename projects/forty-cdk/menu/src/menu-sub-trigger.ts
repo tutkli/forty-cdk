@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 import {
+  cancelDefault,
   fortyError,
   hostButtonType,
   hostId,
@@ -202,7 +203,7 @@ export class ForMenuSubTrigger {
     const historyChord = isHistoryChord(event);
 
     if (event.key === openKey && !historyChord) {
-      event.preventDefault();
+      cancelDefault(event);
       if (!this.effectiveDisabled()) {
         this.submenu.openMenu('first');
       }
@@ -211,14 +212,14 @@ export class ForMenuSubTrigger {
 
     // Close-parent key when the *parent* is itself a submenu: collapse the parent.
     if (event.key === closeParentKey && !historyChord && parent.parentMenu) {
-      event.preventDefault();
+      cancelDefault(event);
       parent.closeMenu('escape');
       return;
     }
     if (event.key === closeParentKey && !historyChord && parent.menubar) {
       const barAction = inMenuArrow(parent.menubar, parent, closeParentKey);
       if (barAction !== null) {
-        event.preventDefault();
+        cancelDefault(event);
         if (barAction === 'close') {
           parent.closeMenu('escape');
         } else {
@@ -230,7 +231,7 @@ export class ForMenuSubTrigger {
 
     const action = resolveListNavigation(event, { orientation: 'vertical' });
     if (action) {
-      event.preventDefault();
+      cancelDefault(event);
       parent.navigate(this.#host.nativeElement, action);
       return;
     }

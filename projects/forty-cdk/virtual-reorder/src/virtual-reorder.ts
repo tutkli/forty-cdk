@@ -19,6 +19,7 @@ import {
 } from 'forty-cdk/drag-drop';
 import {
   arbitrateLiftPress,
+  cancelDefault,
   consumeUnmappedLiftedKey,
   createKeyboardDragMediator,
   createPointerDragSession,
@@ -256,7 +257,7 @@ export class ForVirtualReorder {
     if (vi === null) {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
     this.#kbLift(draggable.host, vi);
   }
@@ -268,7 +269,7 @@ export class ForVirtualReorder {
       consumeUnmappedLiftedKey(event);
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
     if (control === 'commit') {
       this.#kbCommit();
@@ -318,7 +319,7 @@ export class ForVirtualReorder {
     if (from === null) {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
     const index = resolve(from, count);
     this.#followFocus(draggable.host, {

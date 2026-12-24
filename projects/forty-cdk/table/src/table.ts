@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 
 import {
+  cancelDefault,
   injectElementSize,
   composedContains,
   findOwningHandle,
@@ -874,7 +875,7 @@ export class ForTable<T = unknown> implements ForTableContext {
       if (!target) {
         return false;
       }
-      event.preventDefault();
+      cancelDefault(event);
       this.#enteredCell.set(host);
       target.focus();
       return true;
@@ -885,7 +886,7 @@ export class ForTable<T = unknown> implements ForTableContext {
       if (!next) {
         return false;
       }
-      event.preventDefault();
+      cancelDefault(event);
       next.focus();
       return true;
     }
@@ -896,7 +897,7 @@ export class ForTable<T = unknown> implements ForTableContext {
       event.target !== host &&
       !this.#escapeArbiter.hasEscapeLayerAbove(host)
     ) {
-      event.preventDefault();
+      cancelDefault(event);
       this.#enteredCell.set(null);
       host.focus();
       return true;
@@ -918,7 +919,7 @@ export class ForTable<T = unknown> implements ForTableContext {
     ) {
       return false;
     }
-    event.preventDefault();
+    cancelDefault(event);
     this.#activations.add(event);
     this.cellActivate.emit({ row: row.value() as T | undefined, column, event });
     return true;
@@ -932,7 +933,7 @@ export class ForTable<T = unknown> implements ForTableContext {
     if (value === undefined) {
       return false;
     }
-    event.preventDefault();
+    cancelDefault(event);
     this.#selection.toggle(value);
     return true;
   }
@@ -957,12 +958,12 @@ export class ForTable<T = unknown> implements ForTableContext {
     const value = row.value() as T;
     const open = this.#expansion.isExpanded(value);
     if (intent === 'expand' && !open) {
-      event.preventDefault();
+      cancelDefault(event);
       this.#expansion.setExpanded(value, true);
       return true;
     }
     if (intent === 'collapse' && open) {
-      event.preventDefault();
+      cancelDefault(event);
       this.#expansion.setExpanded(value, false);
       return true;
     }
@@ -983,7 +984,7 @@ export class ForTable<T = unknown> implements ForTableContext {
     if (action === null) {
       return false;
     }
-    event.preventDefault();
+    cancelDefault(event);
     this.#pointer.suppress();
     const currentIndex = Math.max(
       0,

@@ -1,6 +1,7 @@
 import { computed, Directive, ElementRef, inject } from '@angular/core';
 
 import {
+  cancelDefault,
   hostButtonType,
   registerHandle,
   reflectDisabled,
@@ -87,7 +88,7 @@ export class ForAccordionTrigger {
     if (!action) {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     this.parent.focusByOffset(this.#host.nativeElement, action);
   }
 }

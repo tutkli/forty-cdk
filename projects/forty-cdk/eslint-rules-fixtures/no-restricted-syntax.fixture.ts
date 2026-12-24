@@ -73,9 +73,14 @@ export function probeInjectionContext(): string | null {
   }
 }
 
+export function zzzOnKeyDown(event: KeyboardEvent): void {
+  // Expected: 1× no-restricted-syntax — `preventDefault()` on a key that may be replayed.
+  event.preventDefault();
+}
+
 // Allowed: truthy-only bindings with a `null` falsy branch, a token `aria-haspopup`,
 // an always-emit `"false"`, a class named for what it is, and a dynamic import of
-// anything else.
+// anything else, and `preventDefault()` on an event that is not a key.
 @Directive({
   selector: '[forZzzAllowed]',
   host: {
@@ -102,3 +107,5 @@ export class ForZzzAllowed {
 export const zzzFocusTrap = class FocusTrap {};
 
 export const zzzLazy = (): Promise<unknown> => import('@angular/common');
+
+export const zzzOnPointerDown = (event: PointerEvent): void => event.preventDefault();

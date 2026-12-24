@@ -5,6 +5,7 @@ import {
   provideZonelessChangeDetection,
   type Type,
 } from '@angular/core';
+import { bootstrapAppScopedEarlyEventContract } from '@angular/core/primitives/event-dispatch';
 import {
   bootstrapApplication,
   provideClientHydration,
@@ -31,6 +32,16 @@ export interface HydratedRun<T> {
   readonly instance: T;
 }
 
+/** Options for {@link HydrationHarness.renderThenHydrate}. */
+export interface RenderThenHydrateOptions {
+  /**
+   * Runs against the server markup before the client bootstraps. Every `click`,
+   * `keydown` and `keyup` it dispatches is captured and replayed by Angular
+   * after hydration, as `withEventReplay()` does in a browser.
+   */
+  beforeHydration?: () => void;
+}
+
 /** What {@link hydrationHarness} hands a spec. */
 export interface HydrationHarness {
   /**
@@ -41,8 +52,13 @@ export interface HydrationHarness {
    * @param component The application root to render on both sides.
    * @param tag The root component's element selector — both renders locate
    *   their host by it.
+   * @param options What to do between the two renders.
    */
-  renderThenHydrate<T>(component: Type<T>, tag: string): Promise<HydratedRun<T>>;
+  renderThenHydrate<T>(
+    component: Type<T>,
+    tag: string,
+    options?: RenderThenHydrateOptions,
+  ): Promise<HydratedRun<T>>;
 }
 
 /**
@@ -96,7 +112,11 @@ export function hydrationHarness(): HydrationHarness {
   });
 
   return {
-    async renderThenHydrate<T>(component: Type<T>, tag: string): Promise<HydratedRun<T>> {
+    async renderThenHydrate<T>(
+      component: Type<T>,
+      tag: string,
+      options: RenderThenHydrateOptions = {},
+    ): Promise<HydratedRun<T>> {
       document.body.innerHTML = `<${tag}></${tag}>`;
 
       const serverHtml = await renderApplication(
@@ -121,6 +141,16 @@ export function hydrationHarness(): HydrationHarness {
       const parsed = new DOMParser().parseFromString(serverHtml, 'text/html');
       document.head.innerHTML = parsed.head.innerHTML;
       document.body.innerHTML = parsed.body.innerHTML;
+
+      if (options.beforeHydration) {
+        bootstrapAppScopedEarlyEventContract(
+          document.body,
+          'ng',
+          ['click', 'keydown', 'keyup'],
+          [],
+        );
+        options.beforeHydration();
+      }
 
       appRef = await bootstrapApplication(component, {
         providers: [

@@ -3,6 +3,7 @@ import type { ReferenceElement } from '@floating-ui/dom';
 
 import {
   afterNextRenderCancellable,
+  cancelDefault,
   findFirstFocusable,
   findTabbableEdges,
   isInitialFocusTarget,
@@ -450,7 +451,7 @@ function handleTabOut(
     return false;
   }
   if (backward) {
-    event.preventDefault();
+    cancelDefault(event);
   } else {
     skipTabDefaultAction(host);
   }

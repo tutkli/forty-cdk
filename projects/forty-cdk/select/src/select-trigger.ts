@@ -1,6 +1,7 @@
 import { computed, Directive, ElementRef, inject, input, type Signal } from '@angular/core';
 
 import {
+  cancelDefault,
   hostButtonType,
   hostId,
   reflectDisabled,
@@ -126,20 +127,20 @@ export class ForSelectTrigger<T = unknown> {
       return;
     }
     if (event.key === 'ArrowDown') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activate();
       this.#root().overlay.openOverlay('selected');
       return;
     }
     if (event.key === 'ArrowUp') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activate();
       // ArrowUp lands on the selected option if any, else the last enabled.
       this.#root().overlay.openOverlay(this.ctx().value().length > 0 ? 'selected' : 'last');
       return;
     }
     if (event.key === 'Home' || event.key === 'End') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activate();
       this.#root().overlay.openOverlay(event.key === 'Home' ? 'first' : 'last');
       return;

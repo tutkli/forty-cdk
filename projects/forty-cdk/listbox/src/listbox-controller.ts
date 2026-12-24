@@ -2,6 +2,7 @@ import { computed, Directive, ElementRef, inject, input, type InputSignal } from
 
 import {
   assertInputBound,
+  cancelDefault,
   isImeComposing,
   isUnset,
   registerHandle,
@@ -126,13 +127,13 @@ export class ForListboxController<T = string> {
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
+      cancelDefault(event);
       listbox.moveActiveOption(event.key === 'ArrowDown' ? 'next' : 'prev');
       return;
     }
     if (event.key === 'Enter') {
       if (listbox.activateActiveOption()) {
-        event.preventDefault();
+        cancelDefault(event);
       }
       return;
     }

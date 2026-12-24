@@ -1,4 +1,4 @@
-import { isHistoryChord } from 'forty-cdk/core';
+import { cancelDefault, isHistoryChord } from 'forty-cdk/core';
 import {
   type ForMenuContext,
   type MenubarInMenuArrow,
@@ -41,7 +41,7 @@ export function handleMenuHorizontalArrow(event: KeyboardEvent, ctx: ForMenuCont
   if (ctx.parentMenu) {
     const closeKey = ctx.dir() === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
     if (key === closeKey) {
-      event.preventDefault();
+      cancelDefault(event);
       ctx.closeMenu('escape');
       return true;
     }
@@ -57,7 +57,7 @@ export function handleMenuHorizontalArrow(event: KeyboardEvent, ctx: ForMenuCont
     if (action !== 'prev' && action !== 'next') {
       return false;
     }
-    event.preventDefault();
+    cancelDefault(event);
     if (!rootMenubar.switchToSibling(action)) {
       return true;
     }
@@ -77,7 +77,7 @@ export function handleMenuHorizontalArrow(event: KeyboardEvent, ctx: ForMenuCont
   if (action === null) {
     return false;
   }
-  event.preventDefault();
+  cancelDefault(event);
   if (action === 'close') {
     ctx.closeMenu('escape');
   } else {

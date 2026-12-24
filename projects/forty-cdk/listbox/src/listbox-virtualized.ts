@@ -1,6 +1,7 @@
 import { Directive, effect, input, numberAttribute, output } from '@angular/core';
 
 import {
+  cancelDefault,
   isRangeSelectShortcut,
   runVirtualizedNavigatorBridge,
   throwUnsupportedVirtualizedRangeSelect,
@@ -158,7 +159,7 @@ export class ForListboxVirtualized {
     ) {
       return false;
     }
-    event.preventDefault();
+    cancelDefault(event);
     throwUnsupportedVirtualizedRangeSelect({
       primitive: 'listbox',
       focusModel: 'roving-tabindex',

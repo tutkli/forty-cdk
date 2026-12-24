@@ -1,5 +1,7 @@
 import { ElementRef, inject, signal, type Signal } from '@angular/core';
 
+import { cancelDefault, claimKey } from '../event-replay/event-replay';
+
 /** Configuration for {@link injectSyntheticActivation}. */
 export interface SyntheticActivationConfig {
   /**
@@ -97,12 +99,13 @@ export function injectSyntheticActivation(
         if (isDisabled()) {
           return;
         }
-        event.preventDefault();
-        host.click();
+        if (claimKey(event)) {
+          host.click();
+        }
         return;
       }
       if (event.key === ' ') {
-        event.preventDefault();
+        cancelDefault(event);
         if (isDisabled()) {
           return;
         }
@@ -117,7 +120,7 @@ export function injectSyntheticActivation(
       if (isDisabled()) {
         return;
       }
-      event.preventDefault();
+      cancelDefault(event);
       host.click();
     },
     reset(): void {

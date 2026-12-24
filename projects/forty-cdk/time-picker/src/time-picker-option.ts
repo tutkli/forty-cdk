@@ -11,6 +11,7 @@ import {
 
 import {
   assertInputBound,
+  claimKey,
   type DisabledRovingItemKeyOptions,
   handleDisabledRovingItemKey,
   hostId,
@@ -155,8 +156,9 @@ export class ForTimePickerOption<D = unknown> {
     }
 
     if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.#ctx.activate(this.value());
+      if (claimKey(event)) {
+        this.#ctx.activate(this.value());
+      }
       return;
     }
 

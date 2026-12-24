@@ -1,4 +1,5 @@
 import { isImeComposing } from '../keyboard-navigation/ime-composition';
+import { cancelDefault } from '../event-replay/event-replay';
 
 /**
  * Framework-free pointer-drag session transport.
@@ -320,7 +321,7 @@ export function createPointerDragSession(opts: PointerDragSessionOptions): Point
     if (opts.cancelOnEscape) {
       const escape = (event: KeyboardEvent): void => {
         if (armed && event.key === 'Escape' && !isImeComposing(event)) {
-          event.preventDefault();
+          cancelDefault(event);
           event.stopPropagation();
           abort();
         }

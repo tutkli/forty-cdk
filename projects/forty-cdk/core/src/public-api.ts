@@ -264,6 +264,7 @@ export { hostStaticAttribute } from './host-attributes/host-static-attribute';
 export { HIDDEN_UNTIL_FOUND, keepHiddenUntilFound } from './host-attributes/hidden-until-found';
 export { hostButtonType } from './host-attributes/host-type';
 export { MODAL_EXEMPT_ATTRIBUTE, MODAL_PEER_ATTRIBUTE } from './host-attributes/modal-attributes';
+export { cancelDefault, claimKey } from './event-replay/event-replay';
 export { EscapeArbiter } from './escape-arbiter/escape-arbiter';
 export { IdGenerator } from './id-generator/id-generator';
 export { isImeComposing } from './keyboard-navigation/ime-composition';

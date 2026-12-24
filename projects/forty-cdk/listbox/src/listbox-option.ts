@@ -12,6 +12,8 @@ import {
 import {
   accessibleTextContent,
   assertInputBound,
+  cancelDefault,
+  claimKey,
   focusAfterPress,
   hostButtonType,
   isUnset,
@@ -247,7 +249,7 @@ export class ForListboxOption<T = string> {
       // Ctrl/Cmd+A — select all enabled (toggle if all already selected).
       if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
         if (event.key === 'a' || event.key === 'A') {
-          event.preventDefault();
+          cancelDefault(event);
           this.#group.selectAll();
           return;
         }
@@ -256,12 +258,12 @@ export class ForListboxOption<T = string> {
       // Ctrl+Shift+Home / Ctrl+Shift+End — extend selection to first/last.
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey) {
         if (event.key === 'Home') {
-          event.preventDefault();
+          cancelDefault(event);
           this.#group.selectFromCurrentToEdge(this.#host.nativeElement, 'first');
           return;
         }
         if (event.key === 'End') {
-          event.preventDefault();
+          cancelDefault(event);
           this.#group.selectFromCurrentToEdge(this.#host.nativeElement, 'last');
           return;
         }
@@ -269,8 +271,9 @@ export class ForListboxOption<T = string> {
 
       // Shift+Space — contiguous range from anchor to current.
       if (event.shiftKey && event.key === ' ') {
-        event.preventDefault();
-        this.#group.selectRangeToFocused(this.#host.nativeElement);
+        if (claimKey(event)) {
+          this.#group.selectRangeToFocused(this.#host.nativeElement);
+        }
         return;
       }
 
@@ -281,7 +284,7 @@ export class ForListboxOption<T = string> {
           dir: this.#group.dir(),
         });
         if (action === 'next' || action === 'prev') {
-          event.preventDefault();
+          cancelDefault(event);
           this.#group.extendByArrow(this.#host.nativeElement, action);
           return;
         }

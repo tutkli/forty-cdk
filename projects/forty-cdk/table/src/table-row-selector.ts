@@ -1,6 +1,6 @@
 import { computed, Directive, input } from '@angular/core';
 
-import { hostAriaLabel, hostButtonType } from 'forty-cdk/core';
+import { claimKey, hostAriaLabel, hostButtonType } from 'forty-cdk/core';
 
 import { injectTableCellTabIndex } from './cell-tab-index';
 import { injectTableContext, injectTableRowContext } from './table-context';
@@ -59,8 +59,7 @@ export class ForTableRowSelector {
   }
 
   private onKeyDown(event: KeyboardEvent): void {
-    if (event.key === ' ' || event.key === 'Enter') {
-      event.preventDefault();
+    if ((event.key === ' ' || event.key === 'Enter') && claimKey(event)) {
       this.row.toggleSelected();
     }
   }

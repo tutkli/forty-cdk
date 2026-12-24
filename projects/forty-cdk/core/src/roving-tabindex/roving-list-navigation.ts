@@ -6,6 +6,7 @@ import {
   resolveListNavigation,
 } from '../keyboard-navigation/keyboard-navigation';
 import type { RovingTabindex } from './roving-tabindex';
+import { cancelDefault } from '../event-replay/event-replay';
 
 /** Options for {@link rovingListTarget}. */
 export interface RovingListTargetOptions {
@@ -160,7 +161,7 @@ export function navigateFromRovingItem(
   if (action === null) {
     return false;
   }
-  event.preventDefault();
+  cancelDefault(event);
   options.navigate(action);
   return true;
 }

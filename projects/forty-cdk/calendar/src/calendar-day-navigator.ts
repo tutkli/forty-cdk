@@ -1,6 +1,6 @@
 import { computed } from '@angular/core';
 
-import { Collection, formatLocaleDigits, isUnset } from 'forty-cdk/core';
+import { cancelDefault, claimKey, Collection, formatLocaleDigits, isUnset } from 'forty-cdk/core';
 import { type DateAdapter } from 'forty-cdk/date-adapter';
 import { buildMonthMatrix } from './build-month-matrix';
 import type { CalendarWeek, CalendarWeekday, ForCalendarCellHandle } from './calendar-context';
@@ -85,15 +85,16 @@ export class CalendarDayNavigator<D> implements CalendarViewStrategy {
 
   handleKeydown(event: KeyboardEvent, fromDate: D): void {
     if (isCalendarActivationKey(event)) {
-      event.preventDefault();
-      this.#host.selectDate(fromDate);
+      if (claimKey(event)) {
+        this.#host.selectDate(fromDate);
+      }
       return;
     }
     const target = this.#resolveMove(event, fromDate);
     if (target === null) {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     const isPaging = event.key === 'PageUp' || event.key === 'PageDown';
     this.#host.applyDayKeyMove(target, isPaging);
   }

@@ -1,6 +1,7 @@
 import { computed, Directive, ElementRef, inject, input } from '@angular/core';
 
 import {
+  cancelDefault,
   hostButtonType,
   reflectDisabled,
   registerHandle,
@@ -122,19 +123,19 @@ export class ForTimePickerTrigger<D = unknown> {
       return;
     }
     if (event.key === 'ArrowDown') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activate();
       this.ctx().overlay.openOverlay('selected');
       return;
     }
     if (event.key === 'ArrowUp') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activate();
       this.ctx().overlay.openOverlay(this.ctx().value() !== null ? 'selected' : 'last');
       return;
     }
     if (event.key === 'Home' || event.key === 'End') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activate();
       this.ctx().overlay.openOverlay(event.key === 'Home' ? 'first' : 'last');
       return;

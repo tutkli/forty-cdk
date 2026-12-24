@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 
 import {
+  cancelDefault,
   findRelocatedTabStop,
   registerHandle,
   hostId,
@@ -191,7 +192,7 @@ export class ForNavigationMenuContent {
     if (trigger === null || active === null) return;
     const target = findRelocatedTabStop(active, trigger, this.#host, event.shiftKey);
     if (target === null) return;
-    event.preventDefault();
+    cancelDefault(event);
     target.focus();
   }
 
@@ -213,7 +214,7 @@ export class ForNavigationMenuContent {
 
   private onEscape(event: KeyboardEvent): void {
     if (event.defaultPrevented || isImeComposing(event)) return;
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
     const v = this.value();
     this.menu.close();

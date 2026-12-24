@@ -1,4 +1,5 @@
 import { isImeComposing } from '../keyboard-navigation/ime-composition';
+import { cancelDefault } from '../event-replay/event-replay';
 
 /** A pointer press arriving at a reorder coordinator, read against its keyboard lift. */
 export interface LiftPress {
@@ -59,6 +60,6 @@ export function isLiftedPassthroughKey(event: KeyboardEvent): boolean {
 export function consumeUnmappedLiftedKey(event: KeyboardEvent): void {
   event.stopPropagation();
   if (!isLiftedPassthroughKey(event)) {
-    event.preventDefault();
+    cancelDefault(event);
   }
 }

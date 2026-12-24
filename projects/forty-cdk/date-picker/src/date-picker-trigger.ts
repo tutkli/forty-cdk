@@ -1,6 +1,7 @@
 import { computed, Directive, ElementRef, inject, input } from '@angular/core';
 
 import {
+  cancelDefault,
   hostButtonType,
   reflectDisabled,
   registerHandle,
@@ -134,7 +135,7 @@ export class ForDatePickerTrigger {
     if (ctx.effectiveDisabled() || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     if (!ctx.open()) {
       this.#activate();
       ctx.toggle();

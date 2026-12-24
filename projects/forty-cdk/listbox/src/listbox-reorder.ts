@@ -16,6 +16,7 @@ import {
 
 import {
   arbitrateLiftPress,
+  cancelDefault,
   consumeUnmappedLiftedKey,
   clampDragIndex,
   type DragAnnouncedPosition,
@@ -323,7 +324,7 @@ export class ForListboxReorder {
     if (!resolved) {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
     this.#lift(resolved.host, resolved.index, 'keyboard');
   }
@@ -334,7 +335,7 @@ export class ForListboxReorder {
       consumeUnmappedLiftedKey(event);
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
     switch (action) {
       case 'cancel':

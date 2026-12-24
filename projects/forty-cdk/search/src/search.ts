@@ -1,7 +1,7 @@
 import { booleanAttribute, DestroyRef, Directive, ElementRef, inject, input } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 
-import { isImeComposing, TextValueControlBase } from 'forty-cdk/core';
+import { cancelDefault, isImeComposing, TextValueControlBase } from 'forty-cdk/core';
 import { FOR_SEARCH_GROUP, type ForSearchContext } from './search-context';
 
 /**
@@ -144,7 +144,7 @@ export class ForSearch
     if (this.effectiveDisabled() || this.readonly() || this.value() === '') {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     event.stopPropagation();
     this.clear();
   }

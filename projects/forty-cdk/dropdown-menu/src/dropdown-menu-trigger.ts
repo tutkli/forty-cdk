@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 
 import {
+  cancelDefault,
+  claimKey,
   hostButtonType,
   hostId,
   reflectDisabled,
@@ -211,11 +213,13 @@ export class ForDropdownMenuTrigger {
       return;
     }
     if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
-      event.preventDefault();
+      if (!claimKey(event)) {
+        return;
+      }
       this.#activate();
       this.ctx().openMenu('first');
     } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
+      cancelDefault(event);
       this.#activate();
       this.ctx().openMenu('last');
     }

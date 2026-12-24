@@ -14,6 +14,7 @@ import {
 
 import {
   adoptHostId,
+  cancelDefault,
   emitVetoableNativeEvent,
   IdGenerator,
   injectPrefersReducedMotion,
@@ -369,7 +370,7 @@ export class ForTooltip extends AnchoredOverlayPositioningBase implements ForToo
     }
     const vetoed = emitVetoableNativeEvent(this.escapeKeyDown, event);
     if (!vetoed) {
-      event.preventDefault();
+      cancelDefault(event);
       event.stopPropagation();
       this.scheduleClose('escape');
     }

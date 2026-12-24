@@ -1,4 +1,4 @@
-import { Collection, formatLocaleDigits } from 'forty-cdk/core';
+import { cancelDefault, claimKey, Collection, formatLocaleDigits } from 'forty-cdk/core';
 import type {
   CalendarYearOption,
   CalendarYearRow,
@@ -98,15 +98,16 @@ export class CalendarYearNavigator<D> implements CalendarViewStrategy {
 
   handleKeydown(event: KeyboardEvent, fromYear: number): void {
     if (isCalendarActivationKey(event)) {
-      event.preventDefault();
-      this.#host.selectYear(fromYear);
+      if (claimKey(event)) {
+        this.#host.selectYear(fromYear);
+      }
       return;
     }
     const target = this.#resolveMove(event, fromYear);
     if (target === null) {
       return;
     }
-    event.preventDefault();
+    cancelDefault(event);
     this.#host.moveFocusedDate(this.#host.dateInMonth(target, this.#host.visibleMonthNumber()));
     this.#host.scheduleFocus(() => this.focusCell(this.#host.visibleYear()));
   }

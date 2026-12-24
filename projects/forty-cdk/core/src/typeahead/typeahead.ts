@@ -2,6 +2,7 @@ import { DestroyRef, inject, signal } from '@angular/core';
 
 import { isImeComposing } from '../keyboard-navigation/ime-composition';
 import { isShortcutChord } from '../keyboard-navigation/modifier-chord';
+import { cancelDefault } from '../event-replay/event-replay';
 
 export interface TypeaheadOptions {
   /** Milliseconds before the buffer is reset. Default 500. */
@@ -59,7 +60,7 @@ export class Typeahead {
       if (this.#buffer() === '') {
         return false;
       }
-      event.preventDefault();
+      cancelDefault(event);
     }
 
     this.#buffer.update((current) => current + ch);

@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 
-import { IdGenerator, LiveAnnouncer } from 'forty-cdk/core';
+import { cancelDefault, IdGenerator, LiveAnnouncer } from 'forty-cdk/core';
 import {
   DEFAULT_TOAST_REGION,
   type ForToastCloseReason,
@@ -169,7 +169,7 @@ export class ForToastManager {
           continue;
         }
         if (viewport.focusFirst()) {
-          event.preventDefault();
+          cancelDefault(event);
           return;
         }
       }
