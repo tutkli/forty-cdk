@@ -4,6 +4,7 @@ import {
   registerHandle,
   hostAriaLabel,
   hostLabelledBy,
+  injectControlName,
   pressFocusesDescendant,
   preventPointerFocus,
 } from 'forty-cdk/core';
@@ -56,8 +57,13 @@ export class ForComboboxList {
 
   private readonly resolvedAriaLabel = hostAriaLabel(() => this.ctx.ariaLabel());
 
+  readonly #controlName = injectControlName(
+    () => this.ctx.input(),
+    () => this.ctx.inputId(),
+  );
+
   private readonly labelledBy = hostLabelledBy(() =>
-    this.resolvedAriaLabel() ? null : this.ctx.inputId(),
+    this.resolvedAriaLabel() ? null : this.#controlName(),
   );
 
   constructor() {

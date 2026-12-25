@@ -324,6 +324,30 @@ export function crossesInteractiveContent(target: Node | null, boundary: Element
   return false;
 }
 
+/**
+ * Resolves the `aria-labelledby` of a popup named after its control: the ids that name the control
+ * when it has an `aria-labelledby`, else the control's own id.
+ *
+ * A name computed through `aria-labelledby` does not follow the `aria-labelledby` of the element it
+ * reaches, so pointing at a control labelled that way would name the popup after its text or value.
+ *
+ * Must be invoked in an injection context.
+ */
+export function injectControlName(
+  control: () => HTMLElement | null,
+  id: () => string | null,
+): () => string | null {
+  const field = inject(FOR_FIELD_CONTEXT, { optional: true, skipSelf: true });
+  return () => {
+    const element = control();
+    const labelsControl =
+      element !== null &&
+      (field?.activationTarget() === element || field?.control()?.labelledElement?.() === element);
+    const fieldLabel = labelsControl ? field.labelledBy() : null;
+    return element?.getAttribute('aria-labelledby') || fieldLabel || id() || null;
+  };
+}
+
 export function injectFieldLabelExemption(
   exempt: () => readonly Element[],
 ): (target: Node) => readonly Element[] {

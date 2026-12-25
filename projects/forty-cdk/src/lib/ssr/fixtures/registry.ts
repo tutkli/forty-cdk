@@ -1750,7 +1750,7 @@ export const SSR_FIXTURES: readonly SsrFixture[] = [
       {
         select: '[forComboboxContent]',
         attributes: { role: 'dialog' },
-        pairs: { 'aria-labelledby': '[forComboboxTrigger]' },
+        pairs: { 'aria-labelledby': '#ssr-picker-label' },
       },
       {
         select: '[forComboboxInput]',

@@ -4,6 +4,7 @@ import {
   registerHandle,
   hostAriaLabel,
   hostLabelledBy,
+  injectControlName,
   injectFieldLabelExemption,
   FOR_FIELD_ANCHOR_CONTEXT,
   FOR_FIELD_CONTEXT,
@@ -62,8 +63,13 @@ export class ForDatePickerContent {
 
   private readonly resolvedAriaLabel = hostAriaLabel(() => this.ctx.ariaLabel());
 
+  readonly #controlName = injectControlName(
+    () => this.ctx.trigger(),
+    () => this.ctx.triggerId(),
+  );
+
   private readonly labelledBy = hostLabelledBy(() =>
-    this.resolvedAriaLabel() ? null : this.ctx.triggerId() || null,
+    this.resolvedAriaLabel() ? null : this.#controlName(),
   );
 
   constructor() {

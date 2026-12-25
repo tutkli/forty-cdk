@@ -4,6 +4,7 @@ import {
   registerHandle,
   hostAriaLabel,
   hostLabelledBy,
+  injectControlName,
   injectFieldLabelExemption,
   pressFocusesDescendant,
   preventPointerFocus,
@@ -73,8 +74,13 @@ export class ForTimePickerContent {
 
   private readonly resolvedAriaLabel = hostAriaLabel(() => this.ctx.ariaLabel());
 
+  readonly #controlName = injectControlName(
+    () => this.ctx.overlay.trigger(),
+    () => this.ctx.overlay.triggerId(),
+  );
+
   private readonly labelledBy = hostLabelledBy(() =>
-    this.resolvedAriaLabel() ? null : this.ctx.overlay.triggerId() || null,
+    this.resolvedAriaLabel() ? null : this.#controlName(),
   );
 
   constructor() {
