@@ -1761,8 +1761,7 @@ export const SSR_FIXTURES: readonly SsrFixture[] = [
       },
       {
         select: '[forComboboxList]',
-        attributes: { role: 'listbox' },
-        pairs: { 'aria-labelledby': '[forComboboxInput]' },
+        attributes: { role: 'listbox', 'aria-label': 'Search countries' },
       },
       {
         select: '[forComboboxGroup]',
@@ -1811,8 +1810,7 @@ export const SSR_FIXTURES: readonly SsrFixture[] = [
       },
       {
         select: '[forComboboxContent]',
-        attributes: { role: 'listbox', 'aria-multiselectable': 'true' },
-        pairs: { 'aria-labelledby': '[forComboboxInput]' },
+        attributes: { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': 'Tags' },
       },
     ],
   },
@@ -1829,8 +1827,7 @@ export const SSR_FIXTURES: readonly SsrFixture[] = [
       },
       {
         select: '[forComboboxContent]',
-        attributes: { role: 'listbox' },
-        pairs: { 'aria-labelledby': '[forComboboxInput]' },
+        attributes: { role: 'listbox', 'aria-label': 'Letters' },
       },
       {
         select: '[forComboboxOption]',

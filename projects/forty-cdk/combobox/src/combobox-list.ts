@@ -55,15 +55,17 @@ export class ForComboboxList {
   private readonly ctx = injectComboboxContext('ForComboboxList');
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  private readonly resolvedAriaLabel = hostAriaLabel(() => this.ctx.ariaLabel());
-
   readonly #controlName = injectControlName(
     () => this.ctx.input(),
     () => this.ctx.inputId(),
   );
 
+  private readonly resolvedAriaLabel = hostAriaLabel(
+    () => this.ctx.ariaLabel() || this.#controlName.label(),
+  );
+
   private readonly labelledBy = hostLabelledBy(() =>
-    this.resolvedAriaLabel() ? null : this.#controlName(),
+    this.resolvedAriaLabel() ? null : this.#controlName.labelledBy(),
   );
 
   constructor() {

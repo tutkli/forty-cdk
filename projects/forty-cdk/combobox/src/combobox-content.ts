@@ -117,10 +117,6 @@ export class ForComboboxContent {
     this.#isDialog() ? 'dialog' : this.hasList() ? null : 'listbox',
   );
 
-  private readonly resolvedAriaLabel = hostAriaLabel(() =>
-    this.hasList() ? null : this.ctx.ariaLabel(),
-  );
-
   readonly #triggerName = injectControlName(
     () => this.ctx.trigger(),
     () => this.ctx.triggerId(),
@@ -130,14 +126,21 @@ export class ForComboboxContent {
     () => this.ctx.inputId(),
   );
 
+  private readonly resolvedAriaLabel = hostAriaLabel(() => {
+    if (this.#isDialog()) {
+      return this.#triggerName.label();
+    }
+    return this.hasList() ? null : this.ctx.ariaLabel() || this.#inputName.label();
+  });
+
   private readonly labelledBy = hostLabelledBy(() => {
     if (this.resolvedAriaLabel()) {
       return null;
     }
     if (this.#isDialog()) {
-      return this.#triggerName();
+      return this.#triggerName.labelledBy();
     }
-    return this.hasList() ? null : this.#inputName();
+    return this.hasList() ? null : this.#inputName.labelledBy();
   });
 
   constructor() {

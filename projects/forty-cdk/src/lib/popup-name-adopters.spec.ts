@@ -17,6 +17,7 @@ import { ForTimePicker, ForTimePickerContent, ForTimePickerTrigger } from 'forty
 
 interface PopupHost {
   readonly labelled: WritableSignal<boolean>;
+  readonly name: WritableSignal<string | null>;
   readonly open: WritableSignal<boolean>;
 }
 
@@ -28,7 +29,7 @@ interface PopupHost {
         <span forLabel id="label">Label</span>
       }
       <div forSelect [(open)]="open">
-        <button forSelectTrigger id="control">Value</button>
+        <button forSelectTrigger id="control" [attr.aria-label]="name()">Value</button>
         @if (open()) {
           <div forSelectContent data-test-id="popup"></div>
         }
@@ -38,6 +39,7 @@ interface PopupHost {
 })
 class SelectHost implements PopupHost {
   readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
   readonly open = signal(false);
 }
 
@@ -49,7 +51,7 @@ class SelectHost implements PopupHost {
         <span forLabel id="label">Label</span>
       }
       <div forCombobox [(open)]="open">
-        <input forComboboxInput id="control" />
+        <input forComboboxInput id="control" [attr.aria-label]="name()" />
         @if (open()) {
           <div forComboboxContent data-test-id="popup"></div>
         }
@@ -59,6 +61,7 @@ class SelectHost implements PopupHost {
 })
 class ComboboxHost implements PopupHost {
   readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
   readonly open = signal(false);
 }
 
@@ -70,7 +73,7 @@ class ComboboxHost implements PopupHost {
         <span forLabel id="label">Label</span>
       }
       <div forCombobox [(open)]="open">
-        <input forComboboxInput id="control" />
+        <input forComboboxInput id="control" [attr.aria-label]="name()" />
         @if (open()) {
           <div forComboboxContent>
             <div forComboboxList data-test-id="popup"></div>
@@ -82,6 +85,7 @@ class ComboboxHost implements PopupHost {
 })
 class ComboboxListHost implements PopupHost {
   readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
   readonly open = signal(false);
 }
 
@@ -101,7 +105,7 @@ class ComboboxListHost implements PopupHost {
         <span forLabel id="label">Label</span>
       }
       <div forCombobox [(open)]="open">
-        <button forComboboxTrigger id="control">Value</button>
+        <button forComboboxTrigger id="control" [attr.aria-label]="name()">Value</button>
         @if (open()) {
           <div forComboboxContent data-test-id="popup">
             <input forComboboxInput id="search" />
@@ -114,6 +118,7 @@ class ComboboxListHost implements PopupHost {
 })
 class PickerHost implements PopupHost {
   readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
   readonly open = signal(false);
 }
 
@@ -126,7 +131,7 @@ class PickerHost implements PopupHost {
         <span forLabel id="label">Label</span>
       }
       <div forDatePicker [(open)]="open">
-        <button forDatePickerTrigger id="control">Value</button>
+        <button forDatePickerTrigger id="control" [attr.aria-label]="name()">Value</button>
         @if (open()) {
           <div forDatePickerContent data-test-id="popup"></div>
         }
@@ -136,6 +141,7 @@ class PickerHost implements PopupHost {
 })
 class DatePickerHost implements PopupHost {
   readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
   readonly open = signal(false);
 }
 
@@ -148,7 +154,7 @@ class DatePickerHost implements PopupHost {
         <span forLabel id="label">Label</span>
       }
       <div forTimePicker [(open)]="open">
-        <button forTimePickerTrigger id="control">Value</button>
+        <button forTimePickerTrigger id="control" [attr.aria-label]="name()">Value</button>
         @if (open()) {
           <div forTimePickerContent data-test-id="popup"></div>
         }
@@ -158,6 +164,7 @@ class DatePickerHost implements PopupHost {
 })
 class TimePickerHost implements PopupHost {
   readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
   readonly open = signal(false);
 }
 
@@ -184,14 +191,15 @@ const HOSTS: readonly (readonly [string, Type<PopupHost>])[] = [
 
 afterEachOverlayCleanup();
 
-function popupName(): string | null | undefined {
-  return document.querySelector('[data-test-id="popup"]')?.getAttribute('aria-labelledby');
+function popupName(attribute = 'aria-labelledby'): string | null | undefined {
+  return document.querySelector('[data-test-id="popup"]')?.getAttribute(attribute);
 }
 
 describe.each(HOSTS)('the popup name of a %s', (_name, host) => {
-  async function openPopup(labelled: boolean): Promise<void> {
+  async function openPopup(labelled: boolean, name: string | null = null): Promise<void> {
     const r = renderHost(host);
     r.instance.labelled.set(labelled);
+    r.instance.name.set(name);
     await r.flush();
     r.instance.open.set(true);
     await r.flush();
@@ -205,6 +213,19 @@ describe.each(HOSTS)('the popup name of a %s', (_name, host) => {
   it('is the control while the field has no label', async () => {
     await openPopup(false);
     expect(popupName()).toBe('control');
+    expect(popupName('aria-label')).toBeNull();
+  });
+
+  it('is the `aria-label` of the control', async () => {
+    await openPopup(false, 'Project');
+    expect(popupName('aria-label')).toBe('Project');
+    expect(popupName()).toBeNull();
+  });
+
+  it('is the label of the field over the `aria-label` of the control', async () => {
+    await openPopup(true, 'Project');
+    expect(popupName()).toBe('label');
+    expect(popupName('aria-label')).toBeNull();
   });
 });
 
