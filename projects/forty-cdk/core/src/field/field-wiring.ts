@@ -324,6 +324,41 @@ export function crossesInteractiveContent(target: Node | null, boundary: Element
   return false;
 }
 
+/** The name a popup takes from its control; at most one of the two resolves. */
+export interface ControlName {
+  /** Ids for the popup's `aria-labelledby`: what labels the control, else the control itself. */
+  labelledBy(): string | null;
+  /** Text for the popup's `aria-label`: the control's own `aria-label`, when nothing labels it. */
+  label(): string | null;
+}
+
+/**
+ * Resolves the name of a popup labelled by its control.
+ *
+ * An `aria-labelledby` pointing at the control does not reliably yield the control's own name: its
+ * `aria-labelledby` is not followed, and browsers skip the `aria-label` of a `role="combobox"` in
+ * favor of its value. So the popup takes the source of that name instead of a reference to the control.
+ *
+ * Must be invoked in an injection context.
+ */
+export function injectControlName(
+  control: () => HTMLElement | null,
+  id: () => string | null,
+): ControlName {
+  const field = inject(FOR_FIELD_CONTEXT, { optional: true, skipSelf: true });
+  const labels = (): string | null => {
+    const element = control();
+    const labelsControl =
+      element !== null &&
+      (field?.activationTarget() === element || field?.control()?.labelledElement?.() === element);
+    const fieldLabel = labelsControl ? field.labelledBy() : null;
+    return element?.getAttribute('aria-labelledby') || fieldLabel || null;
+  };
+  const label = (): string | null =>
+    labels() ? null : control()?.getAttribute('aria-label')?.trim() || null;
+  return { label, labelledBy: () => labels() ?? (label() ? null : id() || null) };
+}
+
 export function injectFieldLabelExemption(
   exempt: () => readonly Element[],
 ): (target: Node) => readonly Element[] {

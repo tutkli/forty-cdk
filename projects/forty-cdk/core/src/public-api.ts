@@ -227,6 +227,8 @@ export {
   type FieldValidationError,
   FOR_FIELD_CONTEXT,
   type ForFieldContext,
+  type ControlName,
+  injectControlName,
   injectFieldLabelExemption,
   injectFieldWiring,
 } from './field/field-wiring';

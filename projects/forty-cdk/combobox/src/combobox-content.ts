@@ -5,6 +5,7 @@ import {
   registerHandle,
   hostAriaLabel,
   hostLabelledBy,
+  injectControlName,
   injectFieldLabelExemption,
   pressFocusesDescendant,
   preventPointerFocus,
@@ -116,18 +117,30 @@ export class ForComboboxContent {
     this.#isDialog() ? 'dialog' : this.hasList() ? null : 'listbox',
   );
 
-  private readonly resolvedAriaLabel = hostAriaLabel(() =>
-    this.hasList() ? null : this.ctx.ariaLabel(),
+  readonly #triggerName = injectControlName(
+    () => this.ctx.trigger(),
+    () => this.ctx.triggerId(),
   );
+  readonly #inputName = injectControlName(
+    () => this.ctx.input(),
+    () => this.ctx.inputId(),
+  );
+
+  private readonly resolvedAriaLabel = hostAriaLabel(() => {
+    if (this.#isDialog()) {
+      return this.#triggerName.label();
+    }
+    return this.hasList() ? null : this.ctx.ariaLabel() || this.#inputName.label();
+  });
 
   private readonly labelledBy = hostLabelledBy(() => {
     if (this.resolvedAriaLabel()) {
       return null;
     }
     if (this.#isDialog()) {
-      return this.ctx.triggerId();
+      return this.#triggerName.labelledBy();
     }
-    return this.hasList() ? null : this.ctx.inputId();
+    return this.hasList() ? null : this.#inputName.labelledBy();
   });
 
   constructor() {
