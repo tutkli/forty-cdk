@@ -7,6 +7,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-26
+
+### Added
+
+- **Kit — experimental** ([#2872](https://github.com/tutkli/forty-cdk/pull/2872)). `forty-cdk/kit`
+  holds the blocks to build your own accessible primitives with: ARIA roles, lists with a single tab
+  stop, keyboard movement, type-to-search and popups, each a function called in the constructor of a
+  directive. Eight published primitives are rebuilt on it, at `forty-cdk/kit-menu`,
+  `kit-dropdown-menu`, `kit-context-menu`, `kit-select`, `kit-combobox`, `kit-tabs`,
+  `kit-radio-group` and `kit-tree`; each README lists what differs from the published one. Every
+  export of these entry points can change or disappear in any version, a patch included, so pin the
+  exact version if you use them. The published primitives keep their API, and an app that imports
+  only those loads none of this code. The new error codes start with `FORCDK-KIT-`.
+
+- **Testing** — `installPopoverPolyfill()` in `forty-cdk/testing`
+  ([#2872](https://github.com/tutkli/forty-cdk/pull/2872)). It gives jsdom the native popover
+  methods that the overlays of the kit call.
+
+### Changed
+
+- **Angular peers — BREAKING.** The minimum version of `@angular/common`, `@angular/core`,
+  `@angular/forms` and `@angular/platform-browser` rises from `22.1.0` to `22.3.2`
+  ([#2843](https://github.com/tutkli/forty-cdk/issues/2843)). **Update Angular to 22.3.2 or later.**
+  Earlier versions keep the DOM of every dismissed **Toast** in memory.
+
+- **Combobox — BREAKING.** `[forComboboxEmpty]` no longer carries `role="status"`
+  ([#2871](https://github.com/tutkli/forty-cdk/pull/2871)). Its message now goes through
+  `LiveAnnouncer`, so it is announced when it appears and again when its text changes. **Remove any
+  `role="status"` or `aria-live` you added to it**, or the message is read twice. While it is shown,
+  the text is also in the live region of the page, so a test that looks the message up by text has to
+  scope the query to the popup.
+
+### Fixed
+
+- **Select**, **Combobox**, **Date picker**, **Time picker** — the popup takes the name of its field
+  label, or the `aria-label` of its control
+  ([#2870](https://github.com/tutkli/forty-cdk/pull/2870)). It was named by the text of the trigger,
+  so a labelled Select announced its list with the chosen value.
+
+- **Tooltip**, **Hover card** — the focus an overlay moves in as it opens no longer opens them
+  ([#2862](https://github.com/tutkli/forty-cdk/issues/2862)). A dialog whose first button has a
+  tooltip opened with that tooltip showing. A later focus move inside the overlay still opens it.
+
+- **Server rendering** — attributes the library generated on the server are no longer adopted as the
+  consumer's after hydration ([#2866](https://github.com/tutkli/forty-cdk/pull/2866),
+  [#2869](https://github.com/tutkli/forty-cdk/pull/2869)). A changed `[ariaLabel]` was ignored, a
+  control rendered disabled stayed disabled, and ARIA references could point at pieces that were
+  gone. Server-rendered HTML gains a `data-for-generated` attribute on those elements, which can move
+  your snapshots.
+
+- **Event replay** — a key pressed before hydration acts once Angular replays it
+  ([#2867](https://github.com/tutkli/forty-cdk/pull/2867)), and a label pressed before hydration
+  activates its control ([#2868](https://github.com/tutkli/forty-cdk/pull/2868)). Both were lost with
+  an error in the console.
+
 ## [0.46.0] - 2026-11-21
 
 ### Added
@@ -5889,7 +5944,8 @@ primitives.
 - **Display** — avatar, progress, meter, tree.
 - `forty-cdk/internationalized-date` secondary entry point exposing the `@internationalized/date` adapters for the date and time primitives.
 
-[Unreleased]: https://github.com/tutkli/forty-cdk/compare/v0.46.0...HEAD
+[Unreleased]: https://github.com/tutkli/forty-cdk/compare/v0.47.0...HEAD
+[0.47.0]: https://github.com/tutkli/forty-cdk/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/tutkli/forty-cdk/compare/v0.45.1...v0.46.0
 [0.45.1]: https://github.com/tutkli/forty-cdk/compare/v0.45.0...v0.45.1
 [0.45.0]: https://github.com/tutkli/forty-cdk/compare/v0.44.0...v0.45.0
