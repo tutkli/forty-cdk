@@ -1,5 +1,7 @@
 import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 
+import { fromSurfaceIn } from 'forty-cdk/core';
+
 import { injectTreeContext, injectTreeItemContext } from './tree-context';
 
 /**
@@ -7,7 +9,8 @@ import { injectTreeContext, injectTreeItemContext } from './tree-context';
  * Clicking it activates the node — the root's `(itemActivate)`, then the
  * selection unless that was vetoed — and moves roving focus to the `treeitem`
  * (focus stays on the item, never on the label). Place the
- * `[forTreeItemToggle]` and the node's visible text inside it.
+ * `[forTreeItemToggle]` and the node's visible text inside it. A press in an overlay written inside
+ * it does not activate the node.
  */
 @Directive({
   selector: '[forTreeItemLabel]',
@@ -27,6 +30,9 @@ export class ForTreeItemLabel {
   }
 
   private onClick(event: MouseEvent): void {
+    if (fromSurfaceIn(this.#host.nativeElement, event)) {
+      return;
+    }
     this.#tree.activateItem(this.#item, event);
     this.#item.focusItem();
   }

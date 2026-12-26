@@ -919,6 +919,8 @@ const NOT_A_HANDLER: Readonly<Record<string, string>> = {
     'maps a menubar layout to the arrow keys its callers already accepted',
   'combobox/src/combobox-input.ts':
     'never prevents a horizontal arrow, so the caret moves natively',
+  'kit-combobox/src/combobox-input.ts':
+    'never prevents a horizontal arrow, so the caret moves natively',
 };
 
 function horizontalArrowSources(sources: ReadonlyMap<string, string> = LIBRARY_CODE): string[] {

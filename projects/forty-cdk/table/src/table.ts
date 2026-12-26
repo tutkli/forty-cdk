@@ -25,6 +25,7 @@ import {
   stepFocusableCycle,
   firstEnabledHost,
   type ForTableCellHandle,
+  fromSurfaceIn,
   isImeComposing,
   type ForTableRowHandle,
   type GridNavigationAction,
@@ -816,6 +817,9 @@ export class ForTable<T = unknown> implements ForTableContext {
     host: HTMLElement,
     options: { rowActions: boolean; enterEntersCell: boolean; column?: string },
   ): boolean {
+    if (fromSurfaceIn(host, event)) {
+      return false;
+    }
     this.#registry.virtualRowNavigation()?.clearPending();
     if (
       (options.enterEntersCell || event.key !== 'Enter') &&

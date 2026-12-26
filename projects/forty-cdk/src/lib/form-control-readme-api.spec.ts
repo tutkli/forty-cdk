@@ -1,5 +1,5 @@
 import { readmeApiRows } from '../test-utils/readme-api-rows';
-import { entryPointOf, LIBRARY_CODE, README_SOURCES } from '../test-utils/source-scan';
+import { entryPointOf, PUBLISHED_CODE, README_SOURCES } from '../test-utils/source-scan';
 
 /**
  * Every form control's README API rows agree with the declarations they copy:
@@ -111,7 +111,7 @@ function declarationAt(source: string, match: RegExpExecArray): Declaration | nu
 
 function classShapes(): ReadonlyMap<string, ClassShape> {
   const shapes = new Map<string, ClassShape>();
-  for (const source of LIBRARY_CODE.values()) {
+  for (const source of PUBLISHED_CODE.values()) {
     const headers = [...source.matchAll(CLASS_HEADER)];
     headers.forEach((header, index) => {
       const end = headers[index + 1]?.index ?? source.length;
@@ -145,7 +145,7 @@ function resolve(
 
 function formControls(): ReadonlyArray<readonly [entryPoint: string, className: string]> {
   const found: Array<readonly [string, string]> = [];
-  for (const [path, source] of LIBRARY_CODE) {
+  for (const [path, source] of PUBLISHED_CODE) {
     for (const [, isAbstract, className, heritage] of source.matchAll(EXPORTED_CLASS)) {
       if (isAbstract === undefined && FORM_CONTROL_HERITAGE.test(heritage!)) {
         found.push([entryPointOf(path), className!] as const);

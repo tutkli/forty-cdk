@@ -21,7 +21,7 @@ import {
   ForTreeItemToggle,
 } from 'forty-cdk/tree';
 
-import { LIBRARY_CODE, README_SOURCES } from '../test-utils/source-scan';
+import { PUBLISHED_CODE, README_SOURCES } from '../test-utils/source-scan';
 
 /**
  * Library-wide contract for the forced `type="button"` (#1512).
@@ -287,7 +287,7 @@ function readmeButtonPieces(): ReadonlyMap<string, readonly string[]> {
 
 /** The library sources whose decorator selector names `[<attribute>]`. */
 function declaringSources(attribute: string): readonly string[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([, code]) =>
       [...code.matchAll(SELECTOR)].some((match) => match[1]!.includes(`[${attribute}]`)),
     )
@@ -327,7 +327,7 @@ describe('forced type="button" roster', () => {
       .filter(([attribute]) => !(attribute in EXCLUSIONS))
       .flatMap(([attribute, readmes]) =>
         declaringSources(attribute)
-          .filter((path) => !LIBRARY_CODE.get(path)!.includes('hostButtonType('))
+          .filter((path) => !PUBLISHED_CODE.get(path)!.includes('hostButtonType('))
           .map(
             (path) => `${attribute} (${path}), documented on a <button> in ${readmes.join(', ')}`,
           ),
@@ -337,7 +337,7 @@ describe('forced type="button" roster', () => {
   });
 
   it('forces type="button" through hostButtonType on every aria-hidden piece owning a click', () => {
-    const decorative = [...LIBRARY_CODE].filter(
+    const decorative = [...PUBLISHED_CODE].filter(
       ([, code]) => code.includes(`'aria-hidden': 'true'`) && code.includes(`'(click)'`),
     );
 
@@ -354,7 +354,7 @@ describe('forced type="button" roster', () => {
       .filter(([attribute, { holds }]) => {
         const sources = declaringSources(attribute);
         return (
-          !pieces.has(attribute) || sources.length !== 1 || !holds(LIBRARY_CODE.get(sources[0]!)!)
+          !pieces.has(attribute) || sources.length !== 1 || !holds(PUBLISHED_CODE.get(sources[0]!)!)
         );
       })
       .map(([attribute, { reason }]) => `${attribute}: ${reason}`);

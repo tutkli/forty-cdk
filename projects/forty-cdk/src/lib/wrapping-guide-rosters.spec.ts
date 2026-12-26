@@ -1,6 +1,6 @@
 import {
   GUIDE_SOURCES,
-  LIBRARY_CODE,
+  PUBLISHED_CODE,
   README_SOURCES,
   SUITE_SOURCES,
   entryPointOf,
@@ -59,7 +59,7 @@ function guide(path: string): string {
 
 function decoratedClasses(): ReadonlyMap<string, DecoratedClass> {
   const classes = new Map<string, DecoratedClass>();
-  for (const [path, code] of LIBRARY_CODE) {
+  for (const [path, code] of PUBLISHED_CODE) {
     for (const match of code.matchAll(DECORATED)) {
       const providers = PROVIDERS.exec(match[2]!)?.[1]?.trim() ?? null;
       classes.set(match[3]!, {
@@ -75,7 +75,7 @@ function decoratedClasses(): ReadonlyMap<string, DecoratedClass> {
 }
 
 function providersLineCount(): number {
-  return [...LIBRARY_CODE.values()].reduce(
+  return [...PUBLISHED_CODE.values()].reduce(
     (total, code) => total + [...code.matchAll(PROVIDERS_LINE)].length,
     0,
   );
@@ -190,7 +190,7 @@ function guardedRoots(): string[] {
 }
 
 function exportedTuples(): string[] {
-  return [...LIBRARY_CODE.values()].flatMap((code) =>
+  return [...PUBLISHED_CODE.values()].flatMap((code) =>
     [...code.matchAll(TUPLE)].map((match) => match[1]!),
   );
 }

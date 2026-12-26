@@ -63,7 +63,7 @@ import {
 } from 'forty-cdk/tree';
 
 import { afterEachOverlayCleanup, flush, renderHost } from '../test-utils';
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 const HELPER = 'preventPointerFocus';
 const PRESS_FOCUS_HELPER = 'focusAfterPress';
@@ -693,7 +693,7 @@ const SWEEP: readonly PressCase[] = [
 ];
 
 function declaringFile(helper: string): string {
-  const found = [...LIBRARY_CODE].find(([, source]) =>
+  const found = [...PUBLISHED_CODE].find(([, source]) =>
     source.includes(`export function ${helper}(`),
   );
   expect(found).toBeDefined();
@@ -703,14 +703,14 @@ function declaringFile(helper: string): string {
 function callers(helper = HELPER): string[] {
   const declaring = declaringFile(helper);
   const call = new RegExp(`[^A-Za-z]${helper}\\(`);
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([path, source]) => path !== declaring && call.test(source))
     .map(([path]) => path)
     .sort();
 }
 
 function filesWhere(test: (source: string) => boolean): string[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([, source]) => test(source))
     .map(([path]) => path)
     .sort();
@@ -726,7 +726,7 @@ describe('pointer focus guard (meta-guard)', () => {
   afterEachOverlayCleanup();
 
   it('finds the library sources through the glob', () => {
-    expect(LIBRARY_CODE.size).toBeGreaterThan(100);
+    expect(PUBLISHED_CODE.size).toBeGreaterThan(100);
   });
 
   it('finds every piece calling the helper', () => {

@@ -6,6 +6,7 @@ import {
   cancelDefault,
   findFirstFocusable,
   findTabbableEdges,
+  fromSurfaceIn,
   isInitialFocusTarget,
   leavesTabSequence,
   resolveActiveElement,
@@ -431,7 +432,8 @@ function handleTabOut(
     event.defaultPrevented ||
     event.altKey ||
     event.ctrlKey ||
-    event.metaKey
+    event.metaKey ||
+    fromSurfaceIn(host, event)
   ) {
     return false;
   }

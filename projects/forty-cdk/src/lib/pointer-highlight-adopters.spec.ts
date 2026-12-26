@@ -35,7 +35,7 @@ import {
 import { ForTree, ForTreeItem, ForTreeItemLabel } from 'forty-cdk/tree';
 
 import { afterEachOverlayCleanup, flush, nextMacrotask, renderHost } from '../test-utils';
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 const LISTENER = 'injectPointerMove';
 const CLAIM = 'createPointerHighlight';
@@ -332,21 +332,21 @@ const EXCLUSIONS: Readonly<Record<string, Exclusion>> = {
 };
 
 function source(file: string): string {
-  const code = LIBRARY_CODE.get(file);
+  const code = PUBLISHED_CODE.get(file);
   expect(code, file).toBeDefined();
   return code!;
 }
 
 function callers(helper: string): string[] {
   const call = new RegExp(`[^A-Za-z]${helper}\\(`);
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([path, code]) => path !== 'core/src/pointer/pointer-highlight.ts' && call.test(code))
     .map(([path]) => path)
     .sort();
 }
 
 function highlightPieces(): string[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([, code]) => code.includes(`'[attr.data-highlighted]'`))
     .map(([path]) => path)
     .sort();
@@ -361,7 +361,7 @@ describe('pointer highlight channel (meta-guard)', () => {
   afterAll(() => restoreObservers());
 
   it('finds the library sources through the glob', () => {
-    expect(LIBRARY_CODE.size).toBeGreaterThan(100);
+    expect(PUBLISHED_CODE.size).toBeGreaterThan(100);
     expect(highlightPieces().length).toBeGreaterThanOrEqual(10);
   });
 
@@ -390,7 +390,7 @@ describe('pointer highlight channel (meta-guard)', () => {
 
   it('has no piece binding a (pointermove) host listener', () => {
     expect(
-      [...LIBRARY_CODE]
+      [...PUBLISHED_CODE]
         .filter(([, code]) => code.includes(`'(pointermove)'`))
         .map(([path]) => path),
     ).toEqual([]);

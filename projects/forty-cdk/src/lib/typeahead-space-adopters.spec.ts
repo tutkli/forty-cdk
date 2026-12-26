@@ -22,7 +22,7 @@ import {
 import { ForTree, ForTreeItem, ForTreeItemLabel, ForTreeVirtualized } from 'forty-cdk/tree';
 
 import { afterEachOverlayCleanup, renderHost, type RenderResult } from '../test-utils';
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 interface SpaceHost {
   activated(): boolean;
@@ -410,7 +410,7 @@ describe('Space typed mid-typeahead (issue #2119)', () => {
   }
 
   it('covers every owner of a Typeahead buffer, and names no other file', () => {
-    const owners = [...LIBRARY_CODE]
+    const owners = [...PUBLISHED_CODE]
       .filter(
         ([path, code]) =>
           path !== 'core/src/typeahead/typeahead.ts' && /\binjectTypeahead\(/.test(code),

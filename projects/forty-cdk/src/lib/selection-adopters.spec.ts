@@ -31,7 +31,7 @@ import { installObserverPolyfills, pressKey } from 'forty-cdk/testing';
 import { ForTree, ForTreeGroup, ForTreeItem, ForTreeItemLabel } from 'forty-cdk/tree';
 
 import { afterEachOverlayCleanup, flush, renderHost } from '../test-utils';
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 const COUNT = 400;
 const BOUND = 20 * COUNT;
@@ -297,13 +297,13 @@ const HELPER_ADOPTERS: readonly string[] = [
 ];
 
 function source(file: string): string {
-  const code = LIBRARY_CODE.get(file);
+  const code = PUBLISHED_CODE.get(file);
   expect(code, file).toBeDefined();
   return code!;
 }
 
 function compareWithRoots(): string[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([, code]) => /readonly compareWith = input</.test(code))
     .map(([path]) => path)
     .sort();
@@ -436,7 +436,7 @@ describe('shared selection membership (meta-guard)', () => {
   afterAll(() => restoreObservers());
 
   it('finds the library sources through the glob', () => {
-    expect(LIBRARY_CODE.size).toBeGreaterThan(100);
+    expect(PUBLISHED_CODE.size).toBeGreaterThan(100);
     expect(compareWithRoots().length).toBeGreaterThanOrEqual(5);
   });
 
@@ -465,13 +465,13 @@ describe('shared selection membership (meta-guard)', () => {
 
   it('declares the default comparator and the membership helpers once, in core', () => {
     const declares = (name: string): string[] =>
-      [...LIBRARY_CODE]
+      [...PUBLISHED_CODE]
         .filter(([, code]) => new RegExp(`export (const|function) ${name}\\b`).test(code))
         .map(([path]) => path);
     for (const name of ['defaultCompareWith', ...MEMBERSHIP_HELPERS]) {
       expect(declares(name), name).toEqual([HELPER_FILE]);
     }
-    expect([...LIBRARY_CODE.keys()].filter((path) => path.endsWith('tree-identity.ts'))).toEqual(
+    expect([...PUBLISHED_CODE.keys()].filter((path) => path.endsWith('tree-identity.ts'))).toEqual(
       [],
     );
   });
@@ -523,7 +523,7 @@ describe('shared selection membership (meta-guard)', () => {
   }
 
   it('constructs the range-selection engine only in roots with a pointer-suppressing row', () => {
-    const constructing = [...LIBRARY_CODE]
+    const constructing = [...PUBLISHED_CODE]
       .filter(([, code]) => code.includes('new RangeSelectionEngine<'))
       .map(([path]) => path)
       .sort();

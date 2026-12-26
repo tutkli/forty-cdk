@@ -1,4 +1,5 @@
 import { isImeComposing } from '../keyboard-navigation/ime-composition';
+import { fromSurfaceIn } from '../layer-order/layer-order';
 import { cancelDefault } from '../event-replay/event-replay';
 
 /**
@@ -299,7 +300,7 @@ export function createPointerDragSession(opts: PointerDragSessionOptions): Point
   };
 
   const down = (event: PointerEvent): void => {
-    if (start !== null) {
+    if (start !== null || fromSurfaceIn(host, event)) {
       return;
     }
     const preventedBefore = event.defaultPrevented;

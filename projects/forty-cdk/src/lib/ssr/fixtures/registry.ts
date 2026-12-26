@@ -82,6 +82,18 @@ import {
   ToggleGroupFixture,
 } from './form';
 import {
+  KitComboboxChipsOpenFixture,
+  KitComboboxOpenFixture,
+  KitComboboxPickerOpenFixture,
+  KitContextMenuOpenFixture,
+  KitDropdownMenuOpenFixture,
+  KitMenuCheckableOpenFixture,
+  KitRadioGroupFixture,
+  KitSelectOpenFixture,
+  KitTabsFixture,
+  KitTreeFixture,
+} from './kit';
+import {
   ContextMenuOpenFixture,
   DropdownMenuOpenFixture,
   MenuCheckableOpenFixture,
@@ -222,6 +234,236 @@ export interface SsrFixture {
 }
 
 /**
+ * The fixtures of the kit. A family of the kit repeats the class names of the published piece, so
+ * the coverage spec reads these apart: one would otherwise vouch for the other.
+ */
+export const KIT_SSR_FIXTURES: readonly SsrFixture[] = [
+  {
+    component: KitTabsFixture,
+    tabStop: '[forTabsTrigger]',
+    markup: [
+      {
+        select: '[forTabsTrigger]',
+        attributes: { role: 'tab', 'aria-selected': 'true' },
+        pairs: { 'aria-controls': '[forTabsContent]' },
+      },
+      { select: '[forTabsContent]', pairs: { 'aria-labelledby': '[forTabsTrigger]' } },
+    ],
+  },
+  {
+    component: KitRadioGroupFixture,
+    tabStop: '[forRadio]',
+    markup: [
+      {
+        select: '[forRadioGroup]',
+        attributes: { role: 'radiogroup', 'aria-label': 'Kit plan' },
+      },
+      {
+        select: '[forRadio]',
+        attributes: { role: 'radio', 'aria-checked': 'false', tabindex: '0' },
+      },
+      { select: '[forRadioIndicator]', attributes: { 'data-state': 'unchecked' } },
+    ],
+  },
+  {
+    component: KitSelectOpenFixture,
+    open: true,
+    markup: [
+      {
+        select: '[forSelectTrigger]',
+        attributes: { role: 'combobox', 'aria-haspopup': 'listbox', 'aria-expanded': 'true' },
+        pairs: { 'aria-controls': '[forSelectContent]' },
+        within: '[forSelectAnchor]',
+      },
+      {
+        select: '[forSelectContent]',
+        attributes: { role: 'listbox', popover: 'manual', 'data-state': 'open' },
+        pairs: { 'aria-labelledby': '[forSelectTrigger]' },
+        within: '[forSelect]',
+      },
+      {
+        select: '[forSelectGroup]',
+        attributes: { role: 'group' },
+        pairs: { 'aria-labelledby': '[forSelectGroupLabel]' },
+      },
+      { select: '[forSelectOption]', attributes: { role: 'option', 'aria-selected': 'true' } },
+      {
+        select: '[forSelectIndicator]',
+        attributes: { 'aria-hidden': 'true', 'data-state': 'checked' },
+      },
+    ],
+  },
+  {
+    component: KitComboboxOpenFixture,
+    open: true,
+    markup: [
+      {
+        select: '[forComboboxInput]',
+        attributes: { role: 'combobox', 'aria-haspopup': 'listbox', 'aria-expanded': 'true' },
+        pairs: {
+          'aria-controls': '[forComboboxList]',
+          'aria-activedescendant': '[forComboboxOption]',
+        },
+      },
+      {
+        select: '[forComboboxToggle]',
+        attributes: { tabindex: '-1', 'aria-expanded': 'true' },
+        pairs: { 'aria-controls': '[forComboboxList]' },
+      },
+      {
+        select: '[forComboboxContent]',
+        attributes: { role: null, popover: 'manual' },
+        within: '[forCombobox]',
+      },
+      { select: '[forComboboxList]', attributes: { role: 'listbox' } },
+      { select: '[forComboboxOption]', attributes: { role: 'option' } },
+    ],
+  },
+  {
+    component: KitComboboxChipsOpenFixture,
+    open: true,
+    markup: [
+      { select: '[forComboboxChips]', attributes: { role: 'group' } },
+      {
+        select: '[forComboboxChip]',
+        attributes: { tabindex: '-1' },
+        within: '[forComboboxChips]',
+      },
+      {
+        select: '[forComboboxInput]',
+        pairs: {
+          'aria-controls': '[forComboboxContent]',
+          'aria-activedescendant': '[forComboboxOption]',
+        },
+      },
+      {
+        select: '[forComboboxContent]',
+        attributes: { role: 'listbox', 'aria-multiselectable': 'true' },
+      },
+    ],
+  },
+  {
+    component: KitComboboxPickerOpenFixture,
+    open: true,
+    markup: [
+      {
+        select: '[forComboboxTrigger]',
+        attributes: { role: 'combobox', 'aria-haspopup': 'dialog', 'aria-expanded': 'true' },
+        pairs: { 'aria-controls': '[forComboboxContent]' },
+        within: '[forComboboxAnchor]',
+      },
+      { select: '[forComboboxContent]', attributes: { role: 'dialog', popover: 'manual' } },
+      {
+        select: '[forComboboxInput]',
+        pairs: {
+          'aria-controls': '[forComboboxList]',
+          'aria-activedescendant': '[forComboboxOption]',
+        },
+      },
+      {
+        select: '[forComboboxGroup]',
+        attributes: { role: 'group' },
+        pairs: { 'aria-labelledby': '[forComboboxGroupLabel]' },
+      },
+      { select: '[forComboboxEmpty]', attributes: { hidden: '' } },
+      { select: '[forComboboxStatus]', attributes: { role: 'status' } },
+    ],
+  },
+  {
+    component: KitDropdownMenuOpenFixture,
+    open: true,
+    markup: [
+      {
+        select: '[forDropdownMenuTrigger]',
+        attributes: { 'aria-haspopup': 'menu', 'aria-expanded': 'true' },
+        pairs: { 'aria-controls': '[forMenuContent]' },
+      },
+      {
+        select: '[forMenuContent]',
+        attributes: { role: 'menu', popover: 'manual' },
+        pairs: { 'aria-labelledby': '[forDropdownMenuTrigger]' },
+        within: '[forDropdownMenu]',
+      },
+      {
+        select: '[forMenuSubTrigger]',
+        attributes: { role: 'menuitem', 'aria-haspopup': 'menu', 'aria-expanded': 'true' },
+        pairs: { 'aria-controls': '[forMenuSubContent]' },
+      },
+      {
+        select: '[forMenuSubContent]',
+        attributes: { role: 'menu', 'data-state': 'open' },
+        pairs: { 'aria-labelledby': '[forMenuSubTrigger]' },
+        within: '[forMenuContent]',
+      },
+    ],
+  },
+  {
+    component: KitMenuCheckableOpenFixture,
+    open: true,
+    markup: [
+      { select: '[data-opener]', pairs: { 'aria-controls': '[forMenuContent]' } },
+      { select: '[forMenuContent]', pairs: { 'aria-labelledby': '[data-opener]' } },
+      {
+        select: '[forMenuGroup]',
+        attributes: { role: 'group' },
+        pairs: { 'aria-labelledby': '[forMenuGroup] [forMenuGroupLabel]' },
+      },
+      {
+        select: '[forMenuCheckboxItem]',
+        attributes: { role: 'menuitemcheckbox', 'aria-checked': 'true' },
+      },
+      { select: '[forMenuItemIndicator]', attributes: { 'data-state': 'checked' } },
+      { select: '[forMenuSeparator]', attributes: { role: 'separator' } },
+      {
+        select: '[forMenuRadioGroup]',
+        attributes: { role: 'group' },
+        pairs: { 'aria-labelledby': '[forMenuRadioGroup] [forMenuGroupLabel]' },
+      },
+      {
+        select: '[forMenuRadioItem][value="date"]',
+        attributes: { role: 'menuitemradio', 'aria-checked': 'false' },
+      },
+    ],
+  },
+  {
+    component: KitContextMenuOpenFixture,
+    open: true,
+    markup: [
+      {
+        select: '[forMenuContent]',
+        attributes: { role: 'menu', popover: 'manual', 'aria-label': 'Kit file' },
+        within: '[forContextMenu]',
+      },
+      { select: '[forContextMenuTrigger]', attributes: { 'aria-haspopup': null } },
+    ],
+  },
+  {
+    component: KitTreeFixture,
+    tabStop: '[forTreeItem]',
+    markup: [
+      { select: '[forTree]', attributes: { role: 'tree', 'aria-label': 'Kit folders' } },
+      {
+        select: '[forTreeItem]',
+        attributes: {
+          role: 'treeitem',
+          'aria-level': '1',
+          'aria-posinset': '1',
+          'aria-setsize': '1',
+          'aria-expanded': 'true',
+          tabindex: '0',
+        },
+        present: ['id'],
+      },
+      {
+        select: '[forTreeGroup] [forTreeItem]',
+        attributes: { role: 'treeitem', 'aria-level': '2', tabindex: '-1' },
+      },
+      { select: '[forTreeItemCheckbox]', attributes: { 'aria-hidden': 'true' } },
+    ],
+  },
+];
+
+/**
  * The suite's registry. Adding a primitive means adding its fixture component
  * and one entry here; the sweeps in `ssr.spec.ts` pick it up from this list.
  *
@@ -230,6 +472,7 @@ export interface SsrFixture {
  * not throw and emitted *some* wiring.
  */
 export const SSR_FIXTURES: readonly SsrFixture[] = [
+  ...KIT_SSR_FIXTURES,
   {
     component: DisclosureFixture,
     markup: [

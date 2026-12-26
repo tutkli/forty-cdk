@@ -23,7 +23,7 @@ import { ForSelect, ForSelectContent, ForSelectOption, ForSelectTrigger } from '
 import { ForToggleGroup, ForToggleGroupItem } from 'forty-cdk/toggle';
 
 import { afterEachOverlayCleanup, flush, flushPositioning, renderHost } from '../test-utils';
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 /**
  * Library-wide contract: a **single-select** form field binds to the
@@ -278,7 +278,7 @@ const FORM_UI_CONTROL_ROOT =
 
 function arraySelectionRoots(): string[] {
   const roots: string[] = [];
-  for (const source of LIBRARY_CODE.values()) {
+  for (const source of PUBLISHED_CODE.values()) {
     const root = FORM_UI_CONTROL_ROOT.exec(source);
     if (root && ARRAY_SELECTION_MODEL.test(source)) {
       roots.push(root[1]!);

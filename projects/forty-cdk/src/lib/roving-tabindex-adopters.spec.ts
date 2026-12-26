@@ -1,4 +1,4 @@
-import { entryPointOf, LIBRARY_CODE, SPEC_CODE } from '../test-utils/source-scan';
+import { entryPointOf, PUBLISHED_CODE, SPEC_CODE } from '../test-utils/source-scan';
 
 /**
  * Meta-guard: every group that owns a roving-tabindex keyboard model is covered
@@ -289,7 +289,7 @@ const KEYBOARD_NAVIGATION = 'core/src/keyboard-navigation/keyboard-navigation.ts
 /** The source declaring the spinbutton segment whose Home / End are value bounds. */
 const SEGMENT_DIRECTIVE = 'core/src/datetime/segment-directive.ts';
 
-const sourceOf = (path: string): string => LIBRARY_CODE.get(path) ?? '';
+const sourceOf = (path: string): string => PUBLISHED_CODE.get(path) ?? '';
 
 interface TrackerSite {
   /** `<source file>::<member>`. */
@@ -308,7 +308,7 @@ interface TrackerSite {
  */
 function trackerSites(): TrackerSite[] {
   const sites: TrackerSite[] = [];
-  for (const [path, source] of LIBRARY_CODE) {
+  for (const [path, source] of PUBLISHED_CODE) {
     const pattern = /(?:readonly\s+)?(#?[A-Za-z_$][\w$]*)\s*=\s*new RovingTabindex\((\)?)/g;
     for (const match of source.matchAll(pattern)) {
       sites.push({ id: `${path}::${match[1]!}`, hasItemsProducer: match[2] !== ')' });
@@ -319,7 +319,7 @@ function trackerSites(): TrackerSite[] {
 
 /** How many times library source constructs the tracker, in any shape. */
 function totalConstructions(): number {
-  return [...LIBRARY_CODE.values()].reduce(
+  return [...PUBLISHED_CODE.values()].reduce(
     (total, source) => total + (source.match(/new RovingTabindex\(/g) ?? []).length,
     0,
   );
@@ -339,7 +339,7 @@ function contractCalls(): Map<string, number> {
 
 const declaredSelectors = (): Set<string> => {
   const selectors = new Set<string>();
-  for (const [, source] of LIBRARY_CODE) {
+  for (const [, source] of PUBLISHED_CODE) {
     for (const match of source.matchAll(/selector:\s*'([^']+)'/g)) {
       selectors.add(match[1]!);
     }
@@ -359,7 +359,7 @@ const occurrences = (spec: string, token: string): number =>
 
 describe('roving-tabindex contract adoption (meta-guard)', () => {
   it('finds the library sources through the glob', () => {
-    expect(LIBRARY_CODE.size).toBeGreaterThan(100);
+    expect(PUBLISHED_CODE.size).toBeGreaterThan(100);
   });
 
   it('finds every construction of the roving tracker', () => {
@@ -464,7 +464,7 @@ describe('roving-tabindex contract adoption (meta-guard)', () => {
   });
 
   it('mounts the focus-restore rung in the spec of every caller of the focus follower', () => {
-    const callers = [...LIBRARY_CODE.entries()]
+    const callers = [...PUBLISHED_CODE.entries()]
       .filter(
         ([, source]) =>
           source.includes(FOCUS_RESTORE) && !source.includes(`function ${FOCUS_RESTORE}`),
@@ -499,7 +499,7 @@ describe('roving-tabindex contract adoption (meta-guard)', () => {
         ...(adopter.handWrittenLadder ? [entryPointOf(adopter.handWrittenLadder)] : []),
       ]),
     );
-    const pieces = [...LIBRARY_CODE.entries()].filter(
+    const pieces = [...PUBLISHED_CODE.entries()].filter(
       ([path, source]) =>
         entryPoints.has(entryPointOf(path)) &&
         !trackerFiles.has(path) &&
@@ -515,7 +515,7 @@ describe('roving-tabindex contract adoption (meta-guard)', () => {
   it('computes every item piece tab stop through the shared ladder, never off the tracker', () => {
     const trackerFiles = new Set(trackerSites().map((site) => site.id.split('::')[0]!));
     const entryPoints = new Set(ADOPTERS.flatMap((adopter) => adopter.trackers.map(entryPointOf)));
-    const handRolled = [...LIBRARY_CODE.entries()]
+    const handRolled = [...PUBLISHED_CODE.entries()]
       .filter(
         ([path, source]) =>
           entryPoints.has(entryPointOf(path)) &&
@@ -523,7 +523,7 @@ describe('roving-tabindex contract adoption (meta-guard)', () => {
           /\.roving\.(?:tabindexFor|hasActive)\(/.test(source),
       )
       .map(([path]) => path);
-    const viaLadder = [...LIBRARY_CODE.entries()].filter(
+    const viaLadder = [...PUBLISHED_CODE.entries()].filter(
       ([path, source]) => entryPoints.has(entryPointOf(path)) && source.includes(ROVING_LADDER),
     );
 
@@ -533,7 +533,7 @@ describe('roving-tabindex contract adoption (meta-guard)', () => {
 
   it('routes the keys of a disabled item piece running typeahead through the shared handler', () => {
     const entryPoints = new Set(ADOPTERS.flatMap((adopter) => adopter.trackers.map(entryPointOf)));
-    const pieces = [...LIBRARY_CODE.entries()].filter(
+    const pieces = [...PUBLISHED_CODE.entries()].filter(
       ([path, source]) =>
         entryPoints.has(entryPointOf(path)) &&
         source.includes(ITEM_NAVIGATION) &&
@@ -571,7 +571,7 @@ describe('roving-tabindex contract adoption (meta-guard)', () => {
     const declared = ADOPTERS.filter((adopter) => adopter.handWrittenLadder !== undefined);
     const missing = declared.filter(
       (adopter) =>
-        ![...LIBRARY_CODE.entries()].some(
+        ![...PUBLISHED_CODE.entries()].some(
           ([path, source]) =>
             entryPointOf(path) === entryPointOf(adopter.handWrittenLadder!) &&
             source.includes(FOCUS_RESTORE),

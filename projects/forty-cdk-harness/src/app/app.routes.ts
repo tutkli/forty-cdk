@@ -490,4 +490,17 @@ export const routes: Routes = [
     path: 'file-upload',
     loadComponent: () => import('./fixtures/file-upload.fixture').then((m) => m.FileUploadFixture),
   },
+  {
+    path: 'kit-beside-published',
+    loadComponent: () =>
+      import('./fixtures/kit-beside-published.fixture').then((m) => m.KitBesidePublishedFixture),
+  },
+  {
+    path: 'kit-in-place',
+    loadComponent: () => import('./fixtures/kit-in-place.fixture').then((m) => m.KitInPlaceFixture),
+  },
+  {
+    path: 'kit-tree',
+    loadComponent: () => import('./fixtures/kit-tree.fixture').then((m) => m.KitTreeFixture),
+  },
 ];

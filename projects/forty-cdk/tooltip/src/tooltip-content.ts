@@ -1,5 +1,6 @@
 import { DestroyRef, Directive, ElementRef, inject } from '@angular/core';
 
+import { TopLayer } from 'forty-cdk/core';
 import { warnIfMountedWhileClosed } from 'forty-cdk/core-overlay';
 import { toFloatingPositioner, injectOverlayShell } from 'forty-cdk/core-anchored';
 import { injectTooltipContext } from './tooltip-context';
@@ -49,6 +50,7 @@ export class ForTooltipContent {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     this.ctx.adoptContentId(el);
     this.ctx.registerContent(el);
+    inject(TopLayer).keepInFront(el);
     inject(DestroyRef).onDestroy(() => this.ctx.unregisterContent(el));
     warnIfMountedWhileClosed({
       primitive: 'tooltip',

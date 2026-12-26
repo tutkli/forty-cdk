@@ -38,6 +38,20 @@ import { ForDrawerTrigger } from 'forty-cdk/drawer';
 import { ForPopover, ForPopoverTrigger } from 'forty-cdk/popover';
 import { ForDropdownMenu, ForDropdownMenuTrigger } from 'forty-cdk/dropdown-menu';
 
+import {
+  ForCombobox as KitCombobox,
+  ForComboboxChip as KitComboboxChip,
+  ForComboboxChipRemove as KitComboboxChipRemove,
+  ForComboboxChips as KitComboboxChips,
+  ForComboboxClear as KitComboboxClear,
+  ForComboboxInput as KitComboboxInput,
+  ForComboboxToggle as KitComboboxToggle,
+} from 'forty-cdk/kit-combobox';
+import {
+  ForDropdownMenu as KitDropdownMenu,
+  ForDropdownMenuTrigger as KitDropdownMenuTrigger,
+} from 'forty-cdk/kit-dropdown-menu';
+
 import { LIBRARY_CODE } from '../../../src/test-utils/source-scan';
 
 /**
@@ -408,6 +422,85 @@ class FieldsetHost {
   readonly disabled = signal(false);
 }
 
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [
+    KitCombobox,
+    KitComboboxInput,
+    KitComboboxChips,
+    KitComboboxChip,
+    KitComboboxChipRemove,
+  ],
+  template: `
+    <div forCombobox multiple [(value)]="value">
+      <div forComboboxChips>
+        @for (item of value(); track item) {
+          <span forComboboxChip [value]="item">
+            {{ item }}
+            <button forComboboxChipRemove data-testid="target" disabled>×</button>
+          </span>
+        }
+        <input forComboboxInput />
+      </div>
+    </div>
+  `,
+})
+class KitComboboxChipRemoveHost {
+  readonly value = signal<readonly string[]>(['apple']);
+}
+
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [KitCombobox, KitComboboxInput, KitComboboxClear],
+  template: `
+    <div forCombobox [(query)]="query">
+      <input forComboboxInput />
+      <button forComboboxClear data-testid="target" disabled>×</button>
+    </div>
+  `,
+})
+class KitComboboxClearHost {
+  readonly query = signal('x');
+}
+
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [KitCombobox, KitComboboxInput],
+  template: `
+    <div forCombobox [(query)]="query">
+      <input forComboboxInput data-testid="target" disabled />
+    </div>
+  `,
+})
+class KitComboboxInputHost {
+  readonly query = signal('');
+}
+
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [KitCombobox, KitComboboxInput, KitComboboxToggle],
+  template: `
+    <div forCombobox>
+      <input forComboboxInput />
+      <button forComboboxToggle data-testid="target" disabled>▾</button>
+    </div>
+  `,
+})
+class KitComboboxToggleHost {}
+
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [KitDropdownMenu, KitDropdownMenuTrigger],
+  template: `
+    <div forDropdownMenu>
+      <button forDropdownMenuTrigger [disabled]="disabled()" data-testid="target">Menu</button>
+    </div>
+  `,
+})
+class KitDropdownMenuTriggerHost {
+  readonly disabled = signal(false);
+}
+
 interface HostCase<T> {
   readonly fixture: Type<T>;
   readonly providers?: Provider[];
@@ -425,6 +518,10 @@ const STATIC_ATTR_HOSTS: Readonly<Record<string, HostCase<unknown>>> = {
     providers: provideNativeDateAdapter(),
   },
   'file-upload/src/file-upload-trigger.ts': { fixture: FileUploadTriggerHost },
+  'kit-combobox/src/combobox-chip-remove.ts': { fixture: KitComboboxChipRemoveHost },
+  'kit-combobox/src/combobox-clear.ts': { fixture: KitComboboxClearHost },
+  'kit-combobox/src/combobox-input.ts': { fixture: KitComboboxInputHost },
+  'kit-combobox/src/combobox-toggle.ts': { fixture: KitComboboxToggleHost },
   'search/src/search-clear.ts': { fixture: SearchClearHost },
   'select/src/select-trigger.ts': { fixture: SelectTriggerHost },
   'time-picker/src/time-picker-trigger.ts': {
@@ -442,6 +539,7 @@ const LOCAL_INPUT_HOSTS: Readonly<Record<string, HostCase<LocalInputHost>>> = {
   'fieldset/src/fieldset.ts': { fixture: FieldsetHost },
   'input/src/input.ts': { fixture: InputHost },
   'input/src/textarea.ts': { fixture: TextareaHost },
+  'kit-dropdown-menu/src/dropdown-menu-trigger.ts': { fixture: KitDropdownMenuTriggerHost },
   'number-input/src/number-input.ts': { fixture: NumberInputRootHost },
   'pagination/src/pagination-item.ts': { fixture: PaginationItemHost },
   'popover/src/popover-trigger.ts': { fixture: PopoverTriggerHost },

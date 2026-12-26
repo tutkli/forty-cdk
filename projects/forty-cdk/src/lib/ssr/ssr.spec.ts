@@ -10,6 +10,7 @@ import * as datetimeFixtures from './fixtures/datetime';
 import * as disclosureFixtures from './fixtures/disclosure';
 import * as displayFixtures from './fixtures/display';
 import * as formFixtures from './fixtures/form';
+import * as kitFixtures from './fixtures/kit';
 import * as menuFixtures from './fixtures/menu';
 import * as motionFixtures from './fixtures/motion';
 import * as overlayFixtures from './fixtures/overlay';
@@ -202,6 +203,7 @@ const FIXTURE_MODULES = {
   disclosure: disclosureFixtures,
   display: displayFixtures,
   form: formFixtures,
+  kit: kitFixtures,
   menu: menuFixtures,
   motion: motionFixtures,
   overlay: overlayFixtures,

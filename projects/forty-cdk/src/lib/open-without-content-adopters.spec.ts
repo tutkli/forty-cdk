@@ -10,7 +10,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { flush } from '../test-utils/flush';
 import { afterEachOverlayCleanup } from '../test-utils/overlay-cleanup';
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 import { provideNativeDateAdapter } from 'forty-cdk/shared';
 import {
@@ -353,20 +353,20 @@ const EXCLUSIONS: Readonly<
     reason:
       'its trigger closes an open that renders no [forMenuContent] and reports FORCDK-CONTEXT-MENU-002',
     holds: () =>
-      LIBRARY_CODE.get('context-menu/src/context-menu-trigger.ts')?.includes(
+      PUBLISHED_CODE.get('context-menu/src/context-menu-trigger.ts')?.includes(
         'FORCDK-CONTEXT-MENU-002',
       ) === true,
   },
   'menubar/src/menubar-trigger.ts': {
     reason: 'it positions the bar’s shared surface, whose open state [forMenubar] owns and checks',
     holds: () =>
-      LIBRARY_CODE.get('menubar/src/menubar.ts')?.includes('warnIfOpenWithoutContent(') === true,
+      PUBLISHED_CODE.get('menubar/src/menubar.ts')?.includes('warnIfOpenWithoutContent(') === true,
   },
   'core-anchored/src/menu-overlay/menu-overlay-host.ts': {
     reason: 'it is the abstract base of the menu roots, each of which reports under its own name',
     holds: () =>
       /export abstract class MenuOverlayHost\b/.test(
-        LIBRARY_CODE.get('core-anchored/src/menu-overlay/menu-overlay-host.ts') ?? '',
+        PUBLISHED_CODE.get('core-anchored/src/menu-overlay/menu-overlay-host.ts') ?? '',
       ),
   },
 };
@@ -375,7 +375,7 @@ const ANCHORED_ROOT =
   /extends\s+(?:AnchoredOverlayPositioningBase|AnchoredFormValueControlBase|MenuOverlayHost)\b/;
 
 const callers = (): string[] =>
-  [...LIBRARY_CODE]
+  [...PUBLISHED_CODE]
     .filter(
       ([path, source]) =>
         !path.startsWith('core-overlay/') && source.includes('warnIfOpenWithoutContent('),
@@ -412,7 +412,7 @@ describe('open-without-content warning adopters (#2622)', () => {
     });
 
     it('covers every anchored overlay root, or names why it is left out', () => {
-      const anchored = [...LIBRARY_CODE]
+      const anchored = [...PUBLISHED_CODE]
         .filter(([, source]) => ANCHORED_ROOT.test(source))
         .map(([path]) => path);
 

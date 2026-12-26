@@ -1,5 +1,5 @@
 import type { StaticAdoptionChannel, StaticAdoptionSeam } from '../../test-utils/contract';
-import { LIBRARY_CODE } from '../../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../../test-utils/source-scan';
 import { STATIC_ADOPTION_ADOPTERS } from './fixtures/registry';
 
 /**
@@ -79,7 +79,7 @@ const declares = (code: string, seam: string): boolean => code.includes(`export 
  */
 function callSites(): Set<string> {
   const sites = new Set<string>();
-  for (const [path, code] of LIBRARY_CODE) {
+  for (const [path, code] of PUBLISHED_CODE) {
     for (const seam of SEAMS) {
       if (!declares(code, seam) && calls(code, seam)) {
         sites.add(`${path}#${seam}`);
@@ -95,7 +95,7 @@ const sorted = (values: Iterable<string>): string[] => [...values].sort();
 
 describe('static attribute adoption contract coverage (meta-guard)', () => {
   it('finds the library sources through the glob', () => {
-    expect(LIBRARY_CODE.size).toBeGreaterThan(100);
+    expect(PUBLISHED_CODE.size).toBeGreaterThan(100);
   });
 
   it('finds every call site of the eight adoption seams', () => {
@@ -234,7 +234,7 @@ const ID_SEAMS = SEAMS.filter((seam) => SEAM_CHANNELS[seam].includes('id'));
  * nothing.
  */
 function idDelegates(): Definition[] {
-  const candidates = [...LIBRARY_CODE.values()]
+  const candidates = [...PUBLISHED_CODE.values()]
     .flatMap((code) => definitions(code))
     .filter(({ name }) => /^#?(?:register|adopt)/.test(name));
   const delegates: Definition[] = [];
@@ -264,7 +264,7 @@ const callsDelegate = (code: string, delegate: Definition): boolean =>
 /** `<source file>#<channel>` for every guarded host binding in library source. */
 function bindings(): Array<{ path: string; channel: StaticAdoptionChannel }> {
   const found: Array<{ path: string; channel: StaticAdoptionChannel }> = [];
-  for (const [path, code] of LIBRARY_CODE) {
+  for (const [path, code] of PUBLISHED_CODE) {
     for (const match of code.matchAll(GUARDED_BINDING)) {
       found.push({ path, channel: BINDING_CHANNEL[match[1]!]! });
     }
@@ -276,7 +276,7 @@ function unadopted(): string[] {
   const delegates = idDelegates();
   return bindings()
     .filter(({ path, channel }) => {
-      const code = LIBRARY_CODE.get(path)!;
+      const code = PUBLISHED_CODE.get(path)!;
       const seams = SEAMS.filter((seam) => SEAM_CHANNELS[seam].includes(channel));
       if (seams.some((seam) => calls(code, seam))) {
         return false;

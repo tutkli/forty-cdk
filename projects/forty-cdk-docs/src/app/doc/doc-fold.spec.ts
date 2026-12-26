@@ -155,12 +155,28 @@ describe('withFold', () => {
 describe('the folds the library declares', () => {
   it('folds every README that declares a target, and no other', () => {
     expect(FOLDED.map((document) => document.slug)).toEqual([
+      'kit-combobox',
+      'kit-context-menu',
+      'kit-dropdown-menu',
+      'kit-menu',
+      'kit-radio-group',
+      'kit-select',
+      'kit-tabs',
+      'kit-tree',
       'table-virtualization',
       'virtual-reorder',
     ]);
   });
 
   it.each([
+    ['kit-combobox', 'kit', 'primitives-on-the-kit'],
+    ['kit-context-menu', 'kit', 'primitives-on-the-kit'],
+    ['kit-dropdown-menu', 'kit', 'primitives-on-the-kit'],
+    ['kit-menu', 'kit', 'primitives-on-the-kit'],
+    ['kit-radio-group', 'kit', 'primitives-on-the-kit'],
+    ['kit-select', 'kit', 'primitives-on-the-kit'],
+    ['kit-tabs', 'kit', 'primitives-on-the-kit'],
+    ['kit-tree', 'kit', 'primitives-on-the-kit'],
     ['table-virtualization', 'table', 'virtualized-rows'],
     ['virtual-reorder', 'drag-drop', 'virtualized-lists'],
   ])('folds %s into a section /%s#%s declares', (slug, host, section) => {

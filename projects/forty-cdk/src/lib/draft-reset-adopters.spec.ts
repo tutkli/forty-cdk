@@ -1,4 +1,4 @@
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 const FORM_VALUE_CONTROL = /\bexport\s+class\s+\w+[^{]*\bimplements\b[^{]*\bFormValueControl\b/;
 
@@ -12,7 +12,7 @@ const RESET_IMPLEMENTATION = /\boverride\s+reset\(\):\s*void\s*\{/;
 const TIME_SOURCE_QUERY = /\b(\w+)\s*=\s*contentChild\(\s*FOR_TIME_VALUE_SOURCE\b/;
 
 function draftHoldingControls(): string[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([, code]) => FORM_VALUE_CONTROL.test(code) && DRAFT_HOLDER.test(code))
     .map(([path]) => path)
     .sort();
@@ -25,7 +25,7 @@ interface DisplayModelHolder {
 }
 
 function displayModelHolders(): DisplayModelHolder[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .flatMap(([path, code]) => {
       const model = FORM_VALUE_CONTROL.test(code) ? DISPLAY_MODEL.exec(code)?.[1] : undefined;
       return model ? [{ path, code, model }] : [];
@@ -63,7 +63,7 @@ interface TimeSourceQuery {
 }
 
 function timeSourceQueries(): TimeSourceQuery[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .flatMap(([path, code]) => {
       const field = TIME_SOURCE_QUERY.exec(code)?.[1];
       return field ? [{ path, code, field }] : [];
@@ -93,7 +93,7 @@ describe('draft reset adoption (meta-guard, #2232)', () => {
 
   it('implements FormUiControl.reset on every one of them', () => {
     const missing = draftHoldingControls().filter(
-      (path) => !RESET_IMPLEMENTATION.test(LIBRARY_CODE.get(path)!),
+      (path) => !RESET_IMPLEMENTATION.test(PUBLISHED_CODE.get(path)!),
     );
     expect(missing).toEqual([]);
   });

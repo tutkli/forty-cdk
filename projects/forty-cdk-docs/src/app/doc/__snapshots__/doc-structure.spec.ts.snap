@@ -4659,6 +4659,285 @@ exports[`document structure > projects/forty-cdk/input/README.md declares the se
 
 exports[`document structure > projects/forty-cdk/internationalized-date/README.md declares the sections and table shapes it declared before 1`] = `[]`;
 
+exports[`document structure > projects/forty-cdk/kit/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [],
+    "slug": "when-to-choose",
+    "tables": [],
+    "title": "When to choose",
+  },
+  {
+    "headings": [],
+    "slug": "examples",
+    "tables": [],
+    "title": "Examples",
+  },
+  {
+    "headings": [
+      {
+        "depth": 3,
+        "slug": "the-element",
+      },
+      {
+        "depth": 3,
+        "slug": "lists",
+      },
+      {
+        "depth": 3,
+        "slug": "keyboard-movement",
+      },
+      {
+        "depth": 3,
+        "slug": "popups",
+      },
+    ],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Export",
+          "What it does",
+        ],
+        "role": "plain",
+        "rows": 3,
+      },
+      {
+        "columns": [
+          "Export",
+          "What it does",
+        ],
+        "role": "plain",
+        "rows": 8,
+      },
+      {
+        "columns": [
+          "Export",
+          "What it does",
+        ],
+        "role": "plain",
+        "rows": 6,
+      },
+      {
+        "columns": [
+          "Export",
+          "What it does",
+        ],
+        "role": "plain",
+        "rows": 9,
+      },
+    ],
+    "title": "API",
+  },
+  {
+    "headings": [],
+    "slug": "rules-for-a-piece",
+    "tables": [],
+    "title": "Rules for a piece",
+  },
+  {
+    "headings": [
+      {
+        "depth": 3,
+        "slug": "the-surface-stays-where-you-write-it",
+      },
+      {
+        "depth": 3,
+        "slug": "preventdefault-in-a-template-no-longer-vetoes",
+      },
+      {
+        "depth": 3,
+        "slug": "virtualized-lists-take-items",
+      },
+      {
+        "depth": 3,
+        "slug": "wait-before-loading-the-next-page",
+      },
+      {
+        "depth": 3,
+        "slug": "the-contexts-are-different",
+      },
+    ],
+    "slug": "what-changes-from-the-published-primitives",
+    "tables": [],
+    "title": "What changes from the published primitives",
+  },
+  {
+    "headings": [],
+    "slug": "primitives-on-the-kit",
+    "tables": [],
+    "title": "Primitives on the kit",
+  },
+  {
+    "headings": [],
+    "slug": "ssr",
+    "tables": [],
+    "title": "SSR",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-combobox/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 7,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-context-menu/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 2,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-dropdown-menu/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [],
+    "slug": "api",
+    "tables": [],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-menu/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 3,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-radio-group/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 3,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-select/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [
+      {
+        "depth": 3,
+        "slug": "virtualize-the-options",
+      },
+    ],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 8,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-tabs/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 4,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-tree/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [
+      {
+        "depth": 3,
+        "slug": "load-by-pages",
+      },
+    ],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 11,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
 exports[`document structure > projects/forty-cdk/listbox/README.md declares the sections and table shapes it declared before 1`] = `
 [
   {
@@ -8351,7 +8630,7 @@ exports[`document structure > projects/forty-cdk/testing/README.md declares the 
           "What it installs",
         ],
         "role": "plain",
-        "rows": 3,
+        "rows": 4,
       },
       {
         "columns": [

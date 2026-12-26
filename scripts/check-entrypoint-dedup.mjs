@@ -2,6 +2,8 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  isParallelToken,
+  PARALLEL_TOKENS,
   rawRootInjectableCount,
   rawTokenCount,
   rootSingletonClasses,
@@ -105,7 +107,8 @@ if (unmatchedTokens.length) {
 
 const dupes = [];
 for (const [name, homes] of [...tokenHomes, ...classHomes]) {
-  if (homes.size > 1) dupes.push(`${name}: ${[...homes].sort().join(', ')}`);
+  if (homes.size > 1 && !isParallelToken(name, homes))
+    dupes.push(`${name}: ${[...homes].sort().join(', ')}`);
 }
 
 if (dupes.length) {
@@ -116,6 +119,14 @@ if (dupes.length) {
   );
   process.exit(1);
 }
+const stale = Object.keys(PARALLEL_TOKENS).filter((name) => (tokenHomes.get(name)?.size ?? 0) < 2);
+if (stale.length) {
+  console.error(
+    `[check-entrypoint-dedup] FAIL — PARALLEL_TOKENS in scripts/lib/entrypoint-dedup.mjs records ${stale.join(', ')}, which fewer than two FESMs define now. Remove the entry.`,
+  );
+  process.exit(1);
+}
+
 console.log(
-  `[check-entrypoint-dedup] OK — ${tokenHomes.size} InjectionTokens + ${CORE_SINGLETONS.length} root-provided singletons (derived from source, matching every \`new InjectionToken\` and \`@Injectable({ providedIn: 'root' })\` in the text) each defined in exactly one FESM.`,
+  `[check-entrypoint-dedup] OK — ${tokenHomes.size} InjectionTokens + ${CORE_SINGLETONS.length} root-provided singletons (derived from source, matching every \`new InjectionToken\` and \`@Injectable({ providedIn: 'root' })\` in the text) each defined in exactly one FESM, except the ${Object.keys(PARALLEL_TOKENS).length} token pairs the kit declares on purpose.`,
 );

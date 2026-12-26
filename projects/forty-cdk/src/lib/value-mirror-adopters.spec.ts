@@ -1,4 +1,4 @@
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 const NATIVE_INPUT_LISTENER = /'\(input\)'\s*:|\.addEventListener\(\s*'input'/;
 
@@ -48,7 +48,7 @@ const OWN_WRITE_MIRROR_ALLOWLIST: Readonly<Record<string, string>> = {
 };
 
 function nativeInputControls(): string[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([, code]) => NATIVE_INPUT_LISTENER.test(code))
     .map(([path]) => path)
     .sort();
@@ -56,12 +56,12 @@ function nativeInputControls(): string[] {
 
 function declaringSource(className: string): [string, string] | undefined {
   const declaration = new RegExp(`\\bclass\\s+${className}\\b`);
-  return [...LIBRARY_CODE].find(([, code]) => declaration.test(code));
+  return [...PUBLISHED_CODE].find(([, code]) => declaration.test(code));
 }
 
 function heritageChain(path: string): string[] {
   const chain = [path];
-  let code = LIBRARY_CODE.get(path)!;
+  let code = PUBLISHED_CODE.get(path)!;
   for (;;) {
     const base = /\bclass\s+\w+(?:<[^>]*>)?\s+extends\s+(\w+)/.exec(code)?.[1];
     const declared = base === undefined ? undefined : declaringSource(base);
@@ -74,7 +74,7 @@ function heritageChain(path: string): string[] {
 }
 
 function callsAlongHeritage(path: string, pattern: RegExp): boolean {
-  return heritageChain(path).some((link) => pattern.test(LIBRARY_CODE.get(link)!));
+  return heritageChain(path).some((link) => pattern.test(PUBLISHED_CODE.get(link)!));
 }
 
 describe('value mirror adoption (meta-guard)', () => {
@@ -111,7 +111,7 @@ describe('value mirror adoption (meta-guard)', () => {
   });
 
   it('keeps the own-write mirror to the controls allowlisted for it', () => {
-    const callers = [...LIBRARY_CODE]
+    const callers = [...PUBLISHED_CODE]
       .filter(
         ([path, code]) =>
           path !== 'core/src/form-ui-control/value-mirror.ts' && OWN_WRITE_MIRROR.test(code),
@@ -122,12 +122,12 @@ describe('value mirror adoption (meta-guard)', () => {
   });
 
   it('leaves the retired focus-guarded mirror out of the library', () => {
-    const users = [...LIBRARY_CODE].filter(([, code]) => RETIRED_MIRROR.test(code));
+    const users = [...PUBLISHED_CODE].filter(([, code]) => RETIRED_MIRROR.test(code));
     expect(users.map(([path]) => path)).toEqual([]);
   });
 
   it.each(Object.entries(EXCLUSIONS))('still excludes %s for its reason', (path, exclusion) => {
-    const code = LIBRARY_CODE.get(path);
+    const code = PUBLISHED_CODE.get(path);
     expect(code, exclusion.reason).toBeDefined();
     expect(NATIVE_INPUT_LISTENER.test(code!), exclusion.reason).toBe(true);
     expect(exclusion.holds(code!), exclusion.reason).toBe(true);

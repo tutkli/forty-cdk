@@ -37,6 +37,7 @@ export type Unset = typeof UNSET;
  * ```ts
  * readonly value: InputSignal<T | Unset> = input(unsetInput<T>());
  * ```
+ * @experimental It can change in any version.
  */
 export function unsetInput<T>(): T | Unset {
   return UNSET;

@@ -14,6 +14,18 @@ import { ForField, ForLabel } from 'forty-cdk/field';
 import { ForSelect, ForSelectContent, ForSelectTrigger } from 'forty-cdk/select';
 import { provideNativeDateAdapter } from 'forty-cdk/shared';
 import { ForTimePicker, ForTimePickerContent, ForTimePickerTrigger } from 'forty-cdk/time-picker';
+import {
+  ForCombobox as KitCombobox,
+  ForComboboxContent as KitComboboxContent,
+  ForComboboxInput as KitComboboxInput,
+  ForComboboxList as KitComboboxList,
+  ForComboboxTrigger as KitComboboxTrigger,
+} from 'forty-cdk/kit-combobox';
+import {
+  ForSelect as KitSelect,
+  ForSelectContent as KitSelectContent,
+  ForSelectTrigger as KitSelectTrigger,
+} from 'forty-cdk/kit-select';
 
 interface PopupHost {
   readonly labelled: WritableSignal<boolean>;
@@ -44,6 +56,29 @@ class SelectHost implements PopupHost {
 }
 
 @Component({
+  host: { 'data-fixture': 'kit-select' },
+  imports: [ForField, ForLabel, KitSelect, KitSelectTrigger, KitSelectContent],
+  template: `
+    <div forField>
+      @if (labelled()) {
+        <span forLabel id="label">Label</span>
+      }
+      <div forSelect [(open)]="open">
+        <button forSelectTrigger id="control" [attr.aria-label]="name()">Value</button>
+        @if (open()) {
+          <div forSelectContent data-test-id="popup"></div>
+        }
+      </div>
+    </div>
+  `,
+})
+class KitSelectHost implements PopupHost {
+  readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
+  readonly open = signal(false);
+}
+
+@Component({
   imports: [ForField, ForLabel, ForCombobox, ForComboboxInput, ForComboboxContent],
   template: `
     <div forField>
@@ -60,6 +95,29 @@ class SelectHost implements PopupHost {
   `,
 })
 class ComboboxHost implements PopupHost {
+  readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
+  readonly open = signal(false);
+}
+
+@Component({
+  host: { 'data-fixture': 'kit-combobox' },
+  imports: [ForField, ForLabel, KitCombobox, KitComboboxInput, KitComboboxContent],
+  template: `
+    <div forField>
+      @if (labelled()) {
+        <span forLabel id="label">Label</span>
+      }
+      <div forCombobox [(open)]="open">
+        <input forComboboxInput id="control" [attr.aria-label]="name()" />
+        @if (open()) {
+          <div forComboboxContent data-test-id="popup"></div>
+        }
+      </div>
+    </div>
+  `,
+})
+class KitComboboxHost implements PopupHost {
   readonly labelled = signal(false);
   readonly name = signal<string | null>(null);
   readonly open = signal(false);
@@ -84,6 +142,31 @@ class ComboboxHost implements PopupHost {
   `,
 })
 class ComboboxListHost implements PopupHost {
+  readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
+  readonly open = signal(false);
+}
+
+@Component({
+  host: { 'data-fixture': 'kit-combobox-list' },
+  imports: [ForField, ForLabel, KitCombobox, KitComboboxInput, KitComboboxContent, KitComboboxList],
+  template: `
+    <div forField>
+      @if (labelled()) {
+        <span forLabel id="label">Label</span>
+      }
+      <div forCombobox [(open)]="open">
+        <input forComboboxInput id="control" [attr.aria-label]="name()" />
+        @if (open()) {
+          <div forComboboxContent>
+            <div forComboboxList data-test-id="popup"></div>
+          </div>
+        }
+      </div>
+    </div>
+  `,
+})
+class KitComboboxListHost implements PopupHost {
   readonly labelled = signal(false);
   readonly name = signal<string | null>(null);
   readonly open = signal(false);
@@ -117,6 +200,40 @@ class ComboboxListHost implements PopupHost {
   `,
 })
 class PickerHost implements PopupHost {
+  readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
+  readonly open = signal(false);
+}
+
+@Component({
+  host: { 'data-fixture': 'kit-picker' },
+  imports: [
+    ForField,
+    ForLabel,
+    KitCombobox,
+    KitComboboxTrigger,
+    KitComboboxInput,
+    KitComboboxContent,
+    KitComboboxList,
+  ],
+  template: `
+    <div forField>
+      @if (labelled()) {
+        <span forLabel id="label">Label</span>
+      }
+      <div forCombobox [(open)]="open">
+        <button forComboboxTrigger id="control" [attr.aria-label]="name()">Value</button>
+        @if (open()) {
+          <div forComboboxContent data-test-id="popup">
+            <input forComboboxInput id="search" />
+            <div forComboboxList></div>
+          </div>
+        }
+      </div>
+    </div>
+  `,
+})
+class KitPickerHost implements PopupHost {
   readonly labelled = signal(false);
   readonly name = signal<string | null>(null);
   readonly open = signal(false);
@@ -182,9 +299,13 @@ class ReferenceHost {}
 
 const HOSTS: readonly (readonly [string, Type<PopupHost>])[] = [
   ['select', SelectHost],
+  ['kit select', KitSelectHost],
   ['combobox', ComboboxHost],
+  ['kit combobox', KitComboboxHost],
   ['combobox list', ComboboxListHost],
+  ['kit combobox list', KitComboboxListHost],
   ['combobox picker', PickerHost],
+  ['kit combobox picker', KitPickerHost],
   ['date picker', DatePickerHost],
   ['time picker', TimePickerHost],
 ];

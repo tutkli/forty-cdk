@@ -1,4 +1,4 @@
-import { GUIDE_SOURCES, LIBRARY_CODE } from '../test-utils/source-scan';
+import { GUIDE_SOURCES, PUBLISHED_CODE } from '../test-utils/source-scan';
 
 interface ArrayRoot {
   readonly name: string;
@@ -54,7 +54,7 @@ function tableRows(header: RegExp): string[][] {
 
 function arrayRoots(): ArrayRoot[] {
   const roots: ArrayRoot[] = [];
-  for (const code of LIBRARY_CODE.values()) {
+  for (const code of PUBLISHED_CODE.values()) {
     const value = VALUE_MODEL.exec(code);
     if (!value) {
       continue;

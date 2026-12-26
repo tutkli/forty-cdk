@@ -1,6 +1,7 @@
 export { pressKey, type PressKeyOptions } from './keyboard';
 export { pointerEvent, pressWithMouse } from './pointer';
 export { installObserverPolyfills } from './observers';
+export { installPopoverPolyfill } from './popover';
 export {
   type FlippableReducedMotion,
   withFlippableReducedMotion,

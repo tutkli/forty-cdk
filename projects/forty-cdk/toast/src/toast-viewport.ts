@@ -28,6 +28,7 @@ import {
   resolveConfigClass,
   resolveTextInput,
   ReturnFocusResolver,
+  TopLayer,
 } from 'forty-cdk/core';
 import {
   DEFAULT_TOAST_REGION,
@@ -361,6 +362,7 @@ export class ForToastViewport {
   });
 
   constructor() {
+    inject(TopLayer).keepInFront(this.#host.nativeElement);
     injectPortal({ target: () => this.container() });
 
     const registration: ForToastViewportRegistration = {

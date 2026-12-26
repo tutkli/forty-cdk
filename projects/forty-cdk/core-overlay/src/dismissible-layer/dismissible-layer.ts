@@ -5,6 +5,8 @@ import {
   composedContains,
   EscapeArbiter,
   isImeComposing,
+  LayerOrder,
+  type OrderedLayer,
   resolveActiveElement,
   resolveEventTarget,
 } from 'forty-cdk/core';
@@ -185,8 +187,9 @@ export class DismissibleLayerStack {
   readonly #document = inject(DOCUMENT);
   readonly #isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
+  readonly #order = inject(LayerOrder);
+
   readonly #stack: DismissibleLayer[] = [];
-  #suppressDepth = 0;
   #listening = false;
   #lastFocusInTarget: EventTarget | null = null;
 
@@ -197,25 +200,31 @@ export class DismissibleLayerStack {
     if (event.defaultPrevented) {
       return;
     }
-    if (this.#suppressDepth > 0) {
+    if (this.#order.quiet) {
       return;
     }
     for (const layer of [...this.#stack].reverse()) {
+      if (this.#surfacesAbove(layer).length > 0) {
+        return;
+      }
       if (layer.isActive && (layer.handleEscape(event) || layer.isModal)) {
         return;
       }
     }
   };
   readonly #onPointerDown = (event: Event): void => {
-    if (this.#suppressDepth > 0) {
+    if (this.#order.quiet) {
       return;
     }
     const [topmost, ...below] = this.#layersForChannel('pointer');
-    if (!topmost?.handlePointerDown(event as PointerEvent) || topmost.isModal) {
+    if (!topmost || this.#keptAbove(topmost, event)) {
+      return;
+    }
+    if (!topmost.handlePointerDown(event as PointerEvent) || topmost.isModal) {
       return;
     }
     for (const layer of below) {
-      if (!layer.isActive || !layer.cascadesOutsidePress()) {
+      if (!layer.isActive || !layer.cascadesOutsidePress() || this.#keptAbove(layer, event)) {
         return;
       }
       if (!layer.handlePointerDown(event as PointerEvent) || layer.isModal) {
@@ -225,13 +234,13 @@ export class DismissibleLayerStack {
   };
   readonly #onFocusIn = (event: Event): void => {
     this.#lastFocusInTarget = resolveEventTarget(event);
-    if (this.#suppressDepth > 0) {
+    if (this.#order.quiet) {
       return;
     }
-    this.#topmostForChannel('focus')?.handleFocusIn(event as FocusEvent);
+    this.#onFocusOn(event as FocusEvent);
   };
   readonly #onWindowBlur = (event: FocusEvent): void => {
-    if (this.#suppressDepth > 0) {
+    if (this.#order.quiet) {
       return;
     }
     const frame = resolveActiveElement(this.#document);
@@ -239,7 +248,7 @@ export class DismissibleLayerStack {
       return;
     }
     this.#lastFocusInTarget = frame;
-    this.#topmostForChannel('focus')?.handleFocusIn(event, frame);
+    this.#onFocusOn(event, frame);
   };
 
   constructor() {
@@ -249,14 +258,16 @@ export class DismissibleLayerStack {
     inject(DestroyRef).onDestroy(() => {
       unregisterEscapeQuery();
       this.#removeListeners();
+      this.#stack.forEach((layer) => layer.leaveOrder?.());
       this.#stack.length = 0;
-      this.#suppressDepth = 0;
     });
   }
 
   /** @internal */
   push(layer: DismissibleLayer): void {
-    this.#stack.splice(this.#insertionIndex(layer), 0, layer);
+    const index = this.#insertionIndex(layer);
+    layer.leaveOrder = this.#order.enter(layer, this.#stack[index]);
+    this.#stack.splice(index, 0, layer);
     if (this.#stack.length === 1) {
       this.#installListeners();
     }
@@ -273,6 +284,7 @@ export class DismissibleLayerStack {
       ? this.#stack.slice(0, idx).filter((below) => this.containsFromLayer(below, anchor))
       : [];
     this.#stack.splice(idx, 1);
+    layer.leaveOrder?.();
     if (this.#stack.length === 0) {
       this.#removeListeners();
     }
@@ -283,9 +295,10 @@ export class DismissibleLayerStack {
 
   /**
    * @internal Whether `target` is inside `layer` or inside any layer stacked
-   * above it. A layer stacked above the chosen channel handler (e.g. an
-   * interactive Escape-only HoverCard over a Popover) counts as "inside", so an
-   * interaction within it never leaks an "outside" dismissal to the layer below.
+   * above it, surfaces of the kit included. A layer stacked above the chosen
+   * channel handler (e.g. an interactive Escape-only HoverCard over a Popover)
+   * counts as "inside", so an interaction within it never leaks an "outside"
+   * dismissal to the layer below.
    */
   containsFromLayer(layer: DismissibleLayer, target: Node): boolean {
     const idx = this.#stack.indexOf(layer);
@@ -298,7 +311,7 @@ export class DismissibleLayerStack {
         return true;
       }
     }
-    return false;
+    return this.#surfacesAbove(layer).some((surface) => surface.contains(target));
   }
 
   /**
@@ -324,7 +337,7 @@ export class DismissibleLayerStack {
    * one an outside interaction on that channel is dispatched to.
    */
   isTopmostForChannel(layer: DismissibleLayer, channel: DismissibleLayerChannel): boolean {
-    return this.#topmostForChannel(channel) === layer;
+    return this.#topmostForChannel(channel) === layer && this.#surfacesAbove(layer).length === 0;
   }
 
   /**
@@ -333,12 +346,7 @@ export class DismissibleLayerStack {
    * to the topmost layer. Refcounted so nested teardowns nest correctly.
    */
   suppress<T>(fn: () => T): T {
-    this.#suppressDepth++;
-    try {
-      return fn();
-    } finally {
-      this.#suppressDepth--;
-    }
+    return this.#order.quietly(fn);
   }
 
   /**
@@ -347,7 +355,7 @@ export class DismissibleLayerStack {
    * dispatcher is suppressed, since it would then dispatch to no layer.
    */
   #hasEscapeLayerAbove(node: Node): boolean {
-    if (this.#suppressDepth > 0) {
+    if (this.#order.quiet) {
       return false;
     }
     for (let i = this.#stack.length - 1; i >= 0; i--) {
@@ -363,6 +371,32 @@ export class DismissibleLayerStack {
       }
     }
     return false;
+  }
+
+  /** The surfaces of the kit opened over `layer`. */
+  #surfacesAbove(layer: DismissibleLayer): readonly OrderedLayer[] {
+    return this.#order.above(layer).filter(({ closedBy }) => closedBy);
+  }
+
+  /**
+   * Whether a press outside goes no further down than a surface of the kit opened over `layer`: the
+   * surface stayed open, or `layer` did not opt into the presses that close what is over it.
+   */
+  #keptAbove(layer: DismissibleLayer, event: Event): boolean {
+    const target = resolveEventTarget(event);
+    const surfaces = this.#surfacesAbove(layer);
+    if (surfaces.length === 0 || !target || this.containsFromLayer(layer, target)) {
+      return false;
+    }
+    const closed = surfaces.filter(({ closedBy }) => closedBy?.(event));
+    return closed.length < surfaces.length || !layer.cascadesOutsidePress();
+  }
+
+  #onFocusOn(event: FocusEvent, target?: Node): void {
+    const topmost = this.#topmostForChannel('focus');
+    if (topmost && this.#surfacesAbove(topmost).length === 0) {
+      topmost.handleFocusIn(event, target);
+    }
   }
 
   #installListeners(): void {
@@ -417,7 +451,7 @@ export class DismissibleLayerStack {
     const layers: DismissibleLayer[] = [];
     for (let i = this.#stack.length - 1; i >= 0; i--) {
       const layer = this.#stack[i];
-      if (layer && layer.ownsChannel(channel)) {
+      if (layer && layer.owns(channel)) {
         layers.push(layer);
       }
     }
@@ -427,7 +461,7 @@ export class DismissibleLayerStack {
   #topmostForChannel(channel: DismissibleLayerChannel): DismissibleLayer | undefined {
     for (let i = this.#stack.length - 1; i >= 0; i--) {
       const layer = this.#stack[i];
-      if (layer && layer.ownsChannel(channel)) {
+      if (layer && layer.owns(channel)) {
         return layer;
       }
     }
@@ -461,6 +495,9 @@ export class DismissibleLayerStack {
  * changes to the stack from a handler don't leak into sibling listeners.
  */
 export class DismissibleLayer {
+  /** @internal Takes the layer out of the order it shares with the surfaces of the kit. */
+  leaveOrder?: () => void;
+
   readonly #host: HTMLElement;
   readonly #stack: DismissibleLayerStack;
   #options: DismissibleLayerActivateOptions = EMPTY_ACTIVATE_OPTIONS;
@@ -473,6 +510,11 @@ export class DismissibleLayer {
   }
 
   get host(): HTMLElement {
+    return this.#host;
+  }
+
+  /** @internal The same as {@link host}, for the order shared with the surfaces of the kit. */
+  get element(): HTMLElement {
     return this.#host;
   }
 
@@ -555,7 +597,7 @@ export class DismissibleLayer {
    * the topmost owning layer. Public only so the stack can read it, not part of
    * the supported API.
    */
-  ownsChannel(channel: DismissibleLayerChannel): boolean {
+  owns(channel: DismissibleLayerChannel): boolean {
     return this.#channels.has(channel);
   }
 
