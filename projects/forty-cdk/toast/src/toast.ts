@@ -63,8 +63,7 @@ type SwipeState = 'start' | 'move' | 'cancel' | 'end';
  * channels are therefore *bound* rather than static, which is also what
  * exempts this host from `forty-cdk/no-doubled-live-region-channel` by
  * construction — everywhere else a static live role stands alone
- * (`[forFieldError]`, `[forComboboxStatus]`, `[forComboboxEmpty]`), since it
- * already implies its own `aria-live` / `aria-atomic`.
+ * (`[forFieldError]`, `[forComboboxStatus]`), since it already implies its own `aria-live` / `aria-atomic`.
  *
  * The directive does **not** control its own visibility. The consumer
  * mounts it (typically through `<for-toast-viewport>` for programmatic
