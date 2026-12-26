@@ -1776,7 +1776,7 @@ export const SSR_FIXTURES: readonly SsrFixture[] = [
         select: '[forComboboxSeparator]',
         attributes: { role: 'none', 'data-orientation': 'horizontal' },
       },
-      { select: '[forComboboxEmpty]', attributes: { role: 'status', hidden: '' } },
+      { select: '[forComboboxEmpty]', attributes: { hidden: '' } },
       { select: '[forComboboxStatus]', attributes: { role: 'status' } },
     ],
   },

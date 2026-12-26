@@ -9,7 +9,13 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { isUnset, unsetInput, type VetoableEvent, type VetoableNativeEvent } from 'forty-cdk/core';
+import {
+  isUnset,
+  LiveAnnouncer,
+  unsetInput,
+  type VetoableEvent,
+  type VetoableNativeEvent,
+} from 'forty-cdk/core';
 import {
   afterEachOverlayCleanup,
   flush,
@@ -1648,9 +1654,58 @@ describe('ForCombobox', () => {
       r.instance.query.set('zzz');
       await flush(r.fixture);
       expect(empty.hasAttribute('hidden')).toBe(false);
-      expect(empty.getAttribute('role')).toBe('status');
+      expect(empty.hasAttribute('role')).toBe(false);
       expect(empty.hasAttribute('aria-live')).toBe(false);
-      expect(empty.hasAttribute('aria-atomic')).toBe(false);
+    });
+
+    it('announces the message each time it appears and each time its text changes', async () => {
+      @Component({
+        imports: [...BASE_IMPORTS, ForComboboxEmpty],
+        template: `
+          @let filtered = items.filter((it) => it.toLowerCase().includes(query()));
+
+          <div forCombobox [(query)]="query" [(open)]="open">
+            <input forComboboxInput />
+            @if (open()) {
+              <div forComboboxContent>
+                @for (it of filtered; track it) {
+                  <div forComboboxOption [value]="it">{{ it }}</div>
+                }
+                <div forComboboxEmpty>
+                  No matches for <b>{{ query() }}</b>
+                </div>
+              </div>
+            }
+          </div>
+        `,
+      })
+      class Host {
+        readonly query = signal('');
+        readonly open = signal(true);
+        readonly items = ['Apple', 'Banana'];
+      }
+
+      const r = renderHost(Host);
+      const announce = vi.spyOn(TestBed.inject(LiveAnnouncer), 'announce');
+      const search = async (query: string): Promise<void> => {
+        r.instance.query.set(query);
+        await flush(r.fixture);
+      };
+      await flush(r.fixture);
+      expect(announce).not.toHaveBeenCalled();
+
+      await search('zz');
+      await flush(r.fixture);
+      expect(announce.mock.calls).toEqual([['No matches for zz']]);
+
+      await search('zzz');
+      expect(announce).toHaveBeenLastCalledWith('No matches for zzz');
+
+      await search('app');
+      expect(announce).toHaveBeenCalledTimes(2);
+
+      await search('zzz');
+      expect(announce).toHaveBeenCalledTimes(3);
     });
 
     it('enforces inline display:none while hidden so a consumer display class cannot leak through', async () => {

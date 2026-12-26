@@ -1,5 +1,7 @@
 import { computed, Directive } from '@angular/core';
 
+import { announceHostText } from 'forty-cdk/core';
+
 import { injectComboboxContext } from './combobox-context';
 
 /**
@@ -15,8 +17,8 @@ import { injectComboboxContext } from './combobox-context';
  * Place it inside `[forComboboxContent]` but **outside** the
  * `[forComboboxList]` that owns the options: content carries `role="listbox"`
  * in the editable anatomy, so wrapping the options in a `[forComboboxList]`
- * keeps this `role="status"` region a sibling of the listbox rather than an
- * invalid listbox child.
+ * keeps this message a sibling of the listbox rather than an invalid listbox
+ * child.
  *
  * ```html
  * <div forComboboxContent>
@@ -29,19 +31,14 @@ import { injectComboboxContext } from './combobox-context';
  * </div>
  * ```
  *
- * Carries `role="status"` as its **single** live-region channel, so screen
- * readers announce the message when it appears — the role implies
- * `aria-live="polite"` and `aria-atomic="true"`, so the message is read whole
- * and neither attribute is emitted beside it. The role rather than the
- * attribute pair because this host self-hides and comes back with its message
- * already in the DOM, which is an insertion into the accessibility tree, and a
- * live *role* is what screen readers read reliably on insertion.
+ * The message is announced politely when it appears, and again whenever its text
+ * changes while it is shown. It goes through `LiveAnnouncer`, so the host
+ * carries no `role` and no `aria-live`: adding either reads the message twice.
  */
 @Directive({
   selector: '[forComboboxEmpty]',
   exportAs: 'forComboboxEmpty',
   host: {
-    role: 'status',
     '[hidden]': '!shouldShow()',
     '[style.display]': 'shouldShow() ? null : "none"',
   },
@@ -51,4 +48,8 @@ export class ForComboboxEmpty {
   private readonly shouldShow = computed(
     () => (this.#ctx.totalCount() ?? this.#ctx.options().length) === 0,
   );
+
+  constructor() {
+    announceHostText(this.shouldShow);
+  }
 }
