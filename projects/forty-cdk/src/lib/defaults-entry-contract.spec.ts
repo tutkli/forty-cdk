@@ -1,4 +1,4 @@
-import { entryPointOf, LIBRARY_CODE, README_SOURCES } from '../test-utils/source-scan';
+import { entryPointOf, PUBLISHED_CODE, README_SOURCES } from '../test-utils/source-scan';
 
 const STATEMENT = /(?:^|\n)\s*(import|export)\b(\s+type\b)?[^'";]*?from\s*'([^']+)'/g;
 const BARE_IMPORT = /(?:^|\n)\s*import\s*'([^']+)'/g;
@@ -14,7 +14,7 @@ interface DefaultsPair {
 }
 
 function sourcesOf(entry: string): Array<readonly [string, string]> {
-  return [...LIBRARY_CODE].filter(([path]) => entryPointOf(path) === entry);
+  return [...PUBLISHED_CODE].filter(([path]) => entryPointOf(path) === entry);
 }
 
 function foreignValueSpecifiers(path: string, code: string): string[] {
@@ -44,7 +44,7 @@ function defaultsPairs(): DefaultsPair[] {
 
 function readmeByProvider(): Map<string, string> {
   const readmes = new Map<string, string>();
-  for (const [path, code] of LIBRARY_CODE) {
+  for (const [path, code] of PUBLISHED_CODE) {
     const entry = entryPointOf(path);
     if (!path.endsWith('/src/public-api.ts') || entry === 'defaults') {
       continue;

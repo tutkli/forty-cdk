@@ -203,6 +203,39 @@
         "./dist/forty-cdk/core-overlay",
         "./projects/forty-cdk/core-overlay/src/public-api.ts"
       ],
+      "forty-cdk/kit": ["./dist/forty-cdk/kit", "./projects/forty-cdk/kit/src/public-api.ts"],
+      "forty-cdk/kit-menu": [
+        "./dist/forty-cdk/kit-menu",
+        "./projects/forty-cdk/kit-menu/src/public-api.ts"
+      ],
+      "forty-cdk/kit-dropdown-menu": [
+        "./dist/forty-cdk/kit-dropdown-menu",
+        "./projects/forty-cdk/kit-dropdown-menu/src/public-api.ts"
+      ],
+      "forty-cdk/kit-context-menu": [
+        "./dist/forty-cdk/kit-context-menu",
+        "./projects/forty-cdk/kit-context-menu/src/public-api.ts"
+      ],
+      "forty-cdk/kit-select": [
+        "./dist/forty-cdk/kit-select",
+        "./projects/forty-cdk/kit-select/src/public-api.ts"
+      ],
+      "forty-cdk/kit-tabs": [
+        "./dist/forty-cdk/kit-tabs",
+        "./projects/forty-cdk/kit-tabs/src/public-api.ts"
+      ],
+      "forty-cdk/kit-radio-group": [
+        "./dist/forty-cdk/kit-radio-group",
+        "./projects/forty-cdk/kit-radio-group/src/public-api.ts"
+      ],
+      "forty-cdk/kit-combobox": [
+        "./dist/forty-cdk/kit-combobox",
+        "./projects/forty-cdk/kit-combobox/src/public-api.ts"
+      ],
+      "forty-cdk/kit-tree": [
+        "./dist/forty-cdk/kit-tree",
+        "./projects/forty-cdk/kit-tree/src/public-api.ts"
+      ],
       "forty-cdk/shared": [
         "./dist/forty-cdk/shared",
         "./projects/forty-cdk/shared/src/public-api.ts"

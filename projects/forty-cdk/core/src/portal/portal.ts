@@ -12,6 +12,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { afterNextRenderCancellable } from '../after-next-render-cancellable/after-next-render-cancellable';
 import { composedParentElement } from '../composed-tree/composed-tree';
 import { injectDeclaredDirection, stampAmbientDirection } from '../text-direction/text-direction';
+import { TopLayer } from '../top-layer/top-layer';
 
 export interface PortalConfig {
   /**
@@ -52,6 +53,9 @@ export interface PortalConfig {
  * `<body>`'s. When no element declares a `dir`, the host is left without one and inherits its
  * direction where it lands, CSS `direction` included.
  *
+ * An overlay that lands in `document.body` while the browser's top layer holds a surface of the
+ * library joins it there, in front. See {@link TopLayer}.
+ *
  * Note: any styles scoped to the original parent (CSS modules, encapsulated
  * `:host` rules, descendant selectors) won't reach the portaled element.
  * Style it via global CSS or with classes on the host directive itself.
@@ -82,12 +86,14 @@ export function injectPortal(config: PortalConfig = {}): void {
   const host = inject<ElementRef<HTMLElement>>(ElementRef);
   const destroyRef = inject(DestroyRef);
   const doc = inject(DOCUMENT);
+  const topLayer = inject(TopLayer);
   const el = host.nativeElement;
   const resolveTarget = (): HTMLElement => {
     const t = typeof config.target === 'function' ? config.target() : config.target;
     return t ?? doc.body;
   };
 
+  let leaveTopLayer: (() => void) | undefined;
   const origin = signal<Element | null>(null);
   const declaredDir = injectDeclaredDirection(origin);
 
@@ -96,15 +102,15 @@ export function injectPortal(config: PortalConfig = {}): void {
     const sibling = config.before?.() ?? null;
     const anchor =
       sibling !== null && sibling !== el && sibling.parentNode === target ? sibling : null;
-    if (el.parentNode === target && (anchor === null || el.nextSibling === anchor)) {
-      return;
+    if (el.parentNode !== target || (anchor !== null && el.nextSibling !== anchor)) {
+      if (el.parentNode !== target && !el.hasAttribute('dir')) {
+        const parent = composedParentElement(el);
+        origin.set(parent);
+        stampAmbientDirection(el, parent);
+      }
+      target.insertBefore(el, anchor);
     }
-    if (el.parentNode !== target && !el.hasAttribute('dir')) {
-      const parent = composedParentElement(el);
-      origin.set(parent);
-      stampAmbientDirection(el, parent);
-    }
-    target.insertBefore(el, anchor);
+    leaveTopLayer = topLayer.join(el, anchor);
   });
 
   effect(() => {
@@ -120,6 +126,7 @@ export function injectPortal(config: PortalConfig = {}): void {
   });
 
   destroyRef.onDestroy(() => {
+    leaveTopLayer?.();
     if (typeof requestAnimationFrame === 'undefined' || typeof el.getAnimations !== 'function') {
       el.remove();
       return;

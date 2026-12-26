@@ -1,0 +1,76 @@
+import { inject, InjectionToken } from '@angular/core';
+
+import { orphanContextError, type Unset } from 'forty-cdk/core';
+
+import type { ForTree } from './tree';
+import type { ForTreeItem } from './tree-item';
+
+/**
+ * One node of a tree, mounted or not.
+ *
+ * @experimental It can change in any version.
+ */
+export interface ForTreeNode<T = unknown> {
+  /** Unset until the element's binding is written. */
+  value(): T | Unset;
+  /** Depth, from 1. */
+  level(): number;
+  /** The node it hangs from, or `null`. */
+  readonly parent: ForTreeNode<T> | null;
+  /** Whether other nodes can hang from it. */
+  expandable(): boolean;
+  /** Whether it can be selected. */
+  selectable(): boolean;
+  /** Whether the node can be used. */
+  disabled(): boolean;
+}
+
+/**
+ * The root of a Tree, as its pieces see it.
+ *
+ * @experimental It can change in any version.
+ */
+export type ForTreeContext<T = string> = ForTree<T>;
+
+/**
+ * The root of the Tree a piece belongs to.
+ *
+ * @experimental It can change in any version.
+ */
+export const FOR_TREE_CONTEXT = new InjectionToken<ForTreeContext<unknown>>('FOR_TREE_CONTEXT');
+/**
+ * The node a piece belongs to.
+ *
+ * @experimental It can change in any version.
+ */
+export const FOR_TREE_ITEM_CONTEXT = new InjectionToken<ForTreeItem<unknown>>(
+  'FOR_TREE_ITEM_CONTEXT',
+);
+
+/** The Tree around the element being constructed. */
+export function injectTree<T = unknown>(piece: string): ForTree<T> {
+  const tree = inject(FOR_TREE_CONTEXT, { optional: true });
+  if (!tree) {
+    throw orphanContextError({
+      code: 'FORCDK-KIT-TREE-001',
+      piece,
+      root: '[forTree]',
+      token: 'FOR_TREE_CONTEXT',
+    });
+  }
+  return tree as unknown as ForTree<T>;
+}
+
+/** The node around the element being constructed. */
+export function injectTreeItem<T = unknown>(piece: string): ForTreeItem<T> {
+  const item = inject(FOR_TREE_ITEM_CONTEXT, { optional: true });
+  if (!item) {
+    throw orphanContextError({
+      code: 'FORCDK-KIT-TREE-003',
+      piece,
+      root: '[forTreeItem]',
+      token: 'FOR_TREE_ITEM_CONTEXT',
+    });
+  }
+  return item as unknown as ForTreeItem<T>;
+}

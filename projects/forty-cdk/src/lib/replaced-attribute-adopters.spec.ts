@@ -1,4 +1,4 @@
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 const OWNER = 'core/src/host-attributes/replaced-attribute-owner.ts';
 
@@ -21,7 +21,7 @@ const SANCTIONED_CLAIM = new RegExp(
   'g',
 );
 
-function writers(sources: ReadonlyMap<string, string> = LIBRARY_CODE): string[] {
+function writers(sources: ReadonlyMap<string, string> = PUBLISHED_CODE): string[] {
   return [...sources]
     .filter(
       ([path, code]) => path !== OWNER && REPLACED_WRITE.test(code.replace(SANCTIONED_CLAIM, '')),
@@ -31,7 +31,7 @@ function writers(sources: ReadonlyMap<string, string> = LIBRARY_CODE): string[] 
 }
 
 function claimants(): string[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([path, code]) => path !== OWNER && CLAIM.test(code))
     .map(([path]) => path)
     .sort();
@@ -39,7 +39,7 @@ function claimants(): string[] {
 
 describe('aria-labelledby and aria-errormessage have one owner', () => {
   it('derives a live family of claimants', () => {
-    expect(LIBRARY_CODE.get(OWNER)).toMatch(/setAttribute\(name, value\)/);
+    expect(PUBLISHED_CODE.get(OWNER)).toMatch(/setAttribute\(name, value\)/);
     expect(claimants()).toEqual(
       expect.arrayContaining([
         'core/src/field/field-wiring.ts',
@@ -91,7 +91,7 @@ const LABELLED_BY_CLAIM = /\bhostLabelledBy\(/;
 
 const HOST_ROLE = /\brole:\s*['"`]|'\[attr\.role\]'/;
 
-function roleLessLabelledHosts(sources: ReadonlyMap<string, string> = LIBRARY_CODE): string[] {
+function roleLessLabelledHosts(sources: ReadonlyMap<string, string> = PUBLISHED_CODE): string[] {
   return [...sources]
     .filter(
       ([path, code]) =>
@@ -105,7 +105,7 @@ function roleLessLabelledHosts(sources: ReadonlyMap<string, string> = LIBRARY_CO
 
 describe('a piece naming its host with hostLabelledBy gives the host a role', () => {
   it('derives a live family of labelled hosts', () => {
-    const labelled = [...LIBRARY_CODE].filter(
+    const labelled = [...PUBLISHED_CODE].filter(
       ([path, code]) =>
         !path.startsWith('core/src/host-attributes/') && LABELLED_BY_CLAIM.test(code),
     );

@@ -1,3 +1,5 @@
+import { SURFACE_SELECTOR } from 'forty-cdk/core';
+
 const INTERACTIVE_ROLES = [
   'button',
   'link',
@@ -30,6 +32,7 @@ const INTERACTIVE_DESCENDANT_SELECTOR = /* @__PURE__ */ [
   '[contenteditable="true"]',
   '[contenteditable=""]',
   '[contenteditable="plaintext-only"]',
+  SURFACE_SELECTOR,
   ...INTERACTIVE_ROLES.map((role) => `[role="${role}"]`),
 ].join(', ');
 
@@ -38,8 +41,8 @@ const INTERACTIVE_DESCENDANT_SELECTOR = /* @__PURE__ */ [
  * whose listener received it (`event.currentTarget`, typically a row): a `button`,
  * `a[href]`, `input`, `select`, `textarea`, `summary`, `label`,
  * `audio`/`video[controls]`, an editable `contenteditable` region (`""` / `"true"` /
- * `"plaintext-only"`, but not `"false"`), or an element carrying an interactive ARIA
- * `role`. A click on cell text, the gaps between cells, or the listening element
+ * `"plaintext-only"`, but not `"false"`), an element carrying an interactive ARIA
+ * `role`, or an overlay written inside it. A click on cell text, the gaps between cells, or the listening element
  * itself reports `false`.
  *
  * The table's own row activation, row-click selection and sort headers use this definition

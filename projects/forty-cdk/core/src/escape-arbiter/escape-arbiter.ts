@@ -1,12 +1,14 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+
+import { LayerOrder } from '../layer-order/layer-order';
 
 /**
  * Answers whether an `Escape` pressed inside a node belongs to an overlay layered above it.
  *
  * A widget that consumes `Escape` itself (a grid cell leaving interaction mode) asks first, so a
  * dismissible layer stacked over it (a tooltip on the cell's widget) is dismissed instead. The
- * dismissible-layer stack registers the query when it is created; with no stack there is no layer,
- * and the answer is `false`. Living in `forty-cdk/core` lets an entry point ask without importing
+ * dismissible-layer stack registers the query when it is created; with no stack only the surfaces of
+ * the kit count. Living in `forty-cdk/core` lets an entry point ask without importing
  * the overlay machinery.
  *
  * Internal core tier — exported from `forty-cdk/core` for the library's own entry points, with
@@ -14,6 +16,7 @@ import { Injectable } from '@angular/core';
  */
 @Injectable({ providedIn: 'root' })
 export class EscapeArbiter {
+  readonly #order = inject(LayerOrder);
   #query: ((node: Node) => boolean) | null = null;
 
   /**
@@ -34,6 +37,6 @@ export class EscapeArbiter {
    * an `Escape` pressed inside `node`.
    */
   hasEscapeLayerAbove(node: Node): boolean {
-    return this.#query?.(node) ?? false;
+    return !!this.#query?.(node) || this.#order.surfaceOver(node);
   }
 }

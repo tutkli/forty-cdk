@@ -28,13 +28,13 @@ import { ForToastManager, ForToastViewport } from 'forty-cdk/toast';
 
 import { afterEachOverlayCleanup } from '../test-utils/overlay-cleanup';
 import { renderHost } from '../test-utils/render';
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 const TRAP_DEFINITION = 'core/src/focus-trap/focus-trap.ts';
 const MODAL_SHELL = 'core-overlay/src/modal-shell/modal-shell.ts';
 
 function codeMatching(pattern: RegExp, exclude: string): string[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([path, code]) => path !== exclude && pattern.test(code))
     .map(([path]) => path)
     .sort();

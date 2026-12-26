@@ -1,0 +1,51 @@
+import { computed, inject, InjectionToken, type Signal } from '@angular/core';
+
+import { orphanContextError, unresolvedRootError } from 'forty-cdk/core';
+
+import type { ForSelect } from './select';
+
+/**
+ * What the pieces of a Select read from its root.
+ *
+ * @experimental It can change in any version.
+ */
+export type ForSelectContext<T = unknown> = ForSelect<T>;
+
+/**
+ * The root of the Select a piece belongs to.
+ *
+ * @experimental It can change in any version.
+ */
+export const FOR_SELECT_CONTEXT = new InjectionToken<ForSelectContext>('FOR_SELECT_CONTEXT');
+
+/** The Select around the element being constructed. */
+export function injectSelect<T = unknown>(piece: string): ForSelect<T> {
+  const select = inject(FOR_SELECT_CONTEXT, { optional: true });
+  if (!select) {
+    throw orphanContextError({
+      code: 'FORCDK-KIT-SELECT-001',
+      piece,
+      root: '[forSelect]',
+      token: 'FOR_SELECT_CONTEXT',
+    });
+  }
+  return select as unknown as ForSelect<T>;
+}
+
+/** The Select given explicitly, else the one around the element. */
+export function injectSelectOr<T>(explicit: Signal<ForSelect<T> | ''>): Signal<ForSelect<T>> {
+  const around = inject(FOR_SELECT_CONTEXT, { optional: true }) as unknown as ForSelect<T> | null;
+  return computed(() => {
+    const select = explicit() || around;
+    if (!select) {
+      throw unresolvedRootError({
+        code: 'FORCDK-KIT-SELECT-002',
+        trigger: '[forSelectTrigger]',
+        root: '[forSelect]',
+        token: 'FOR_SELECT_CONTEXT',
+        exportAs: 'forSelect',
+      });
+    }
+    return select;
+  });
+}

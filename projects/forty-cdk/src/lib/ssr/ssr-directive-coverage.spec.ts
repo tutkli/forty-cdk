@@ -1,8 +1,8 @@
 import { type Type } from '@angular/core';
 
-import { publicDirectiveRoster } from '../../test-utils/source-scan';
+import { kitDirectiveRoster, publicDirectiveRoster } from '../../test-utils/source-scan';
 
-import { SSR_FIXTURES } from './fixtures/registry';
+import { KIT_SSR_FIXTURES, SSR_FIXTURES } from './fixtures/registry';
 
 /**
  * Whether the SSR smoke suite renders every public directive at all.
@@ -91,7 +91,10 @@ function hostDirectiveTypes(entry: unknown): readonly unknown[] {
 describe('SSR smoke suite directive coverage', () => {
   const roster = publicDirectiveRoster();
   const exported = new Set(roster.map(({ name }) => name));
-  const rendered = renderedDirectives(SSR_FIXTURES.map(({ component }) => component));
+  const kitFixtures = new Set(KIT_SSR_FIXTURES);
+  const rendered = renderedDirectives(
+    SSR_FIXTURES.filter((fixture) => !kitFixtures.has(fixture)).map(({ component }) => component),
+  );
 
   it('derives the public directive roster from the barrels and the rendered set from the fixtures', () => {
     expect(roster.length, 'the roster found almost no public directive').toBeGreaterThan(250);
@@ -121,6 +124,18 @@ describe('SSR smoke suite directive coverage', () => {
     expect(
       missing,
       'a public directive no registered SSR fixture renders — mount it in a fixture with `markup` claims, or list it in NOT_SERVER_RENDERED with the reason it emits nothing server-side',
+    ).toEqual([]);
+  });
+
+  it('renders every directive of a kit family in a fixture of the kit', () => {
+    const kitRoster = kitDirectiveRoster();
+    const renderedByKit = renderedDirectives(KIT_SSR_FIXTURES.map(({ component }) => component));
+
+    expect(kitRoster.length).toBeGreaterThan(50);
+    expect(
+      kitRoster
+        .filter(({ name }) => !renderedByKit.has(name))
+        .map(({ name, source }) => `${name} (${source})`),
     ).toEqual([]);
   });
 

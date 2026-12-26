@@ -18,6 +18,7 @@ export { mountOverlay, type MountOverlayResult } from './overlay';
 export { afterEachOverlayCleanup } from './overlay-cleanup';
 export { dragStartFromPress } from './native-drag';
 export { pointerDownOn, focusInOn } from './outside-events';
+export { stubPopover } from './popover';
 export { withScrollIntoViewStub } from './scroll-into-view';
 export { TestStackedLayer } from './stacked-layer';
 export {

@@ -282,6 +282,12 @@ export {
   resolveTreegridExpandCollapse,
   type WritingDirection,
 } from './keyboard-navigation/keyboard-navigation';
+export {
+  fromSurfaceIn,
+  LayerOrder,
+  type OrderedLayer,
+  SURFACE_SELECTOR,
+} from './layer-order/layer-order';
 export { announceHostText } from './live-announcer/announce-host-text';
 export { LiveAnnouncer } from './live-announcer/live-announcer';
 export { ModalOwnedRegions } from './modal-owned-regions/modal-owned-regions';
@@ -311,6 +317,7 @@ export {
 } from './pointer/pointer-highlight';
 export { createPointerSuppression, type PointerSuppression } from './pointer/pointer-suppression';
 export { injectPortal } from './portal/portal';
+export { TopLayer } from './top-layer/top-layer';
 export { assertRootContext } from './root-context/root-context';
 export {
   FOR_HOST_ROVING_CONTEXT,

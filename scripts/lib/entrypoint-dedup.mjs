@@ -1,5 +1,35 @@
 import ts from 'typescript';
 
+/**
+ * Tokens that two entry points declare under one name on purpose: a piece of the kit keeps the names
+ * of the published piece it stands beside, and an application may load both. Each is its own token,
+ * so neither family finds the other's context. A pair is exact, and the gate fails on one that no
+ * longer happens.
+ */
+export const PARALLEL_TOKENS = {
+  FOR_COMBOBOX_CONTEXT: ['combobox', 'kit-combobox'],
+  FOR_COMBOBOX_OPTION: ['combobox', 'kit-combobox'],
+  FOR_CONTEXT_MENU_CONTEXT: ['context-menu', 'kit-context-menu'],
+  FOR_MENU_CONTEXT: ['core-anchored', 'kit-menu'],
+  FOR_MENU_CHECKBOX_ITEM: ['kit-menu', 'menu'],
+  FOR_MENU_GROUP_CONTEXT: ['kit-menu', 'menu'],
+  FOR_MENU_RADIO_GROUP_CONTEXT: ['kit-menu', 'menu'],
+  FOR_MENU_RADIO_ITEM: ['kit-menu', 'menu'],
+  FOR_RADIO_GROUP_CONTEXT: ['kit-radio-group', 'radio-group'],
+  FOR_RADIO: ['kit-radio-group', 'radio-group'],
+  FOR_SELECT_CONTEXT: ['kit-select', 'select'],
+  FOR_SELECT_OPTION: ['kit-select', 'select'],
+  FOR_TABS_CONTEXT: ['kit-tabs', 'tabs'],
+  FOR_TREE_CONTEXT: ['kit-tree', 'tree'],
+  FOR_TREE_ITEM_CONTEXT: ['kit-tree', 'tree'],
+};
+
+/** Whether `files`, the bundles that define `name`, are exactly the pair recorded for it. */
+export function isParallelToken(name, files) {
+  const pair = PARALLEL_TOKENS[name]?.map((entry) => `forty-cdk-${entry}.mjs`);
+  return !!pair && [...files].sort().join() === pair.sort().join();
+}
+
 const RAW_ROOT_INJECTABLE = /@Injectable\(\s*\{[^}]*?\bprovidedIn:\s*['"]root['"]/g;
 
 const TOKEN_DEF =

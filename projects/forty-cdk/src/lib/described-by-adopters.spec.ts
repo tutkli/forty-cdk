@@ -1,4 +1,4 @@
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 const OWNER = 'core/src/host-attributes/described-by-owner.ts';
 
@@ -7,7 +7,7 @@ const DESCRIBED_BY_WRITE =
 
 const CONTRIBUTION = /\b(?:hostDescribedBy|contributeDescribedBy)\(/;
 
-function writers(sources: ReadonlyMap<string, string> = LIBRARY_CODE): string[] {
+function writers(sources: ReadonlyMap<string, string> = PUBLISHED_CODE): string[] {
   return [...sources]
     .filter(([path, code]) => path !== OWNER && DESCRIBED_BY_WRITE.test(code))
     .map(([path]) => path)
@@ -15,7 +15,7 @@ function writers(sources: ReadonlyMap<string, string> = LIBRARY_CODE): string[] 
 }
 
 function contributors(): string[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(([path, code]) => path !== OWNER && CONTRIBUTION.test(code))
     .map(([path]) => path)
     .sort();
@@ -23,7 +23,7 @@ function contributors(): string[] {
 
 describe('aria-describedby has one owner', () => {
   it('derives a live family of contributors', () => {
-    expect(LIBRARY_CODE.get(OWNER)).toMatch(DESCRIBED_BY_WRITE);
+    expect(PUBLISHED_CODE.get(OWNER)).toMatch(DESCRIBED_BY_WRITE);
     expect(contributors()).toEqual(
       expect.arrayContaining([
         'core/src/field/field-wiring.ts',

@@ -1,4 +1,5 @@
 export const CORE_PUBLISHERS = {
+  kit: ['unsetInput'],
   shared: [
     'accessibleTextContent',
     'assertTimeCapable',

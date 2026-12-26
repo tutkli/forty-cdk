@@ -34,7 +34,7 @@ import {
   pointerDownOn,
   renderHost,
 } from '../test-utils';
-import { entryPointOf, LIBRARY_CODE, LIBRARY_SOURCES } from '../test-utils/source-scan';
+import { entryPointOf, PUBLISHED_CODE, PUBLISHED_SOURCES } from '../test-utils/source-scan';
 
 interface OpenHost {
   readonly open: WritableSignal<boolean>;
@@ -387,7 +387,7 @@ function shellConfig(code: string): string | null {
   return decl ? balancedFrom(code, decl.index + decl[0].length - 1) : null;
 }
 
-const callers = [...LIBRARY_CODE]
+const callers = [...PUBLISHED_CODE]
   .filter(([path, code]) => path !== SHELL && /\binjectOverlayShell\(/.test(code))
   .map(([path, code]) => ({ path, config: shellConfig(code) }));
 
@@ -398,7 +398,7 @@ const returnFocusBlocks = callers.flatMap(({ path, config }) => {
 
 describe('injectOverlayShell return-focus adopters', () => {
   it('reads the config literal of every shell caller', () => {
-    const callSites = [...LIBRARY_CODE]
+    const callSites = [...PUBLISHED_CODE]
       .filter(([path]) => path !== SHELL)
       .reduce((n, [, code]) => n + (code.match(/\binjectOverlayShell\(/g)?.length ?? 0), 0);
 
@@ -433,13 +433,13 @@ describe('injectOverlayShell return-focus adopters', () => {
 
   it('documents the outside and Tab exception on the returnFocus input of every shell root', () => {
     const shellEntryPoints = new Set(returnFocusBlocks.map(({ path }) => entryPointOf(path)));
-    const declarations = [...LIBRARY_SOURCES].filter(([, source]) =>
+    const declarations = [...PUBLISHED_SOURCES].filter(([, source]) =>
       RETURN_FOCUS_INPUT.test(source),
     );
     const roots = declarations.filter(
       ([path]) =>
         shellEntryPoints.has(entryPointOf(path)) ||
-        MENU_CONTEXT_PROVIDER.test(LIBRARY_CODE.get(path) ?? ''),
+        MENU_CONTEXT_PROVIDER.test(PUBLISHED_CODE.get(path) ?? ''),
     );
     const undocumented = roots
       .filter(([, source]) => {
@@ -464,18 +464,18 @@ describe('injectOverlayShell return-focus adopters', () => {
 
   it('leaves out only modal-shell roots', () => {
     const shellEntryPoints = new Set(callers.map(({ path }) => entryPointOf(path)));
-    const left = [...LIBRARY_SOURCES]
+    const left = [...PUBLISHED_SOURCES]
       .filter(([, source]) => RETURN_FOCUS_INPUT.test(source))
       .filter(
         ([path]) =>
           !shellEntryPoints.has(entryPointOf(path)) &&
-          !MENU_CONTEXT_PROVIDER.test(LIBRARY_CODE.get(path) ?? ''),
+          !MENU_CONTEXT_PROVIDER.test(PUBLISHED_CODE.get(path) ?? ''),
       )
       .map(([path]) => path);
 
     expect(left.length).toBeGreaterThan(0);
     for (const path of left) {
-      expect(LIBRARY_CODE.get(path)).toMatch(/\bextends ModalSurfaceBase\b/);
+      expect(PUBLISHED_CODE.get(path)).toMatch(/\bextends ModalSurfaceBase\b/);
     }
   });
 
@@ -484,7 +484,7 @@ describe('injectOverlayShell return-focus adopters', () => {
       const block = returnFocusBlocks.find((b) => b.path === path)?.block ?? '';
 
       expect(block).toMatch(OUTSIDE_REASON);
-      expect(LIBRARY_CODE.get(source)).toMatch(propagates);
+      expect(PUBLISHED_CODE.get(source)).toMatch(propagates);
     }
   });
 });

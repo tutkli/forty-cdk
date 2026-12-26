@@ -1,4 +1,4 @@
-import { entryPointOf, LIBRARY_CODE, SPEC_CODE } from '../test-utils/source-scan';
+import { entryPointOf, PUBLISHED_CODE, SPEC_CODE } from '../test-utils/source-scan';
 
 /**
  * Meta-guard: every piece that pushes a `DismissibleLayer` is covered by an
@@ -222,7 +222,7 @@ const EXCLUSIONS: Readonly<Record<string, string>> = {
  */
 function layerCallSites(): Set<string> {
   const sites = new Set<string>();
-  for (const [path, source] of LIBRARY_CODE) {
+  for (const [path, source] of PUBLISHED_CODE) {
     for (const shell of SHELLS) {
       if (source.includes(`export function ${shell}(`)) {
         continue;
@@ -238,7 +238,7 @@ function layerCallSites(): Set<string> {
 /** Entry point → the source files declaring a `dismissible` input. */
 function dismissibleInputDeclarations(): Map<string, string[]> {
   const byEntryPoint = new Map<string, string[]>();
-  for (const [path, source] of LIBRARY_CODE) {
+  for (const [path, source] of PUBLISHED_CODE) {
     if (!/(?:^|\n)\s*(?:readonly\s+)?dismissible\s*=\s*input\(/.test(source)) {
       continue;
     }
@@ -262,7 +262,7 @@ function contractCalls(): Map<string, number> {
 
 const declaredSelectors = (): Set<string> => {
   const selectors = new Set<string>();
-  for (const [, source] of LIBRARY_CODE) {
+  for (const [, source] of PUBLISHED_CODE) {
     for (const match of source.matchAll(/selector:\s*'([^']+)'/g)) {
       selectors.add(match[1]!);
     }
@@ -276,7 +276,7 @@ const declaredSelectors = (): Set<string> => {
  */
 function selectorFiles(): Map<string, string> {
   const files = new Map<string, string>();
-  for (const [path, source] of LIBRARY_CODE) {
+  for (const [path, source] of PUBLISHED_CODE) {
     for (const match of source.matchAll(/selector:\s*'([^']+)'/g)) {
       files.set(match[1]!, path);
     }
@@ -294,9 +294,9 @@ function localBaseSiblings(): Map<string, string[]> {
   const files = selectorFiles();
   const localBases = new Set<string>();
   for (const { root, spec } of ADOPTERS) {
-    const source = LIBRARY_CODE.get(files.get(root) ?? '') ?? '';
+    const source = PUBLISHED_CODE.get(files.get(root) ?? '') ?? '';
     for (const [, base] of source.matchAll(/\bextends\s+(\w+)/g)) {
-      const declared = [...LIBRARY_CODE].some(
+      const declared = [...PUBLISHED_CODE].some(
         ([path, code]) =>
           entryPointOf(path) === entryPointOf(spec) &&
           code.includes(`export abstract class ${base!}`),
@@ -309,7 +309,7 @@ function localBaseSiblings(): Map<string, string[]> {
 
   const siblings = new Map<string, string[]>();
   for (const [selector, path] of files) {
-    const source = LIBRARY_CODE.get(path)!;
+    const source = PUBLISHED_CODE.get(path)!;
     for (const base of localBases) {
       if (new RegExp(`\\bextends\\s+${base}\\b`).test(source)) {
         siblings.set(base, [...(siblings.get(base) ?? []), selector]);
@@ -331,7 +331,7 @@ const ACTIVE_ELEMENT_SCOPE = ['core', 'core-overlay', 'core-anchored'];
 const ACTIVE_ELEMENT_READ = /\.activeElement\b/;
 
 function flatActiveElementReaders(): string[] {
-  return [...LIBRARY_CODE]
+  return [...PUBLISHED_CODE]
     .filter(
       ([path, code]) =>
         path !== ACTIVE_ELEMENT_RESOLVER &&
@@ -343,14 +343,14 @@ function flatActiveElementReaders(): string[] {
 
 describe('focus resolution in the overlay core', () => {
   it('reads the active element only through resolveActiveElement', () => {
-    expect(LIBRARY_CODE.get(ACTIVE_ELEMENT_RESOLVER)).toMatch(ACTIVE_ELEMENT_READ);
+    expect(PUBLISHED_CODE.get(ACTIVE_ELEMENT_RESOLVER)).toMatch(ACTIVE_ELEMENT_READ);
     expect(sorted(flatActiveElementReaders())).toEqual([]);
   });
 });
 
 describe('dismissible-layer contract adoption (meta-guard)', () => {
   it('finds the library sources through the glob', () => {
-    expect(LIBRARY_CODE.size).toBeGreaterThan(100);
+    expect(PUBLISHED_CODE.size).toBeGreaterThan(100);
   });
 
   it('finds every call site of the two layer-pushing shells', () => {
@@ -426,7 +426,7 @@ describe('dismissible-layer contract adoption (meta-guard)', () => {
       if (layerEntryPoints.has(entryPoint)) {
         reasons.push('now pushes a dismissible layer');
       }
-      const ownsHostEscape = [...LIBRARY_CODE].some(
+      const ownsHostEscape = [...PUBLISHED_CODE].some(
         ([path, source]) =>
           entryPointOf(path) === entryPoint &&
           source.includes("'(keydown)'") &&

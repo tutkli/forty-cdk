@@ -1,4 +1,5 @@
 import {
+  isParallelToken,
   rawRootInjectableCount,
   rawTokenCount,
   rootSingletonClasses,
@@ -6,6 +7,19 @@ import {
 } from '../../../../scripts/lib/entrypoint-dedup.mjs';
 
 const lines = (...source: readonly string[]) => source.join('\n');
+
+describe('check-entrypoint-dedup parallel tokens', () => {
+  it('accepts a token of the kit only in the pair recorded for it', () => {
+    const pair = ['forty-cdk-tabs.mjs', 'forty-cdk-kit-tabs.mjs'];
+
+    expect(isParallelToken('FOR_TABS_CONTEXT', pair)).toBe(true);
+    expect(isParallelToken('FOR_TABS_CONTEXT', [...pair, 'forty-cdk-core.mjs'])).toBe(false);
+    expect(isParallelToken('FOR_TABS_CONTEXT', ['forty-cdk-tabs.mjs', 'forty-cdk-core.mjs'])).toBe(
+      false,
+    );
+    expect(isParallelToken('FOR_SWITCH_CONTEXT', pair)).toBe(false);
+  });
+});
 
 describe('check-entrypoint-dedup singleton universe', () => {
   const source = lines(

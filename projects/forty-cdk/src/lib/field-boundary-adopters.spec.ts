@@ -2,7 +2,7 @@ import { Component, inject, Injector, signal, type Type, type WritableSignal } f
 import { By } from '@angular/platform-browser';
 
 import { afterEachOverlayCleanup, renderHost } from '../test-utils';
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 import { provideNativeDateAdapter } from 'forty-cdk/shared';
 import { ForCombobox, ForComboboxContent, ForComboboxInput } from 'forty-cdk/combobox';
@@ -268,7 +268,7 @@ describe('overlay surfaces are field boundaries', () => {
   afterEachOverlayCleanup();
 
   it('lists every source providing the null field context, and nothing else', () => {
-    const providers = [...LIBRARY_CODE]
+    const providers = [...PUBLISHED_CODE]
       .filter(([, code]) => BOUNDARY_PROVIDER.test(code))
       .map(([path]) => path)
       .sort();
@@ -279,7 +279,7 @@ describe('overlay surfaces are field boundaries', () => {
   });
 
   it('cuts the field anchor on every overlay surface, but not on [forFieldBoundary]', () => {
-    const providers = [...LIBRARY_CODE]
+    const providers = [...PUBLISHED_CODE]
       .filter(([, code]) => ANCHOR_BOUNDARY_PROVIDER.test(code))
       .map(([path]) => path)
       .sort();

@@ -32,7 +32,7 @@ import {
   type AnchoredPositioningSeeds,
   assertAnchoredPositioningContract,
 } from '../test-utils/contract';
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE } from '../test-utils/source-scan';
 
 /**
  * Meta-guard **and** sweep for the positioning-input family: every
@@ -331,13 +331,13 @@ const INHERITS_THE_BLOCK =
 
 /** Every file extending one of the two bases, directly or through an intermediate one. */
 const inheritors = (): string[] =>
-  [...LIBRARY_CODE].filter(([, source]) => INHERITS_THE_BLOCK.test(source)).map(([path]) => path);
+  [...PUBLISHED_CODE].filter(([, source]) => INHERITS_THE_BLOCK.test(source)).map(([path]) => path);
 
 const familyMembers = (): string[] => inheritors().filter((path) => EXCLUSIONS[path] === undefined);
 
 const declaredSelectors = (): Set<string> => {
   const selectors = new Set<string>();
-  for (const [, source] of LIBRARY_CODE) {
+  for (const [, source] of PUBLISHED_CODE) {
     for (const match of source.matchAll(/selector:\s*'([^']+)'/g)) {
       selectors.add(match[1]!);
     }
@@ -371,7 +371,7 @@ function enclosingObjectLiteral(source: string, from: number): string {
 /** Every `floatingPositioner` block in library source, keyed by file. */
 function floatingPositionerBlocks(): Array<{ path: string; block: string }> {
   const blocks: Array<{ path: string; block: string }> = [];
-  for (const [path, source] of LIBRARY_CODE) {
+  for (const [path, source] of PUBLISHED_CODE) {
     for (const match of source.matchAll(/\bfloatingPositioner\(\{/g)) {
       blocks.push({
         path,
@@ -646,7 +646,7 @@ function mountAll(host: Type<unknown>, providers: Provider[] = []): <T>(directiv
 
 describe('anchored positioning contract adoption (meta-guard)', () => {
   it('finds the library sources through the glob', () => {
-    expect(LIBRARY_CODE.size).toBeGreaterThan(100);
+    expect(PUBLISHED_CODE.size).toBeGreaterThan(100);
   });
 
   it('finds every file inheriting the shared positioning block', () => {
@@ -676,7 +676,7 @@ describe('anchored positioning contract adoption (meta-guard)', () => {
   });
 
   it('excludes no file whose exclusion condition stopped holding', () => {
-    const byPath = LIBRARY_CODE;
+    const byPath = PUBLISHED_CODE;
 
     const stale = Object.keys(EXCLUSIONS).flatMap((path) => {
       const source = byPath.get(path);
@@ -733,7 +733,7 @@ describe('anchored positioning contract adoption (meta-guard)', () => {
   });
 
   it('leaves the item-aligned positioner to Select alone', () => {
-    const naming = [...LIBRARY_CODE]
+    const naming = [...PUBLISHED_CODE]
       .filter(([, source]) => ITEM_ALIGNED_REFERENCE.test(source))
       .map(([path]) => path);
 
@@ -741,7 +741,7 @@ describe('anchored positioning contract adoption (meta-guard)', () => {
   });
 
   it('declares arrowPadding on exactly the roots that register an arrow', () => {
-    const byPath = LIBRARY_CODE;
+    const byPath = PUBLISHED_CODE;
     const rootsWhere = (pattern: RegExp): string[] =>
       REGISTRY.filter((entry) => pattern.test(byPath.get(entry.source) ?? '')).map(
         (entry) => entry.root,

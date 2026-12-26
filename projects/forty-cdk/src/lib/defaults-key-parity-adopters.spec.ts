@@ -1,5 +1,5 @@
 import { assertDefaultsKeyParity, type DefaultsKeyFamily } from '../test-utils/contract';
-import { entryPointOf, LIBRARY_CODE, LIBRARY_SOURCES } from '../test-utils/source-scan';
+import { entryPointOf, PUBLISHED_CODE, PUBLISHED_SOURCES } from '../test-utils/source-scan';
 
 /**
  * Meta-guard for defaults-key parity: the families whose members expose one
@@ -64,7 +64,7 @@ const DEFAULTS_INTERFACE = /export interface For[A-Za-z]+Defaults[^{]*\{([\s\S]*
  */
 function declaredKeysByFile(): Map<string, readonly string[]> {
   const keys = new Map<string, readonly string[]>();
-  for (const [path, source] of LIBRARY_SOURCES) {
+  for (const [path, source] of PUBLISHED_SOURCES) {
     if (!path.endsWith('-defaults.ts')) {
       continue;
     }
@@ -88,7 +88,7 @@ const FALLBACK_OBJECT = /export const FOR_[A-Z_]+_FALLBACK_DEFAULTS\b[^=]*=\s*\{
 function populatedKeysByFile(): Map<string, readonly string[]> {
   const keys = new Map<string, readonly string[]>();
   for (const path of DECLARED_KEYS.keys()) {
-    const body = LIBRARY_SOURCES.get(path)!.match(FALLBACK_OBJECT)?.[1];
+    const body = PUBLISHED_SOURCES.get(path)!.match(FALLBACK_OBJECT)?.[1];
     if (body !== undefined) {
       keys.set(
         path,
@@ -103,7 +103,7 @@ function populatedKeysByFile(): Map<string, readonly string[]> {
 function optionalKeysByFile(): Map<string, readonly string[]> {
   const keys = new Map<string, readonly string[]>();
   for (const path of DECLARED_KEYS.keys()) {
-    const body = LIBRARY_SOURCES.get(path)!.match(DEFAULTS_INTERFACE)![1]!;
+    const body = PUBLISHED_SOURCES.get(path)!.match(DEFAULTS_INTERFACE)![1]!;
     keys.set(
       path,
       [...body.matchAll(/^ {2}([a-zA-Z][A-Za-z0-9]*)\?:/gm)].map((match) => match[1]!),
@@ -266,7 +266,7 @@ const INHERITS_THE_BLOCK =
 /** Entry points declaring a root that inherits the shared positioning block. */
 function anchoredEntryPoints(): Set<string> {
   const entries = new Set<string>();
-  for (const [path, source] of LIBRARY_SOURCES) {
+  for (const [path, source] of PUBLISHED_SOURCES) {
     if (entryPointOf(path) !== 'core-anchored' && INHERITS_THE_BLOCK.test(source)) {
       entries.add(entryPointOf(path));
     }
@@ -281,7 +281,7 @@ function anchoredEntryPoints(): Set<string> {
  */
 function owningEntryPoints(): Map<string, string> {
   const ownerOfProvider = new Map<string, string>();
-  for (const [path, source] of LIBRARY_SOURCES) {
+  for (const [path, source] of PUBLISHED_SOURCES) {
     if (path.endsWith('/src/public-api.ts') && entryPointOf(path) !== 'defaults') {
       for (const match of source.matchAll(/\b(provideFor[A-Za-z]+Defaults)\b/g)) {
         ownerOfProvider.set(match[1]!, entryPointOf(path));
@@ -290,7 +290,7 @@ function owningEntryPoints(): Map<string, string> {
   }
   const owners = new Map<string, string>();
   for (const path of DECLARED_KEYS.keys()) {
-    const provider = LIBRARY_SOURCES.get(path)!.match(
+    const provider = PUBLISHED_SOURCES.get(path)!.match(
       /^export function (provideFor[A-Za-z]+Defaults)/m,
     )?.[1];
     const owner = provider === undefined ? undefined : ownerOfProvider.get(provider);
@@ -328,7 +328,7 @@ function inputSeeds(key: string): Map<string, string> {
     `readonly ${key} = computed(?:<[^>]*>)?\\(\\s*\\(\\) => this\\._${key}Input\\(\\) \\?\\? ([^,)]*)`,
   );
   const seeds = new Map<string, string>();
-  for (const [path, code] of LIBRARY_CODE) {
+  for (const [path, code] of PUBLISHED_CODE) {
     const seed = (code.match(declaration) ?? code.match(aliased))?.[1];
     if (seed !== undefined && ENTRY_POINTS_WITH_DEFAULTS.has(entryPointOf(path))) {
       seeds.set(path, seed.trim());
@@ -339,7 +339,7 @@ function inputSeeds(key: string): Map<string, string> {
 
 describe('defaults-key parity families (meta-guard)', () => {
   it('finds a defaults interface in every defaults file the library ships', () => {
-    const shipped = [...LIBRARY_SOURCES.keys()].filter((path) => path.endsWith('-defaults.ts'));
+    const shipped = [...PUBLISHED_SOURCES.keys()].filter((path) => path.endsWith('-defaults.ts'));
 
     expect(shipped.length).toBeGreaterThan(30);
     expect(sorted(DECLARED_KEYS.keys())).toEqual(sorted(shipped));

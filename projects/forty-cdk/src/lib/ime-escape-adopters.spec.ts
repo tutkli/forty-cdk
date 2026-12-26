@@ -1,4 +1,4 @@
-import { LIBRARY_CODE } from '../test-utils/source-scan';
+import { isKitPath, LIBRARY_CODE } from '../test-utils/source-scan';
 
 /**
  * Adoption guard for the IME composition rule
@@ -10,8 +10,14 @@ import { LIBRARY_CODE } from '../test-utils/source-scan';
  * keyboard event's composition state is read. The rule is total on purpose — a handler whose host
  * can hold no editable content pays one call for it, and the next handler cannot be the one
  * nobody judged.
+ *
+ * A piece of the kit handles its keys through its `Host`, which hands no trait a key that belongs to
+ * an input method, so there the host is the source that has to call the helper.
  */
 const HELPER = 'core/src/keyboard-navigation/ime-composition.ts';
+
+const KIT_HOST = 'kit/src/host/host.ts';
+const THROUGH_KIT_HOST = /\bself\.on\('keydown'/;
 
 const ESCAPE_KEY_EVENT = /\bkey(?:down|up)(?:\.\w+)*\.esc(?:ape)?\b/i;
 
@@ -47,10 +53,13 @@ describe('IME composition guard on Escape handlers', () => {
 
   it('guards every Escape handler with isImeComposing', () => {
     const unguarded = escapeHandlers().filter(
-      (path) => !LIBRARY_CODE.get(path)!.includes('isImeComposing('),
+      (path) =>
+        !LIBRARY_CODE.get(path)!.includes('isImeComposing(') &&
+        !(isKitPath(path) && THROUGH_KIT_HOST.test(LIBRARY_CODE.get(path)!)),
     );
 
     expect(unguarded).toEqual([]);
+    expect(LIBRARY_CODE.get(KIT_HOST)).toMatch(/'keydown' && isImeComposing\(/);
   });
 
   it('reads a keyboard event composition state only through the helper', () => {

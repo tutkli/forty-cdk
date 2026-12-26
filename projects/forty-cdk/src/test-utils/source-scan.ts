@@ -109,6 +109,31 @@ export const SPEC_CODE: ReadonlyMap<string, string> = new Map(
 );
 
 /**
+ * Whether a path belongs to the experimental kit: `forty-cdk/kit` or one of the `kit-*` families
+ * built with it.
+ */
+export function isKitPath(path: string): boolean {
+  return /^kit(?:-|$)/.test(entryPointOf(path));
+}
+
+const withoutKit = (sources: ReadonlyMap<string, string>): ReadonlyMap<string, string> =>
+  new Map([...sources].filter(([path]) => !isKitPath(path)));
+
+/**
+ * {@link LIBRARY_SOURCES} without the kit, for a guard on **which shared helper** a piece goes
+ * through. The kit does the same work with traits of its own, so it calls none of those helpers and
+ * its absence from such a roster is not a gap: the behaviour is held by the specs of each `kit-*`
+ * family, which are the ones of the published piece. A family also repeats the class names of the
+ * published one, which a roster keyed by name could not tell apart.
+ *
+ * A guard on what the user gets, or on how any source is written, reads {@link LIBRARY_SOURCES}.
+ */
+export const PUBLISHED_SOURCES: ReadonlyMap<string, string> = withoutKit(LIBRARY_SOURCES);
+
+/** {@link PUBLISHED_SOURCES} with every comment removed. */
+export const PUBLISHED_CODE: ReadonlyMap<string, string> = withoutKit(LIBRARY_CODE);
+
+/**
  * Every file under `projects/forty-cdk/src/`, specs and helpers alike, keyed
  * `src/<file>.ts` — the cross-cutting suite plus these test utilities, this
  * module included.
@@ -182,16 +207,26 @@ function resolveBarrelSpecifier(entryPoint: string, specifier: string): string |
  * drop out by construction, and so does the internal core tier. A class the
  * barrel reaches through another module or another entry point's specifier is
  * resolved to the file declaring it. Each name is reported once, against the
- * first barrel exporting it.
+ * first barrel exporting it. The kit's families repeat the names of the published
+ * pieces, so they are left out.
  */
 export function publicDirectiveRoster(): readonly PublicDirective[] {
+  return directiveRoster(PUBLISHED_CODE);
+}
+
+/** {@link publicDirectiveRoster} of the kit's families, which the other one leaves out. */
+export function kitDirectiveRoster(): readonly PublicDirective[] {
+  return directiveRoster(new Map([...LIBRARY_CODE].filter(([path]) => isKitPath(path))));
+}
+
+function directiveRoster(sources: ReadonlyMap<string, string>): readonly PublicDirective[] {
   const declaredIn = new Map<string, string>();
-  for (const [path, code] of LIBRARY_CODE) {
+  for (const [path, code] of sources) {
     for (const name of decoratedClasses(code)) declaredIn.set(name, path);
   }
 
   const roster = new Map<string, PublicDirective>();
-  for (const [path, code] of LIBRARY_CODE) {
+  for (const [path, code] of sources) {
     const entryPoint = entryPointOf(path);
     if (path !== `${entryPoint}/src/public-api.ts`) continue;
     if (INTERNAL_TIER_ENTRY_POINTS.has(entryPoint)) continue;

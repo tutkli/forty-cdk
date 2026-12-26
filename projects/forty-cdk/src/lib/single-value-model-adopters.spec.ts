@@ -1,4 +1,4 @@
-import { LIBRARY_CODE, SPEC_CODE } from '../test-utils/source-scan';
+import { PUBLISHED_CODE, SPEC_CODE } from '../test-utils/source-scan';
 
 /**
  * Meta-guard: every root whose `value` is a **single-value selection /
@@ -102,7 +102,7 @@ const VALUE_MODEL = /\bvalue = model<([^>]*)>\(([^)]*)\)/;
  */
 function singleValueModelDeclarations(): Map<string, { type: string; initial: string }> {
   const declarations = new Map<string, { type: string; initial: string }>();
-  for (const [path, source] of LIBRARY_CODE) {
+  for (const [path, source] of PUBLISHED_CODE) {
     const match = source.match(VALUE_MODEL);
     if (match === null) {
       continue;
@@ -133,7 +133,7 @@ function contractCalls(): Map<string, number> {
 
 const declaredSelectors = (): Set<string> => {
   const selectors = new Set<string>();
-  for (const [, source] of LIBRARY_CODE) {
+  for (const [, source] of PUBLISHED_CODE) {
     for (const match of source.matchAll(/selector:\s*'([^']+)'/g)) {
       selectors.add(match[1]!);
     }
@@ -150,7 +150,7 @@ const sorted = (values: Iterable<string>): string[] => [...values].sort();
 
 describe('single-value model contract adoption (meta-guard)', () => {
   it('finds the library sources through the glob', () => {
-    expect(LIBRARY_CODE.size).toBeGreaterThan(100);
+    expect(PUBLISHED_CODE.size).toBeGreaterThan(100);
   });
 
   it('finds every root declaring a non-array string value model', () => {
@@ -199,7 +199,7 @@ describe('single-value model contract adoption (meta-guard)', () => {
 
   it('excludes no file whose exclusion condition stopped holding', () => {
     const declaring = singleValueModelDeclarations();
-    const byPath = LIBRARY_CODE;
+    const byPath = PUBLISHED_CODE;
 
     const stale = Object.keys(EXCLUSIONS).flatMap((path) => {
       if (!declaring.has(path)) {

@@ -7,6 +7,7 @@ const RUNTIME_EXPORTS = [
   'pointerEvent',
   'pressWithMouse',
   'installObserverPolyfills',
+  'installPopoverPolyfill',
   'withReducedMotion',
   'withFlippableReducedMotion',
   'createForDialogRef',
@@ -26,7 +27,7 @@ describe('forty-cdk/testing', () => {
   });
 
   it('imports no test runner from any of its sources', () => {
-    expect(ownSources.length).toBeGreaterThanOrEqual(7);
+    expect(ownSources.length).toBeGreaterThanOrEqual(8);
     expect(RUNNER_SPECIFIER.test("import { vi } from 'vitest';")).toBe(true);
     expect(RUNNER_SPECIFIER.test("import { TestBed } from '@angular/core/testing';")).toBe(true);
     const offenders = ownSources.filter(([, code]) => RUNNER_SPECIFIER.test(code));
