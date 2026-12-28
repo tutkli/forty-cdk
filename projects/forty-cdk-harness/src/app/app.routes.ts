@@ -517,6 +517,11 @@ export const routes: Routes = [
       import('./fixtures/kit-select-modal.fixture').then((m) => m.KitSelectModalFixture),
   },
   {
+    path: 'kit-tabs-two-lists',
+    loadComponent: () =>
+      import('./fixtures/kit-tabs-two-lists.fixture').then((m) => m.KitTabsTwoListsFixture),
+  },
+  {
     path: 'kit-tree',
     loadComponent: () => import('./fixtures/kit-tree.fixture').then((m) => m.KitTreeFixture),
   },

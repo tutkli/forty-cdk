@@ -1095,3 +1095,52 @@ describe('ForTabs', () => {
     });
   });
 });
+
+@Component({
+  imports: [ForTabs, ForTabsList, ForTabsTrigger],
+  template: `
+    <div forTabs [(value)]="active" activationMode="manual">
+      <div forTabsList>
+        <button forTabsTrigger id="a1" value="a">A</button>
+        <button forTabsTrigger id="b1" value="b">B</button>
+      </div>
+      <div forTabsList>
+        <button forTabsTrigger id="a2" value="a">A</button>
+        <button forTabsTrigger id="b2" value="b" [disabled]="off()">B</button>
+      </div>
+    </div>
+  `,
+})
+class TwoListsHost {
+  readonly active = signal<string | null>('b');
+  readonly off = signal(false);
+}
+
+describe('two lists of the same tabs', () => {
+  const stopsOf = (el: HTMLElement): string[] =>
+    [...el.querySelectorAll('[tabindex="0"]')].map(({ id }) => id);
+
+  it('lets Tab enter each of them at the selected tab', async () => {
+    const { el, instance, flush } = renderHost(TwoListsHost);
+    await flush();
+    expect(stopsOf(el)).toEqual(['b1', 'b2']);
+
+    instance.active.set('a');
+    await flush();
+    expect(stopsOf(el)).toEqual(['a1', 'a2']);
+  });
+
+  it('lets Tab enter each of them at the first tab when none is selected', async () => {
+    const { el, instance, flush } = renderHost(TwoListsHost);
+    instance.active.set(null);
+    await flush();
+    expect(stopsOf(el)).toEqual(['a1', 'a2']);
+  });
+
+  it('leaves a disabled tab out, also when its twin is enabled', async () => {
+    const { el, instance, flush } = renderHost(TwoListsHost);
+    instance.off.set(true);
+    await flush();
+    expect(stopsOf(el)).toEqual(['b1']);
+  });
+});

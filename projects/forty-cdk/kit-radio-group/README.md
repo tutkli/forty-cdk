@@ -13,10 +13,10 @@ foldInto: kit#primitives-on-the-kit
 
 The pieces, inputs and outputs are the published ones. These differ:
 
-| Where                     | Difference                                                                                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `ForRadioGroup`           | Has no `select()`, `navigate()`, `isSelected()`, `isFirstEnabledRadio()`, `hasSelectedRadio` or `yieldsTabStop` |
-| `ForRadio`                | Has no `tabindex` member. `id` stays                                                                            |
-| `FOR_RADIO_GROUP_CONTEXT` | Holds the list `radios` instead of the registration and navigation methods                                      |
+| Where                     | Difference                                                                                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ForRadioGroup`           | Has no `navigate()`, `isSelected()`, `isFirstEnabledRadio()`, `hasSelectedRadio` or `yieldsTabStop`. The arrows go through `select()` too, so a subclass that overrides it decides every choice |
+| `ForRadio`                | Has no `tabindex` member. A bound `[id]` stays on the element, and `id()` follows it                                                                                                            |
+| `FOR_RADIO_GROUP_CONTEXT` | Holds the list `radios` instead of `select()`, `dir` and the registration and navigation methods                                                                                                |
 
 When the focused radio is removed and none is selected, focus goes to the nearest one, and not to the first. A bound `[attr.aria-label]` is kept when it conflicts with `[ariaLabel]`, without a warning.

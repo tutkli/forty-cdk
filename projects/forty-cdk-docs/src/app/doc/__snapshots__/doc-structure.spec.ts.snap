@@ -4826,7 +4826,7 @@ exports[`document structure > projects/forty-cdk/kit-context-menu/README.md decl
           "Difference",
         ],
         "role": "plain",
-        "rows": 2,
+        "rows": 3,
       },
     ],
     "title": "API",
@@ -4839,7 +4839,16 @@ exports[`document structure > projects/forty-cdk/kit-dropdown-menu/README.md dec
   {
     "headings": [],
     "slug": "api",
-    "tables": [],
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 2,
+      },
+    ],
     "title": "API",
   },
 ]
@@ -4848,7 +4857,16 @@ exports[`document structure > projects/forty-cdk/kit-dropdown-menu/README.md dec
 exports[`document structure > projects/forty-cdk/kit-menu/README.md declares the sections and table shapes it declared before 1`] = `
 [
   {
-    "headings": [],
+    "headings": [
+      {
+        "depth": 3,
+        "slug": "from-the-menu-to-popup",
+      },
+      {
+        "depth": 3,
+        "slug": "focus-after-choosing",
+      },
+    ],
     "slug": "api",
     "tables": [
       {
@@ -4857,7 +4875,15 @@ exports[`document structure > projects/forty-cdk/kit-menu/README.md declares the
           "Difference",
         ],
         "role": "plain",
-        "rows": 3,
+        "rows": 7,
+      },
+      {
+        "columns": [
+          "Published",
+          "Here",
+        ],
+        "role": "plain",
+        "rows": 9,
       },
     ],
     "title": "API",

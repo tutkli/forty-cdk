@@ -328,3 +328,41 @@ describe('ForCombobox and its values', () => {
     expect(document.activeElement).not.toBe(field());
   });
 });
+
+@Component({
+  imports: [
+    ForCombobox,
+    ForComboboxInput,
+    ForComboboxContent,
+    ForComboboxList,
+    ForComboboxOption,
+    ForComboboxAction,
+  ],
+  template: `
+    <div forCombobox [open]="true">
+      <input forComboboxInput />
+      <div forComboboxContent>
+        <div forComboboxList><div forComboboxOption value="a">A</div></div>
+        <button forComboboxAction #action="forComboboxAction" [id]="id()">New</button>
+        <output>{{ action.id() }}</output>
+      </div>
+    </div>
+  `,
+})
+class BoundActionHost {
+  readonly id = signal('mine');
+}
+
+describe('ForComboboxAction id', () => {
+  afterEachOverlayCleanup();
+
+  it('follows a bound [id]', async () => {
+    const { instance, flush } = renderHost(BoundActionHost);
+    for (const id of ['mine', 'other']) {
+      instance.id.set(id);
+      await flush();
+      expect(get('[forComboboxAction]').id).toBe(id);
+      expect(get('output').textContent).toBe(id);
+    }
+  });
+});

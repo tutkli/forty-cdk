@@ -752,7 +752,7 @@ const KIT_GUARDED: readonly GuardedRoot[] = [
     source: 'kit-menu/src/menu-context.ts',
     calls: 1,
     token: 'FOR_MENU_CONTEXT',
-    root: '[forMenu], [forDropdownMenu], [forContextMenu], [forMenubar], or [forMenuSub]',
+    root: '[forMenu], [forDropdownMenu], [forContextMenu], or [forMenuSub]',
     piece: 'ForMenuSubTrigger',
     host: ImpostorKitMenuHost,
   },

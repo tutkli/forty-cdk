@@ -18,6 +18,7 @@ import { injectCombobox } from './combobox-context';
   hostDirectives: [ReplayedEvents],
   host: {
     role: 'button',
+    '[id]': 'id()',
     '[attr.type]': 'buttonType()',
     tabindex: '-1',
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
@@ -38,8 +39,10 @@ export class ForComboboxAction {
    */
   readonly activate = output<void>();
 
-  /** Its id: the one written in the template, else a generated one. */
-  readonly id = signal(host().id).asReadonly();
+  /** Id of the button. Without one, it has the one in the template or a generated one. */
+  readonly _idInput = input<string | null | undefined>(null, { alias: 'id' });
+  /** The resolved id. */
+  readonly id = host().followId(this._idInput);
 
   constructor() {
     const { effectiveDisabled, list, popup, ring } = injectCombobox('ForComboboxAction');

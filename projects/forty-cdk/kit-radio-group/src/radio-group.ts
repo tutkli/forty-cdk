@@ -79,11 +79,7 @@ export class ForRadioGroup
 
   constructor() {
     super();
-    const select = (value: string): void => {
-      if (!this.readonly()) {
-        this.value.set(value);
-      }
-    };
+    const select = (value: string): void => this.select(value);
     role('radiogroup', {
       label: () => this.ariaLabel(),
       orientation: () => this.orientation(),
@@ -112,6 +108,16 @@ export class ForRadioGroup
       focus: () => this.focus(),
     });
     injectNativeFormResetToInitial(late(() => this.value));
+  }
+
+  /**
+   * Selects a radio, unless the group is disabled or read-only. Presses and arrows go through it, so a
+   * subclass can override it to decide.
+   */
+  select(value: string): void {
+    if (!this.effectiveDisabled() && !this.readonly()) {
+      this.value.set(value);
+    }
   }
 
   /** Focuses the selected radio, else the first enabled one. Does nothing while disabled. */

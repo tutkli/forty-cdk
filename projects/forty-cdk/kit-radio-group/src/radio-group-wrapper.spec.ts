@@ -1,4 +1,4 @@
-import { Component, Directive, input } from '@angular/core';
+import { Component, Directive, input, signal, viewChild } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 
 import { pressKey } from 'forty-cdk/testing';
@@ -61,7 +61,111 @@ class LabelledRadio {
 })
 class LabelledHost {}
 
+@Component({
+  imports: [ForRadioGroup, ForRadio],
+  template: `
+    <div forRadioGroup>
+      <label id="before" [for]="radio.id()">Before</label>
+      <button forRadio #radio="forRadio" value="a" [id]="id()"></button>
+      <label id="after" [for]="radio.id()">After</label>
+    </div>
+  `,
+})
+class BoundIdHost {
+  readonly id = signal<string | null>('mine');
+}
+
+@Directive({
+  selector: '[askingRadioGroup]',
+  providers: [{ provide: FOR_RADIO_GROUP_CONTEXT, useExisting: AskingRadioGroup }],
+})
+class AskingRadioGroup extends ForRadioGroup {
+  readonly asked: string[] = [];
+  allows = false;
+
+  override select(value: string): void {
+    this.asked.push(value);
+    if (this.allows) {
+      super.select(value);
+    }
+  }
+}
+
+@Component({
+  imports: [AskingRadioGroup, ForRadio],
+  template: `
+    <div askingRadioGroup #group [(value)]="value" [readonly]="readonly()" [disabled]="disabled()">
+      <button forRadio id="a" value="a">A</button>
+      <button forRadio id="b" value="b">B</button>
+    </div>
+  `,
+})
+class AskingHost {
+  readonly group = viewChild.required(AskingRadioGroup);
+  readonly value = signal<string | null>('a');
+  readonly readonly = signal(false);
+  readonly disabled = signal(false);
+}
+
+describe('ForRadioGroup select()', () => {
+  it('decides what a press and an arrow select', async () => {
+    const { query, instance, flush } = renderHost(AskingHost);
+    const [a, b] = [query<HTMLElement>('#a')!, query<HTMLElement>('#b')!];
+
+    b.click();
+    await flush();
+    expect(instance.value()).toBe('a');
+
+    a.focus();
+    pressKey(a, 'ArrowDown');
+    await flush();
+    expect(instance.value()).toBe('a');
+    expect(instance.group().asked).toEqual(['b', 'b']);
+
+    instance.group().allows = true;
+    b.click();
+    await flush();
+    expect(instance.value()).toBe('b');
+  });
+
+  it('selects nothing while the group is disabled or read-only', async () => {
+    const { instance, flush } = renderHost(AskingHost);
+    instance.group().allows = true;
+
+    for (const blocked of [instance.readonly, instance.disabled]) {
+      blocked.set(true);
+      await flush();
+      instance.group().select('b');
+      expect(instance.value()).toBe('a');
+      blocked.set(false);
+    }
+    await flush();
+    instance.group().select('b');
+    expect(instance.value()).toBe('b');
+  });
+});
+
 describe('ForRadio id', () => {
+  it('follows a bound [id], so labels on either side of the radio point at it', async () => {
+    const { query, instance, flush } = renderHost(BoundIdHost);
+    const radio = query<HTMLElement>('[forRadio]')!;
+    const labelled = (): (HTMLElement | null)[] =>
+      ['#before', '#after'].map((label) => query<HTMLLabelElement>(label)!.control);
+    await flush();
+    expect(radio.id).toBe('mine');
+    expect(labelled()).toEqual([radio, radio]);
+
+    instance.id.set('other');
+    await flush();
+    expect(radio.id).toBe('other');
+    expect(labelled()).toEqual([radio, radio]);
+
+    instance.id.set(null);
+    await flush();
+    expect(radio.id).toMatch(/^for-/);
+    expect(labelled()).toEqual([radio, radio]);
+  });
+
   it('points the label of a component around the radio at it', () => {
     const { el } = renderHost(LabelledHost);
 
