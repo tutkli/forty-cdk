@@ -4874,6 +4874,14 @@ exports[`document structure > projects/forty-cdk/kit-select/README.md declares t
     "headings": [
       {
         "depth": 3,
+        "slug": "from-overlay-to-popup",
+      },
+      {
+        "depth": 3,
+        "slug": "lists-with-items",
+      },
+      {
+        "depth": 3,
         "slug": "virtualize-the-options",
       },
     ],
@@ -4883,6 +4891,14 @@ exports[`document structure > projects/forty-cdk/kit-select/README.md declares t
         "columns": [
           "Where",
           "Difference",
+        ],
+        "role": "plain",
+        "rows": 12,
+      },
+      {
+        "columns": [
+          "Published",
+          "Here",
         ],
         "role": "plain",
         "rows": 8,

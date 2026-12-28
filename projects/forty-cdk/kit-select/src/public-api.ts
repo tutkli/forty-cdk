@@ -8,7 +8,11 @@ export { ForSelectIndicator } from './select-indicator';
 export { ForSelectGroup } from './select-group';
 export { ForSelectGroupLabel } from './select-group-label';
 export { ForSelectSeparator } from './select-separator';
-export { FOR_SELECT_CONTEXT, type ForSelectContext } from './select-context';
+export {
+  FOR_SELECT_CONTEXT,
+  type ForSelectContext,
+  type ForSelectInitialFocus,
+} from './select-context';
 export {
   FOR_SELECT_DEFAULTS,
   provideForSelectDefaults,

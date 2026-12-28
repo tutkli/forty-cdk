@@ -12,6 +12,13 @@ import type { ForSelect } from './select';
 export type ForSelectContext<T = unknown> = ForSelect<T>;
 
 /**
+ * The option the user is on when the list opens. `'selected'` is the first one without a selection.
+ *
+ * @experimental It can change in any version.
+ */
+export type ForSelectInitialFocus = 'first' | 'last' | 'selected';
+
+/**
  * The root of the Select a piece belongs to.
  *
  * Provide it with `useExisting`, naming the root itself or a subclass of it.

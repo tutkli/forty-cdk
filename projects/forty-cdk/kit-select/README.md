@@ -13,16 +13,48 @@ foldInto: kit#primitives-on-the-kit
 
 The pieces, inputs and outputs are the published ones. These differ:
 
-| Where                | Difference                                                                                                      |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `ForSelectContent`   | Stays where you write it. Mounted while the select is closed, it is hidden                                      |
-| `[items]`            | Every value, to mount only some options. It replaces `[forSelectVirtualized]` with its inputs, and `[posInSet]` |
-| `[isItemDisabled]`   | Whether a value of `[items]` is disabled. The `[disabled]` of an option does not count then                     |
-| `[itemToTextValue]`  | What typing looks for in a value of `[items]`. The `[textValue]` of an option does not count then               |
-| `(scrollToIndex)`    | On `[forSelect]`. The option at this index has to be shown, and it is not mounted                               |
-| `overlay`            | Is `popup`. `overlay.registerAnchor(element)` is `popup.anchor.register(element)`                               |
-| `ForSelectOption`    | Has no `id` member                                                                                              |
-| `FOR_SELECT_CONTEXT` | Holds `popup` and the list `options` instead of the registration methods                                        |
+| Where                                           | Difference                                                                                                                                          |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ForSelectContent`                              | Stays where you write it. Mounted while the select is closed, it is hidden                                                                          |
+| `[items]`                                       | Every value, to mount only some options. It replaces `[forSelectVirtualized]` with its inputs, and `[posInSet]`                                     |
+| `[isItemDisabled]`                              | Whether a value of `[items]` is disabled. The `[disabled]` of an option does not count then                                                         |
+| `[itemToTextValue]`                             | What typing looks for in a value of `[items]`. The `[textValue]` of an option does not count then                                                   |
+| `(scrollToIndex)`                               | On `[forSelect]`. The option at this index has to be shown, and it is not mounted                                                                   |
+| `openOverlay()`                                 | On `[forSelect]`. Takes `'first'`, `'last'` or `'selected'`, the default. It was `overlay.openOverlay()`                                            |
+| `overlay`                                       | Is `popup`, with other names: see [From `overlay` to `popup`](#from-overlay-to-popup)                                                               |
+| `ForSelectOption`                               | Has no `id` member. Read it from the element                                                                                                        |
+| `FOR_SELECT_CONTEXT`                            | Holds the root itself, with `popup` and the list `options`. Writing its `value` skips `readonly` and `disabled`: call `activate()` or `selectAll()` |
+| `FOR_SELECT_HOST_DIRECTIVE_INPUTS`, `…_OUTPUTS` | Include the names of `[items]`. There are no `FOR_SELECT_VIRTUALIZED_…` lists                                                                       |
+| Types                                           | There is no `ForSelectCloseReason` or `ForSelectOverlayFacade`                                                                                      |
+| Codes of the messages                           | Are `FORCDK-KIT-SELECT-…`                                                                                                                           |
+
+It also behaves differently here:
+
+- **With `multiple`, the list opens at the first selected option of the list.** The published one opens at the one selected first.
+- **`Tab` from a control of yours in the list closes it** when there is no other control to go to, also with `[dismissible]="false"`.
+- **An option can be any element.** One that is not a `<button>` answers `Enter` and `Space` too.
+
+### From `overlay` to `popup`
+
+| Published                           | Here                                                                                                |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `overlay.openOverlay(on)`           | `openOverlay(on)`                                                                                   |
+| `overlay.closeOverlay(reason)`      | `popup.hide(reason)`                                                                                |
+| `overlay.toggle(on)`                | `open() ? popup.hide('press') : openOverlay(on)`                                                    |
+| `overlay.lastCloseReason()`         | `popup.closedBy()`. It is `null` when the application closed it, and `'press'` when the trigger did |
+| `overlay.triggerId()`               | `popup.trigger()?.id`                                                                               |
+| `overlay.contentId()`               | `popup.surface()?.id`, only while the list is mounted                                               |
+| `overlay.registerAnchor(element)`   | `popup.anchor.register(element)`                                                                    |
+| `overlay.unregisterAnchor(element)` | `popup.anchor.unregister(element)`                                                                  |
+
+### Lists with `[items]`
+
+- **Pass `[]` while the data loads, not `undefined`.** Whether there is `[items]` is read when the list opens. If it arrives later, the keyboard does not reach the options that are not mounted until the list opens again.
+- **Give `[itemToLabel]` when the values are ids or objects.** The text of an option is not read, so without it `[forSelectValue]` shows the value and typing looks for it.
+- **The list opens at the selected value, also when it is far away**, if that value is in `[items]`. Otherwise it opens at the first enabled option. There is no `[selectedIndex]` to say where a value that is not loaded is.
+- **`[selectionFollowsFocus]` works here too**, and so does the one in `provideForSelectDefaults()`: an app that turns it on for every select changes the value of these lists with the arrows. The published one leaves virtualized lists out of the default and throws in development when you bind it.
+- **Range selection, `Ctrl+A` and `selectAll()` reach every enabled value**, mounted or not. `[forSelectVirtualized]` does not allow ranges.
+- **The values must be in memory.** With a list loaded by pages, the total announced is the number of loaded values, `End` goes to the last loaded one, and with `[loop]` the arrow down goes from it to the first.
 
 ### Virtualize the options
 
@@ -90,5 +122,3 @@ export class CitySelect {
   });
 }
 ```
-
-The list opens at the selected value, also when it is far away. Range selection and `[selectionFollowsFocus]` work with `[items]`, which `[forSelectVirtualized]` does not allow.
