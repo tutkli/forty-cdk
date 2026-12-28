@@ -95,7 +95,7 @@ export class ForTreeItem<T = string> implements ForTreeNode<T> {
   constructor() {
     assertInputBound(this.value, 'kit-tree', '[forTreeItem]', 'value');
     role('treeitem', {
-      level: this.level,
+      level: () => this.level(),
       posinset: () => this.#position()?.at ?? null,
       setsize: () => this.#position()?.of ?? null,
       expanded: () => (this.expandable() ? this.expanded() : null),

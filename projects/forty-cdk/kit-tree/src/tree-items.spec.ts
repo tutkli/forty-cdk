@@ -279,6 +279,39 @@ describe('ForTree with [items]', () => {
     expect(active()).toBe('a');
   });
 
+  it('goes to the node before the one that is removed, although another one is selected', async () => {
+    const { focus, press, active, instance, settle } = await setup((host) =>
+      host.value.set([ZETA]),
+    );
+    await focus();
+    await press('ArrowUp');
+    expect(active()).toBe('c');
+    instance.folders.set(FOLDERS.filter(({ name }) => name !== 'c'));
+    await settle();
+    expect(active()).toBe('b');
+    await press('ArrowUp');
+    expect(active()).toBe('a');
+  });
+
+  it('stays on its node, and presses it, when the data is loaded again as new objects', async () => {
+    const { focus, press, active, instance, settle, names, node } = await setup((host) =>
+      host.value.set([ZETA]),
+    );
+    await focus();
+    await press('ArrowUp');
+    await press('ArrowUp');
+    expect(active()).toBe('b');
+    instance.folders.set(FOLDERS.map((folder) => ({ ...folder })));
+    await settle();
+    expect(active()).toBe('b');
+    expect(node('b').getAttribute('aria-posinset')).toBe('2');
+
+    await press('ArrowDown');
+    expect(active()).toBe('c');
+    await press('Enter');
+    expect(names()).toEqual(['c']);
+  });
+
   it('opens every sibling with *', async () => {
     const { focus, press, instance } = await setup();
     await focus();

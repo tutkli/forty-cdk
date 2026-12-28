@@ -12,7 +12,16 @@ import {
 } from 'forty-cdk/core';
 import { FOR_RADIO_GROUP_DEFAULTS } from 'forty-cdk/defaults';
 
-import { activate, host, items, linear, ReplayedEvents, role, rovingFocus } from 'forty-cdk/kit';
+import {
+  activate,
+  host,
+  items,
+  late,
+  linear,
+  ReplayedEvents,
+  role,
+  rovingFocus,
+} from 'forty-cdk/kit';
 import { FOR_RADIO_GROUP_CONTEXT, type ForRadioGroupContext } from './radio-group-context';
 
 /**
@@ -64,6 +73,7 @@ export class ForRadioGroup
   /** The group's radios, in DOM order. */
   readonly radios = items<string>({
     start: () => this.value(),
+    whenGone: 'start',
     disabled: () => this.effectiveDisabled(),
   });
 
@@ -75,15 +85,18 @@ export class ForRadioGroup
       }
     };
     role('radiogroup', {
-      label: this.ariaLabel,
-      orientation: this.orientation,
-      disabled: this.effectiveDisabled,
-      readonly: this.readonly,
-      required: this.required,
-      invalid: this.invalid,
-      busy: this.pending,
+      label: () => this.ariaLabel(),
+      orientation: () => this.orientation(),
+      disabled: () => this.effectiveDisabled(),
+      readonly: () => this.readonly(),
+      required: () => this.required(),
+      invalid: () => this.invalid(),
+      busy: () => this.pending(),
     });
-    rovingFocus(this.radios, linear({ loop: this.loop }), { dir: this.dir, onMove: select });
+    rovingFocus(this.radios, linear({ loop: () => this.loop() }), {
+      dir: () => this.dir(),
+      onMove: select,
+    });
     activate(this.radios, select);
 
     this.self.on('focusout', (event) => {
@@ -92,13 +105,13 @@ export class ForRadioGroup
       }
     });
     injectHiddenInput({
-      name: this.name,
+      name: computed(() => this.name()),
       values: computed(() => [this.value()].filter((value) => value !== null)),
       disabled: this.effectiveDisabled,
-      required: this.required,
+      required: computed(() => this.required()),
       focus: () => this.focus(),
     });
-    injectNativeFormResetToInitial(this.value);
+    injectNativeFormResetToInitial(late(() => this.value));
   }
 
   /** Focuses the selected radio, else the first enabled one. Does nothing while disabled. */

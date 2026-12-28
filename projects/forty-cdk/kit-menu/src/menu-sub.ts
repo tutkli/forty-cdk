@@ -7,7 +7,7 @@ import {
   type OnDestroy,
 } from '@angular/core';
 
-import { orphanContextError, type WritingDirection } from 'forty-cdk/core';
+import { assertRootContext, orphanContextError, type WritingDirection } from 'forty-cdk/core';
 import type {
   AnchoredPositioningSeedDefaults,
   FloatingFallbackAxisSideDirection,
@@ -69,7 +69,7 @@ export class ForMenuSub extends StandaloneMenu implements OnDestroy {
       primitive: 'kit-menu',
       piece: '[forMenuSubContent]',
       condition: 'sub.open()',
-      open: this.open,
+      open: () => this.open(),
       content: () => this.popup.surface()?.element ?? null,
     });
   }
@@ -91,5 +91,12 @@ function injectParent(): MenuRoot {
       token: 'FOR_MENU_CONTEXT',
     });
   }
+  assertRootContext({
+    entryPoint: 'kit-menu',
+    token: 'FOR_MENU_CONTEXT',
+    root: '[forDropdownMenu], [forContextMenu], or another [forMenuSub]',
+    piece: 'ForMenuSub',
+    probe: () => parent.popup.show,
+  });
   return parent;
 }

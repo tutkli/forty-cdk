@@ -94,9 +94,9 @@ export function rangeSelection<T>(list: Items<T>, options: RangeSelectionOptions
     }
   };
 
-  self.on('click', (event) => anchorAt(list.indexAt(event.target)));
+  self.on('click', (event) => anchorAt(list.indexAt(event)));
   self.on('keydown', (event) => {
-    const at = list.keyedAt(event.target);
+    const at = list.keyedAt(event);
     if (at < 0 || !when() || list.disabled() || event.altKey) {
       return false;
     }

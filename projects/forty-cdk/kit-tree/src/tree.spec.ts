@@ -154,7 +154,7 @@ async function setup(configure?: (instance: TreeHost) => void) {
 @Component({
   imports: [ForTree, ForTreeItem, ForTreeItemLabel, ForTreeGroup],
   template: `
-    <ul forTree [(expanded)]="open">
+    <ul forTree [value]="value()" [(expanded)]="open">
       @for (node of nodes(); track node.id) {
         <li
           forTreeItem
@@ -183,6 +183,7 @@ async function setup(configure?: (instance: TreeHost) => void) {
   `,
 })
 class RemovalHost {
+  readonly value = signal<readonly string[]>([]);
   readonly nodes = signal([
     { id: 'documents', children: ['projects', 'reports'] },
     { id: 'pictures', children: [] as string[] },
@@ -379,6 +380,19 @@ describe('ForTree', () => {
 
     it('moves focus to the previous sibling when the focused node after it is removed', async () => {
       const r = renderHost(RemovalHost);
+      await r.flush();
+      await focusIn(r, 'reports');
+
+      r.instance.remove('reports');
+      await r.flush();
+
+      expect(document.activeElement).toBe(itemOf(r.el, 'projects'));
+      expect(tabStops(r.el)).toEqual(['projects']);
+    });
+
+    it('moves focus beside the removed node although another one is selected', async () => {
+      const r = renderHost(RemovalHost);
+      r.instance.value.set(['pictures']);
       await r.flush();
       await focusIn(r, 'reports');
 

@@ -37,9 +37,9 @@ export class ForTabsTrigger {
   constructor() {
     assertInputBound(this.value, 'kit-tabs', '[forTabsTrigger]', 'value');
     role('tab', {
-      selected: this.selected,
+      selected: () => this.selected(),
       controls: () => this.group.panels.idOf(this.value()),
     });
-    item(this.group.triggers, { value: this.value, disabled: this.disabled });
+    item(this.group.triggers, { value: () => this.value(), disabled: () => this.disabled() });
   }
 }

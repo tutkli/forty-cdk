@@ -2,7 +2,7 @@ import { findTypeaheadMatch, injectTypeahead } from 'forty-cdk/core';
 
 import { host } from '../host/host';
 import { warnIfPressedFirst } from '../host/order';
-import type { Items } from '../items/items';
+import { type Items, keysOf } from '../items/items';
 
 /**
  * Where {@link typeahead} searches from, and what it does with a match.
@@ -19,8 +19,9 @@ export interface TypeaheadOptions {
 }
 
 /**
- * Finds an enabled item of a list by the text the user types on the element. Apply it before
- * {@link activate}, so that a space inside a search is not a press.
+ * Finds an enabled item of a list by the text the user types on the element or on an item. What they
+ * type in a field beside the items is left to the field. Apply it before {@link activate}, so that a
+ * space inside a search is not a press.
  *
  * @experimental It can change in any version.
  */
@@ -33,8 +34,9 @@ export function typeahead<T>(
     warnIfPressedFirst(self);
   }
   const typed = injectTypeahead();
+  const isForList = keysOf(list);
   self.on('keydown', (event) => {
-    if (when?.(event) === false || !typed.handle(event)) {
+    if (!isForList(event) || when?.(event) === false || !typed.handle(event)) {
       return false;
     }
     const entries = list().known();

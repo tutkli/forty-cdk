@@ -46,6 +46,44 @@ class Host {
   readonly isDisabled = (word: string): boolean => word === 'word 499';
 }
 
+interface Row {
+  readonly id: number;
+}
+
+const rowsUpTo = (length: number): readonly Row[] => Array.from({ length }, (_, id) => ({ id }));
+
+@Component({
+  imports: [ForCombobox, ForComboboxInput, ForComboboxContent, ForComboboxOption],
+  template: `
+    <div
+      forCombobox
+      [items]="rows()"
+      [compareWith]="same"
+      [itemToStringLabel]="labelOf"
+      [autoHighlight]="auto()"
+      [(value)]="value"
+      [(open)]="open"
+    >
+      <input forComboboxInput />
+      @if (open()) {
+        <div forComboboxContent>
+          @for (row of rows(); track row.id) {
+            <div forComboboxOption [value]="row">{{ labelOf(row) }}</div>
+          }
+        </div>
+      }
+    </div>
+  `,
+})
+class ReloadHost {
+  readonly rows = signal(rowsUpTo(5));
+  readonly auto = signal(true);
+  readonly value = signal<readonly Row[]>([]);
+  readonly open = signal(true);
+  readonly same = (a: Row, b: Row): boolean => a.id === b.id;
+  readonly labelOf = (row: Row): string => `Row ${row.id}`;
+}
+
 describe('ForCombobox with [items]', () => {
   afterEachOverlayCleanup();
 
@@ -87,6 +125,40 @@ describe('ForCombobox with [items]', () => {
     await flush(fixture);
 
     expect(host.value()).toEqual(['word 1']);
+  });
+
+  it('stays on the same option when the data is loaded again as new objects', async () => {
+    const { fixture, instance, query } = renderHost(ReloadHost);
+    const input = query<HTMLInputElement>('input')!;
+    await flush(fixture);
+    pressKey(input, 'ArrowDown');
+    pressKey(input, 'ArrowDown');
+    await flush(fixture);
+    const active = (): string | undefined =>
+      document.getElementById(input.getAttribute('aria-activedescendant')!)?.textContent;
+    expect(active()).toBe('Row 2');
+
+    instance.rows.set(rowsUpTo(6));
+    await flush(fixture);
+    expect(active()).toBe('Row 2');
+    pressKey(input, 'ArrowDown');
+    pressKey(input, 'Enter');
+    await flush(fixture);
+    expect(instance.value()).toEqual([{ id: 3 }]);
+  });
+
+  it('is on no option once the highlighted one is gone, unless one is highlighted by itself', async () => {
+    const { fixture, instance, query } = renderHost(ReloadHost);
+    const input = query<HTMLInputElement>('input')!;
+    instance.auto.set(false);
+    await flush(fixture);
+    pressKey(input, 'End');
+    await flush(fixture);
+    expect(input.hasAttribute('aria-activedescendant')).toBe(true);
+
+    instance.rows.set(rowsUpTo(3));
+    await flush(fixture);
+    expect(input.hasAttribute('aria-activedescendant')).toBe(false);
   });
 
   it('starts again on the first match when the query changes', async () => {

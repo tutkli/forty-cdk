@@ -29,12 +29,14 @@ import { FOR_TREE_DEFAULTS } from 'forty-cdk/defaults';
 
 import {
   activate,
+  around,
   branches,
   either,
   highlight,
   host,
   type Items,
   items,
+  late,
   linear,
   pointerFocus,
   pointerHighlight,
@@ -149,6 +151,18 @@ export class ForTree<T = string> {
   readonly expanded = model<readonly T[]>([]);
   /** Whether two values are the same node. */
   readonly compareWith = input<(a: T, b: T) => boolean>(defaultCompareWith);
+  readonly #value = late(() => this.value);
+  readonly #compareWith = computed(() => this.compareWith());
+  readonly #sameNode = computed(() => {
+    const equals = this.compareWith();
+    if (equals === defaultCompareWith) {
+      return defaultCompareWith;
+    }
+    return (a: ForTreeNode<T>, b: ForTreeNode<T>): boolean => {
+      const values = valuesOf([a, b]);
+      return values.length === 2 && equals(values[0]!, values[1]!);
+    };
+  });
   /** Whether several nodes can be selected. */
   readonly multiple = input(false, { transform: booleanAttribute });
   /** Whether the whole tree is disabled. */
@@ -199,27 +213,31 @@ export class ForTree<T = string> {
   readonly itemActivate = output<ForTreeItemActivateEvent<T>>();
 
   /** The only selected value, or `null` when there is none or more than one. */
-  readonly selected = singleSelected(this.value);
+  readonly selected = singleSelected(this.#value);
   /** Whether DOM focus stays on the tree. */
   readonly virtual = computed(() => this.items() !== undefined);
   /** Whether several nodes can be selected, by `multiple` or by the mode. */
   readonly multiselectable = computed(() => this.multiple() || this.selectionMode() === 'checkbox');
 
-  readonly #isSelected = selectionMembership(this.value, this.compareWith);
-  readonly #isExpanded = selectionMembership(this.expanded, this.compareWith);
+  readonly #isSelected = selectionMembership(this.#value, this.#compareWith);
+  readonly #isExpanded = selectionMembership(
+    computed(() => this.expanded()),
+    this.#compareWith,
+  );
   protected readonly inside = signal(false);
 
   /** The nodes, in depth-first order. */
   readonly nodes: Items<ForTreeNode<T>> = items<ForTreeNode<T>>({
     from: () => this.#listed(),
     key: (node) => (this.virtual() ? node.value() : node),
+    compareWith: () => this.#sameNode(),
     isDisabled: (node) => node.disabled(),
     text: (node) => {
       const value = node.value();
       return isUnset(value) ? '' : this.itemToLabel()(value);
     },
     scrollTo: (index) => this.scrollToIndex.emit(index),
-    disabled: this.disabled,
+    disabled: () => this.disabled(),
     tabStop: () => !this.virtual(),
     auto: () => this.virtual() && this.inside(),
     start: () => (this.value().length === 0 ? null : this.#firstSelected()),
@@ -275,24 +293,25 @@ export class ForTree<T = string> {
   });
   readonly #isStructural = selectionMembership(
     computed(() => valuesOf(this.visible().filter((node) => !node.selectable()))),
-    this.compareWith,
+    this.#compareWith,
   );
   readonly #pressable = new Set<Element>();
   readonly #cascades = computed(() => this.selectionMode() === 'checkbox' && this.cascade());
-  readonly #flat = selectionOf(this.value, this.compareWith);
+  readonly #flat = selectionOf(this.#value, this.#compareWith);
   readonly #cascade = cascade<T>({
-    value: this.value,
-    compareWith: this.compareWith,
-    nodes: this.visible,
+    value: this.#value,
+    compareWith: this.#compareWith,
+    nodes: () => this.visible(),
     descendantsOf: (value) => this.#descendantsOf(value),
   });
 
   constructor() {
-    const { highlight, nodes, orientation, virtual } = this;
+    const { highlight, nodes, virtual } = this;
+    const orientation = (): 'vertical' | 'horizontal' => this.orientation();
     role('tree', {
-      label: this.ariaLabel,
-      disabled: this.disabled,
-      multiselectable: this.multiselectable,
+      label: () => this.ariaLabel(),
+      disabled: () => this.disabled(),
+      multiselectable: () => this.multiselectable(),
       orientation,
     });
     const nodeAt = (index: number): ForTreeNode<T> => this.visible()[index]!;
@@ -312,13 +331,13 @@ export class ForTree<T = string> {
         add: (chosen) => this.#change('add', valuesOf(chosen)),
         toggle: (chosen) => this.#change('toggle', valuesOf(chosen)),
       },
-      when: this.multiple,
+      when: () => this.multiple(),
       axis: orientation,
       dir: this.dir,
       goTo: highlight.goTo,
     });
     this.self.on('keydown', (event) => {
-      const at = nodes.keyedAt(event.target);
+      const at = nodes.keyedAt(event);
       if (event.key !== '*' || at < 0 || this.disabled()) {
         return false;
       }
@@ -326,8 +345,8 @@ export class ForTree<T = string> {
       return true;
     });
     typeahead(() => nodes, {
-      from: (event) => nodes.keyedAt(event.target),
-      when: (event) => nodes.keyedAt(event.target) >= 0 && !this.disabled(),
+      from: (event) => nodes.keyedAt(event),
+      when: (event) => nodes.keyedAt(event) >= 0 && !this.disabled(),
       onMatch: (index) => {
         highlight.goTo(index);
         moved(nodeAt(index));
@@ -358,10 +377,10 @@ export class ForTree<T = string> {
     pointerFocus(nodes, highlight, virtual);
     activate(nodes, (node, event) => this.#press(node, event), {
       onKeyDown: true,
-      when: ({ type, target }) => type === 'keydown' || this.#isPressable(target as Element | null),
+      when: (event) => event.type === 'keydown' || this.#isPressable(event),
     });
     preventPointerFocus((event) => {
-      const index = nodes.indexAt(event.target);
+      const index = nodes.indexAt(event);
       const node = nodes.hostAt(index)?.element;
       return (
         node !== undefined &&
@@ -509,11 +528,12 @@ export class ForTree<T = string> {
     return descendantsOf(value).filter((descendant) => !isStructural(descendant));
   }
 
-  #isPressable(target: Element | null): boolean {
-    let element = target;
-    while (element && element !== this.self.element && !this.#pressable.has(element)) {
-      element = element.parentElement;
+  #isPressable(event: Event): boolean {
+    for (const element of around(event)) {
+      if (element === this.self.element || this.#pressable.has(element)) {
+        return this.#pressable.has(element);
+      }
     }
-    return element !== null && this.#pressable.has(element);
+    return false;
   }
 }

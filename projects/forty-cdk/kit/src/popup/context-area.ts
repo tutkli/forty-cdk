@@ -2,6 +2,7 @@ import { DestroyRef, DOCUMENT, inject } from '@angular/core';
 
 import { composedContains, fromSurfaceIn, resolveActiveElement } from 'forty-cdk/core';
 
+import { encloses } from '../host/around';
 import { host } from '../host/host';
 import { area, type Popup, type PopupPoint } from './popup';
 
@@ -48,10 +49,7 @@ export function contextArea(target: () => Popup, options: ContextAreaOptions = {
   const document = inject(DOCUMENT);
   const { open = show(target) } = options;
   const inside = (event: Event): boolean =>
-    fromSurfaceIn(self.element, event) ||
-    !!target()
-      .surface()
-      ?.element.contains(event.target as Node | null);
+    fromSurfaceIn(self.element, event) || encloses(target().surface()?.element, event);
   const when = (): boolean => options.when?.() ?? true;
   let byPointer = false;
   let opened = false;
@@ -67,8 +65,8 @@ export function contextArea(target: () => Popup, options: ContextAreaOptions = {
   };
   const atPointer = (event: MouseEvent): void => {
     const { clientX, clientY } = event;
-    const point = { getBoundingClientRect: () => new DOMRect(clientX, clientY, 0, 0) };
-    open({ event, byPointer: true, point, from: null });
+    const getBoundingClientRect = (): DOMRect => new DOMRect(clientX, clientY, 0, 0);
+    open({ event, byPointer: true, point: { getBoundingClientRect }, from: null });
   };
   const atFocus = (event: Event): void => {
     const focused = resolveActiveElement(document) as HTMLElement | null;
@@ -154,18 +152,17 @@ export function contextArea(target: () => Popup, options: ContextAreaOptions = {
  * for with a `contextmenu` of its own. Returns how to stop.
  */
 function swallowNext(document: Document, isOpen: () => boolean): () => void {
-  const stop = (): void => {
-    document.removeEventListener('contextmenu', swallow, true);
-    document.removeEventListener('pointerdown', stop, true);
-  };
+  const waiting = new AbortController();
+  const stop = (): void => waiting.abort();
+  const early = { capture: true, signal: waiting.signal };
   const swallow = (event: Event): void => {
     stop();
     if (isOpen()) {
       event.preventDefault();
     }
   };
-  document.addEventListener('contextmenu', swallow, true);
-  document.addEventListener('pointerdown', stop, true);
+  document.addEventListener('contextmenu', swallow, early);
+  document.addEventListener('pointerdown', stop, early);
   return stop;
 }
 

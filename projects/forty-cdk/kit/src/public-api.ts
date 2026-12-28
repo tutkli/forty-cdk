@@ -1,4 +1,5 @@
 export { unsetInput } from 'forty-cdk/core';
+export { around } from './host/around';
 export { type AttributeValue, type Host, host, type HostHandler } from './host/host';
 export { ReplayedEvents } from './host/replay';
 export {
@@ -16,6 +17,7 @@ export {
   type Items,
   items,
   type ItemsOptions,
+  keysOf,
   member,
   OUTER_ITEMS,
   passTo,
@@ -43,7 +45,7 @@ export {
 } from './focus/range';
 export { removeOnKeys, type RemoveOptions } from './focus/remove';
 export { typeahead, type TypeaheadOptions } from './focus/typeahead';
-export { type Cause, cause, gate, type Reason, writable } from './popup/cause';
+export { type Cause, cause, gate, late, type Reason, writable } from './popup/cause';
 export { mayClose, type VetoChannel, type Vetoes } from './popup/vetoes';
 export { hover, type Hover, type HoverGroup, type HoverOptions } from './popup/hover';
 export { isolate, type Isolation } from './popup/isolate';

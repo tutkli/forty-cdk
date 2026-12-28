@@ -1,11 +1,13 @@
 import { inject, InjectionToken, type InjectOptions } from '@angular/core';
 
-import { orphanContextError } from 'forty-cdk/core';
+import { assertRootContext, orphanContextError } from 'forty-cdk/core';
 
 import type { MenuRoot } from './menu-root';
 
 /**
  * The menu a piece belongs to, or how to find it when several share one place in the template.
+ *
+ * Provide it with `useExisting`, naming the root itself or a subclass of it.
  *
  * @experimental It can change in any version.
  */
@@ -37,5 +39,12 @@ export function injectMenu(piece: string): MenuRoot {
       token: 'FOR_MENU_CONTEXT',
     });
   }
+  assertRootContext({
+    entryPoint: 'kit-menu',
+    token: 'FOR_MENU_CONTEXT',
+    root: '[forMenu], [forDropdownMenu], [forContextMenu], [forMenubar], or [forMenuSub]',
+    piece,
+    probe: () => menu.popup.show,
+  });
   return menu;
 }

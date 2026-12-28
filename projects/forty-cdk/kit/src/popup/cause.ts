@@ -62,6 +62,21 @@ export function gate<T>(
 }
 
 /**
+ * The signal that `source` returns, looked up each time it is used: a subclass can declare it again.
+ *
+ * Internal kit tier — exported from `forty-cdk/kit` for the library's own entry points, with no
+ * semver guarantee.
+ *
+ * @experimental It can change in any version.
+ */
+export function late<T>(source: () => WritableSignal<T>): WritableSignal<T> {
+  return writable(
+    () => source()(),
+    (next) => source().set(next),
+  );
+}
+
+/**
  * A writable signal over a value kept elsewhere: `read` finds it and `write` changes it.
  *
  * Internal kit tier — exported from `forty-cdk/kit` for the library's own entry points, with no

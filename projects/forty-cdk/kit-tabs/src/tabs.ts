@@ -54,7 +54,10 @@ export class ForTabs implements ForTabsContext {
   readonly loop = input(this.#defaults.loop, { transform: booleanAttribute });
 
   /** The triggers, in DOM order. */
-  readonly triggers = items<string>({ start: this.value, disabled: this.disabled });
+  readonly triggers = items<string>({
+    start: () => this.value(),
+    disabled: () => this.disabled(),
+  });
 
   /** The panels, in DOM order. */
   readonly panels = items<string>();

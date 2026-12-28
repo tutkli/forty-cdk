@@ -1,6 +1,11 @@
 import { booleanAttribute, computed, Directive, input } from '@angular/core';
 
-import { hostButtonType, reflectDisabled, unresolvedRootError } from 'forty-cdk/core';
+import {
+  assertRootContext,
+  hostButtonType,
+  reflectDisabled,
+  unresolvedRootError,
+} from 'forty-cdk/core';
 
 import { host, ReplayedEvents, trigger } from 'forty-cdk/kit';
 import { findMenu, type MenuPlacement, type MenuRoot, placesMenu } from 'forty-cdk/kit-menu';
@@ -36,6 +41,13 @@ export class ForDropdownMenuTrigger {
         exportAs: 'forDropdownMenu',
       });
     }
+    assertRootContext({
+      entryPoint: 'kit-dropdown-menu',
+      token: 'FOR_MENU_CONTEXT',
+      root: '[forDropdownMenu]',
+      piece: 'ForDropdownMenuTrigger',
+      probe: () => menu.popup.show,
+    });
     return menu;
   });
   /** Where this trigger wants the menu. What it leaves out is as the menu says. */
@@ -70,7 +82,7 @@ export class ForDropdownMenuTrigger {
       return true;
     });
     trigger(() => this.#menu().popup, { has: 'menu' });
-    placesMenu(self, this.menuPositioning);
+    placesMenu(self, () => this.menuPositioning());
     reflectDisabled(this.effectiveDisabled);
   }
 }

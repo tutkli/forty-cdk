@@ -42,6 +42,40 @@ import {
   ForSelectTrigger,
   ForSelectValue,
 } from 'forty-cdk/select';
+import {
+  FOR_COMBOBOX_CONTEXT as KIT_COMBOBOX_CONTEXT,
+  ForComboboxInput as KitComboboxInput,
+  ForComboboxTrigger as KitComboboxTrigger,
+} from 'forty-cdk/kit-combobox';
+import {
+  FOR_CONTEXT_MENU_CONTEXT as KIT_CONTEXT_MENU_CONTEXT,
+  ForContextMenuTrigger as KitContextMenuTrigger,
+} from 'forty-cdk/kit-context-menu';
+import { ForDropdownMenuTrigger as KitDropdownMenuTrigger } from 'forty-cdk/kit-dropdown-menu';
+import {
+  FOR_MENU_CONTEXT as KIT_MENU_CONTEXT,
+  ForMenuSub as KitMenuSub,
+  ForMenuSubTrigger as KitMenuSubTrigger,
+} from 'forty-cdk/kit-menu';
+import {
+  FOR_RADIO_GROUP_CONTEXT as KIT_RADIO_GROUP_CONTEXT,
+  ForRadio as KitRadio,
+} from 'forty-cdk/kit-radio-group';
+import {
+  FOR_SELECT_CONTEXT as KIT_SELECT_CONTEXT,
+  ForSelectTrigger as KitSelectTrigger,
+  ForSelectValue as KitSelectValue,
+} from 'forty-cdk/kit-select';
+import {
+  FOR_TABS_CONTEXT as KIT_TABS_CONTEXT,
+  ForTabsList as KitTabsList,
+} from 'forty-cdk/kit-tabs';
+import {
+  FOR_TREE_CONTEXT as KIT_TREE_CONTEXT,
+  FOR_TREE_ITEM_CONTEXT as KIT_TREE_ITEM_CONTEXT,
+  ForTreeItem as KitTreeItem,
+  ForTreeItemToggle as KitTreeItemToggle,
+} from 'forty-cdk/kit-tree';
 import type { WritingDirection } from 'forty-cdk/shared';
 import { FOR_STEPPER_CONTEXT, ForStepperProgress } from 'forty-cdk/stepper';
 import { FOR_TABLE_CONTEXT, ForTableSelectAll } from 'forty-cdk/table';
@@ -112,6 +146,8 @@ interface GuardedRoot {
   readonly entryPoint: string;
   /** The context module whose resolver carries the cast. */
   readonly source: string;
+  /** The module that declares the token, when it is not {@link source}. */
+  readonly tokenSource?: string;
   /** How many resolvers in that module guard themselves. Compared against source. */
   readonly calls: number;
   /** Name of the token the fixture provides with an impostor. */
@@ -334,6 +370,114 @@ class ImpostorTreeHost {}
 class ImpostorVirtualViewportHost {
   readonly rows = ['a'];
 }
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-menu-host' },
+  imports: [KitMenuSubTrigger],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_MENU_CONTEXT, useValue: {} }],
+  template: `<button forMenuSubTrigger></button>`,
+})
+class ImpostorKitMenuHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-menu-sub-host' },
+  imports: [KitMenuSub],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_MENU_CONTEXT, useValue: {} }],
+  template: `<div forMenuSub></div>`,
+})
+class ImpostorKitMenuSubHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-dropdown-menu-host' },
+  imports: [KitDropdownMenuTrigger],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_MENU_CONTEXT, useValue: {} }],
+  template: `<button forDropdownMenuTrigger></button>`,
+})
+class ImpostorKitDropdownMenuHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-context-menu-host' },
+  imports: [KitContextMenuTrigger],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_CONTEXT_MENU_CONTEXT, useValue: {} }],
+  template: `<div forContextMenuTrigger></div>`,
+})
+class ImpostorKitContextMenuHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-select-host' },
+  imports: [KitSelectValue],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_SELECT_CONTEXT, useValue: {} }],
+  template: `<span forSelectValue></span>`,
+})
+class ImpostorKitSelectHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-select-trigger-host' },
+  imports: [KitSelectTrigger],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_SELECT_CONTEXT, useValue: {} }],
+  template: `<button forSelectTrigger></button>`,
+})
+class ImpostorKitSelectTriggerHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-combobox-host' },
+  imports: [KitComboboxInput],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_COMBOBOX_CONTEXT, useValue: {} }],
+  template: `<input forComboboxInput />`,
+})
+class ImpostorKitComboboxHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-combobox-trigger-host' },
+  imports: [KitComboboxTrigger],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_COMBOBOX_CONTEXT, useValue: {} }],
+  template: `<button forComboboxTrigger></button>`,
+})
+class ImpostorKitComboboxTriggerHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-tabs-host' },
+  imports: [KitTabsList],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_TABS_CONTEXT, useValue: {} }],
+  template: `<div forTabsList></div>`,
+})
+class ImpostorKitTabsHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-radio-group-host' },
+  imports: [KitRadio],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_RADIO_GROUP_CONTEXT, useValue: {} }],
+  template: `<button forRadio value="a"></button>`,
+})
+class ImpostorKitRadioGroupHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-tree-host' },
+  imports: [KitTreeItem],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_TREE_CONTEXT, useValue: {} }],
+  template: `<div forTreeItem value="a"></div>`,
+})
+class ImpostorKitTreeHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-tree-item-host' },
+  imports: [KitTreeItemToggle],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_TREE_ITEM_CONTEXT, useValue: {} }],
+  template: `<button forTreeItemToggle></button>`,
+})
+class ImpostorKitTreeItemHost {}
 
 const GUARDED: readonly GuardedRoot[] = [
   {
@@ -572,6 +716,96 @@ const GUARDED: readonly GuardedRoot[] = [
   },
 ];
 
+/** The roots of the kit, which the wrapping guides do not cover. */
+const KIT_GUARDED: readonly GuardedRoot[] = [
+  {
+    entryPoint: 'kit-combobox',
+    source: 'kit-combobox/src/combobox-context.ts',
+    calls: 2,
+    token: 'FOR_COMBOBOX_CONTEXT',
+    root: '[forCombobox]',
+    piece: 'ForComboboxInput',
+    host: ImpostorKitComboboxHost,
+  },
+  {
+    entryPoint: 'kit-context-menu',
+    source: 'kit-context-menu/src/context-menu-trigger.ts',
+    tokenSource: 'kit-context-menu/src/context-menu-context.ts',
+    calls: 1,
+    token: 'FOR_CONTEXT_MENU_CONTEXT',
+    root: '[forContextMenu]',
+    piece: 'ForContextMenuTrigger',
+    host: ImpostorKitContextMenuHost,
+  },
+  {
+    entryPoint: 'kit-dropdown-menu',
+    source: 'kit-dropdown-menu/src/dropdown-menu-trigger.ts',
+    tokenSource: 'kit-menu/src/menu-context.ts',
+    calls: 1,
+    token: 'FOR_MENU_CONTEXT',
+    root: '[forDropdownMenu]',
+    piece: 'ForDropdownMenuTrigger',
+    host: ImpostorKitDropdownMenuHost,
+  },
+  {
+    entryPoint: 'kit-menu',
+    source: 'kit-menu/src/menu-context.ts',
+    calls: 1,
+    token: 'FOR_MENU_CONTEXT',
+    root: '[forMenu], [forDropdownMenu], [forContextMenu], [forMenubar], or [forMenuSub]',
+    piece: 'ForMenuSubTrigger',
+    host: ImpostorKitMenuHost,
+  },
+  {
+    entryPoint: 'kit-menu',
+    source: 'kit-menu/src/menu-sub.ts',
+    tokenSource: 'kit-menu/src/menu-context.ts',
+    calls: 1,
+    token: 'FOR_MENU_CONTEXT',
+    root: '[forDropdownMenu], [forContextMenu], or another [forMenuSub]',
+    piece: 'ForMenuSub',
+    host: ImpostorKitMenuSubHost,
+  },
+  {
+    entryPoint: 'kit-radio-group',
+    source: 'kit-radio-group/src/radio-group-context.ts',
+    calls: 1,
+    token: 'FOR_RADIO_GROUP_CONTEXT',
+    root: '[forRadioGroup]',
+    piece: 'ForRadio',
+    host: ImpostorKitRadioGroupHost,
+  },
+  {
+    entryPoint: 'kit-select',
+    source: 'kit-select/src/select-context.ts',
+    calls: 2,
+    token: 'FOR_SELECT_CONTEXT',
+    root: '[forSelect]',
+    piece: 'ForSelectValue',
+    host: ImpostorKitSelectHost,
+  },
+  {
+    entryPoint: 'kit-tabs',
+    source: 'kit-tabs/src/tabs-context.ts',
+    calls: 1,
+    token: 'FOR_TABS_CONTEXT',
+    root: '[forTabs]',
+    piece: 'ForTabsList',
+    host: ImpostorKitTabsHost,
+  },
+  {
+    entryPoint: 'kit-tree',
+    source: 'kit-tree/src/tree-context.ts',
+    calls: 2,
+    token: 'FOR_TREE_CONTEXT',
+    root: '[forTree]',
+    piece: 'ForTreeItem',
+    host: ImpostorKitTreeHost,
+  },
+];
+
+const ALL_GUARDED = [...GUARDED, ...KIT_GUARDED];
+
 /**
  * A value satisfying `ForAccordionContext` in full, declared with the type so
  * the compiler checks it: the read surface is all the token's declared type
@@ -660,7 +894,7 @@ const escaped = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, 
  * separated by anything but whitespace documents something else.
  */
 function tokenDoc(entry: GuardedRoot): string | null {
-  const source = LIBRARY_SOURCES.get(entry.source);
+  const source = LIBRARY_SOURCES.get(entry.tokenSource ?? entry.source);
   if (source === undefined) {
     return null;
   }
@@ -686,6 +920,25 @@ function splitContextSources(): Set<string> {
   }
   return sources;
 }
+
+/** Contexts of the kit whose public type declares everything a piece reads. */
+const OPEN_KIT_CONTEXTS = ['FOR_MENU_GROUP_CONTEXT', 'FOR_MENU_RADIO_GROUP_CONTEXT'];
+
+/** Source paths of the kit primitives that resolve the root of a primitive from a context token. */
+function kitRootSources(): Set<string> {
+  const sources = new Set<string>();
+  for (const [path, code] of LIBRARY_CODE) {
+    const thrown = /(?:orphanContext|unresolvedRoot)Error\(\{[^}]*?token: '(FOR_\w*CONTEXT)'/g;
+    const tokens = [...code.matchAll(thrown)].map((match) => match[1]!);
+    if (path.startsWith('kit-') && tokens.some((token) => !OPEN_KIT_CONTEXTS.includes(token))) {
+      sources.add(path);
+    }
+  }
+  return sources;
+}
+
+/** Source paths that have to guard the root they resolve. */
+const guardedSources = (): Set<string> => new Set([...splitContextSources(), ...kitRootSources()]);
 
 /** Source path → how many times it calls `assertRootContext`. */
 function guardCalls(): Map<string, number> {
@@ -773,10 +1026,10 @@ const UNGUARDED_TRIGGER_RESOLVERS: readonly UnguardedTriggerResolver[] = [
 
 const sorted = (values: Iterable<string>): string[] => [...values].sort();
 
-const claimedSources = new Set(GUARDED.map((entry) => entry.source));
+const claimedSources = new Set(ALL_GUARDED.map((entry) => entry.source));
 
 const entryFor = (entryPoint: string): GuardedRoot => {
-  const entry = GUARDED.find((candidate) => candidate.entryPoint === entryPoint);
+  const entry = ALL_GUARDED.find((candidate) => candidate.entryPoint === entryPoint);
   if (!entry) {
     throw new Error(`no guarded root declared for ${entryPoint}`);
   }
@@ -802,13 +1055,13 @@ describe('split-root context guard (meta-guard)', () => {
   });
 
   it('has an entry for every module that splits its context', () => {
-    const missing = [...splitContextSources()].filter((path) => !claimedSources.has(path));
+    const missing = [...guardedSources()].filter((path) => !claimedSources.has(path));
 
     expect(sorted(missing)).toEqual([]);
   });
 
   it('claims no module that no longer splits its context', () => {
-    const split = splitContextSources();
+    const split = guardedSources();
     const stale = [...claimedSources].filter((path) => !split.has(path));
 
     expect(sorted(stale)).toEqual([]);
@@ -818,11 +1071,11 @@ describe('split-root context guard (meta-guard)', () => {
     const callers = new Set(guardCalls().keys());
     callers.delete(HELPER_SOURCE);
 
-    expect(sorted(callers)).toEqual(sorted(splitContextSources()));
+    expect(sorted(callers)).toEqual(sorted(guardedSources()));
   });
 
   it('resolves the JSDoc block above every guarded token', () => {
-    const undocumented = GUARDED.filter((entry) => tokenDoc(entry) === null).map(
+    const undocumented = ALL_GUARDED.filter((entry) => tokenDoc(entry) === null).map(
       (entry) => entry.token,
     );
 
@@ -830,15 +1083,15 @@ describe('split-root context guard (meta-guard)', () => {
   });
 
   it('documents the `useExisting` precondition on every guarded token', () => {
-    const silent = GUARDED.filter((entry) => !(tokenDoc(entry) ?? '').includes('useExisting')).map(
-      (entry) => entry.token,
-    );
+    const silent = ALL_GUARDED.filter(
+      (entry) => !(tokenDoc(entry) ?? '').includes('useExisting'),
+    ).map((entry) => entry.token);
 
     expect(sorted(silent)).toEqual([]);
   });
 
   it('links no internal symbol from a guarded token', () => {
-    const leaked = GUARDED.filter((entry) =>
+    const leaked = ALL_GUARDED.filter((entry) =>
       /\{@link (?!For)\w+Context\}/.test(tokenDoc(entry) ?? ''),
     ).map((entry) => entry.token);
 
@@ -875,13 +1128,13 @@ describe('split-root context guard (meta-guard)', () => {
       .filter(({ argument }) => !/^\{[\s\S]*\}$/.test(argument) || argument.includes('...'))
       .map(({ source, argument }) => `${source}: ${argument}`);
 
-    expect(args.length).toBe(GUARDED.reduce((sum, entry) => sum + entry.calls, 0));
+    expect(args.length).toBe(ALL_GUARDED.reduce((sum, entry) => sum + entry.calls, 0));
     expect(sorted(shaped)).toEqual([]);
   });
 
   it('declares the number of guarded resolvers each module has', () => {
     const calls = guardCalls();
-    const mismatched = GUARDED.filter((entry) => calls.get(entry.source) !== entry.calls).map(
+    const mismatched = ALL_GUARDED.filter((entry) => calls.get(entry.source) !== entry.calls).map(
       (entry) =>
         `${entry.source}: declares ${entry.calls}, source calls ${calls.get(entry.source) ?? 0}`,
     );
@@ -891,7 +1144,29 @@ describe('split-root context guard (meta-guard)', () => {
 });
 
 describe('split-root context guard', () => {
-  for (const entry of GUARDED) {
+  for (const [entryPoint, piece, host] of [
+    ['kit-select', 'ForSelectTrigger', ImpostorKitSelectTriggerHost],
+    ['kit-combobox', 'ForComboboxTrigger', ImpostorKitComboboxTriggerHost],
+  ] as const) {
+    it(`fails ${piece} of ${entryPoint}, which may name its root explicitly`, () => {
+      expect(() => renderHost(host)).toThrow(expectedFailure({ ...entryFor(entryPoint), piece }));
+    });
+  }
+
+  it('fails a piece of a kit tree node when the node is not the one around it', () => {
+    const entry = entryFor('kit-tree');
+
+    expect(() => renderHost(ImpostorKitTreeItemHost)).toThrow(
+      expectedFailure({
+        ...entry,
+        token: 'FOR_TREE_ITEM_CONTEXT',
+        root: '[forTreeItem]',
+        piece: 'ForTreeItemToggle',
+      }),
+    );
+  });
+
+  for (const entry of ALL_GUARDED) {
     it(`fails ${entry.piece} when ${entry.token} resolves to something other than the root`, () => {
       expect(() => renderHost(entry.host)).toThrow(expectedFailure(entry));
     });

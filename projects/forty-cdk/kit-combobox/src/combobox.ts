@@ -47,6 +47,7 @@ import {
   type Host,
   type Items,
   items,
+  late,
   mayClose,
   popup,
 } from 'forty-cdk/kit';
@@ -90,6 +91,8 @@ export class ForCombobox<T = string>
   readonly value = model<readonly T[]>([]);
   /** Whether two values are the same option. */
   readonly compareWith = input<(a: T, b: T) => boolean>(defaultCompareWith);
+  readonly #value = late(() => this.value);
+  readonly #compareWith = computed(() => this.compareWith());
   /** The text of a value whose option is not mounted. */
   readonly itemToStringLabel = input<(item: T) => string>((item) => String(item));
   /** The text a value has in a native form. */
@@ -172,7 +175,7 @@ export class ForCombobox<T = string>
   /** The relation between the input or the button and the surface. */
   readonly popup = popup(
     gate(
-      this.open,
+      late(() => this.open),
       (next) => (next ? !this.effectiveDisabled() : this.#mayClose()),
       (next) => next || this.#closed(cause()?.reason),
     ),
@@ -180,7 +183,8 @@ export class ForCombobox<T = string>
   );
   /** The options, in the order of `items` or else of the DOM. */
   readonly options: Items<T> = items<T>({
-    from: this.items,
+    from: () => this.items(),
+    compareWith: () => this.compareWith(),
     isDisabled: (value) => this.isItemDisabled()(value),
     text: (value) => this.itemToStringLabel()(value),
     scrollTo: (index) => this.scrollToIndex.emit(index),
@@ -188,6 +192,7 @@ export class ForCombobox<T = string>
     keep: () => !this.open(),
     remember: (value) => this.isSelected(value),
     tabStop: () => false,
+    whenGone: 'start',
     auto: () => this.autoHighlight() && this.open(),
     resetOn: () => `${this.open()} ${this.query()}`,
     start: () => {
@@ -219,7 +224,7 @@ export class ForCombobox<T = string>
   readonly inputId = computed(() => this.popup.holder()?.id ?? this.#ownInputId);
   /** What the options are placed against. */
   readonly anchor = this.popup.reference;
-  readonly #isSelected = selectionMembership(this.value, this.compareWith);
+  readonly #isSelected = selectionMembership(this.#value, this.#compareWith);
 
   /** The selected values with their labels, in selection order. */
   readonly selected = computed<readonly { value: T; label: string }[]>(() => {
@@ -238,7 +243,7 @@ export class ForCombobox<T = string>
     }));
   });
   /** The only selected value, or `null` when there is none or more than one. */
-  readonly selectedItem = singleSelected(this.value);
+  readonly selectedItem = singleSelected(this.#value);
 
   constructor() {
     super();
@@ -246,19 +251,19 @@ export class ForCombobox<T = string>
       primitive: 'kit-combobox',
       piece: '[forComboboxContent]',
       condition: 'combobox.open()',
-      open: this.open,
+      open: () => this.open(),
       content: computed(() => this.listbox()?.element ?? null),
     });
     injectHiddenInput<T>({
-      name: this.name,
-      values: this.value,
+      name: computed(() => this.name()),
+      values: this.#value,
       serialize: (item) => this.itemToFormValue()(item),
       disabled: this.effectiveDisabled,
-      required: this.required,
+      required: computed(() => this.required()),
       focus: () => this.focus(),
     });
-    injectNativeFormResetToInitial(this.value);
-    injectNativeFormResetToInitial(this.query);
+    injectNativeFormResetToInitial(this.#value);
+    injectNativeFormResetToInitial(late(() => this.query));
     host().on('focusout', (event) => {
       const surface = this.popup.surface()?.element;
       if (leavesControl(event, [this.input(), surface, ...this.#inside()])) {

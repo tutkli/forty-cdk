@@ -57,7 +57,7 @@ export class ForRadio {
 
   constructor() {
     assertInputBound(this.value, 'kit-radio-group', '[forRadio]', 'value');
-    role('radio', { checked: this.checked });
-    item(this.group.radios, { value: this.value, disabled: this.disabled });
+    role('radio', { checked: () => this.checked() });
+    item(this.group.radios, { value: () => this.value(), disabled: () => this.disabled() });
   }
 }

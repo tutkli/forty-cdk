@@ -9,7 +9,18 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 
-import { fortyWarn, IdGenerator, isImeComposing } from 'forty-cdk/core';
+import {
+  claimReplacedAttribute,
+  composedContains,
+  fortyWarn,
+  hasServerGenerated,
+  hostAriaLabel,
+  IdGenerator,
+  isImeComposing,
+  isServerGenerated,
+  markServerGenerated,
+  type ReplacedAttributeClaim,
+} from 'forty-cdk/core';
 
 /**
  * What a trait may contribute to an attribute; `null` and `undefined` contribute nothing.
@@ -26,9 +37,13 @@ export type AttributeValue = string | number | boolean | null | undefined;
 export type HostHandler<E extends Event> = (event: E) => boolean | void;
 
 interface Attribute {
+  /** What the consumer wrote, in the template or in the `host` of a directive. */
   readonly authored: string | null;
-  readonly reads: (() => AttributeValue)[];
+  /** What the element says that the traits do not have to write again. */
   written: string | null;
+  readonly reads: (() => AttributeValue)[];
+  /** The hold on a name that other pieces of the library may also give the element. */
+  claim: ReplacedAttributeClaim | undefined;
   warned: boolean;
 }
 
@@ -47,11 +62,14 @@ const ITEM_EVENTS = ['click', 'keydown', 'keyup'] as const;
 /**
  * One element, and the single place where everything contributed to it is combined.
  *
- * - Id lists such as `aria-describedby` hold the ids of the template and of every trait.
- * - An attribute contributed with {@link attr} keeps the value written in the template, else takes
- *   the first trait that has one.
+ * - The consumer writes an attribute in the template or in the `host` of a directive of their own. An
+ *   empty `role` or `aria-*` counts as not written.
+ * - Id lists such as `aria-describedby` hold the ids of the consumer and of every trait.
+ * - An attribute contributed with {@link attr} keeps the value of the consumer, else takes the first
+ *   trait that has one. An `aria-label` of the consumer also replaces an `aria-labelledby` of the
+ *   traits, which would otherwise hide it.
  * - An attribute contributed with {@link state} belongs to the traits: it reflects behaviour, so a
- *   value written in the template does not freeze it.
+ *   value of the consumer does not freeze it.
  * - Traits handle an event in the order they were applied, before the listeners the consumer writes
  *   on the element, which see its result. The ones of a list handle a click or a key on the item it
  *   lands on, so the listeners of that item see the result too.
@@ -66,40 +84,52 @@ export class Host {
   readonly #handlers = new Map<string, HostHandler<never>[]>();
   readonly #outer: (() => Iterable<Host>)[] = [];
   readonly #generatedId: string;
+  readonly #isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  readonly #isServerRendered: boolean;
   readonly #listener = (event: Event): void => {
     if (this.#listens) {
+      if (event.type === 'focus') {
+        this.#listenInside(event);
+      }
       this.#dispatch(event, false);
     }
   };
   #listens: boolean | undefined;
+  #inside: AbortController | undefined;
   #listeningSince = Infinity;
 
   constructor(readonly element: HTMLElement) {
-    this.#generatedId = inject(new HostAttributeToken('id'), { optional: true }) || newId();
+    this.#isServerRendered = !this.#isBrowser || hasServerGenerated(element);
+    this.#generatedId = writtenId() || inject(IdGenerator).next('for');
   }
 
   /** The element's id: the one written in the template, else a generated one. */
   get id(): string {
-    const own = this.element.id;
-    if (own) {
-      return own;
-    }
-    return (this.element.id = this.#generatedId);
+    return (this.element.id ||= this.#generatedId);
   }
 
   /** Gives the element this id unless it has one, so another piece can know it before it exists. */
   takeId(id: string): void {
-    this.element.id ||= inject(new HostAttributeToken('id'), { optional: true }) || id;
+    this.element.id ||= writtenId() || id;
   }
 
-  /** Contributes a value the template can replace. Call it while the directive is constructed. */
+  /** Contributes a value the consumer can replace. Call it while the directive is constructed. */
   attr(name: string, read: () => AttributeValue): void {
-    this.#contribute(name, read, inject(new HostAttributeToken(name), { optional: true }));
+    const found = this.#find(name, read, true);
+    const named =
+      name === 'aria-labelledby' && this.#find('aria-label', read, true).authored !== null;
+    if (ID_LISTS.has(name) || (found.authored === null && !named)) {
+      if ((typeof ngDevMode === 'undefined' || ngDevMode) && name === 'aria-labelledby') {
+        const label = (): string | null => this.#attributes.get('aria-label')?.written ?? null;
+        found.reads[0] = overBoundLabel(read, label);
+      }
+      this.#contribute(name, found);
+    }
   }
 
   /** Contributes a value only traits decide. Call it while the directive is constructed. */
   state(name: string, read: () => AttributeValue): void {
-    this.#contribute(name, read, null);
+    this.#contribute(name, this.#find(name, read));
   }
 
   /**
@@ -114,10 +144,13 @@ export class Host {
       );
       inject(DestroyRef).onDestroy(() => writing.destroy());
     }
-    this.#contribute(name, read, null, this.#shared);
+    this.#contribute(name, this.#find(name, read), this.#shared);
   }
 
-  /** Handles an event on this element. A claimed `keydown` has its default action prevented. */
+  /**
+   * Handles an event on this element. A claimed `keydown` has its default action prevented. A `focus`
+   * is also the one of what is inside the element, open shadow roots included.
+   */
   on<K extends keyof HTMLElementEventMap>(
     type: K,
     handle: HostHandler<HTMLElementEventMap[K]>,
@@ -159,12 +192,29 @@ export class Host {
     return handlers;
   }
 
+  /** Listens in each shadow root focus went into: what moves inside one is not heard out of it. */
+  #listenInside(event: Event): void {
+    for (const node of event.composedPath()) {
+      if (node === this.element) {
+        return;
+      }
+      if (node instanceof ShadowRoot) {
+        this.#inside ??= new AbortController();
+        const { signal } = this.#inside;
+        node.addEventListener('focus', this.#listener, { capture: true, signal });
+      }
+    }
+  }
+
   #startListening(): boolean {
-    if (!isPlatformBrowser(inject(PLATFORM_ID))) {
+    if (!this.#isBrowser) {
       return false;
     }
     this.#listeningSince = performance.now();
-    inject(DestroyRef).onDestroy(() => (this.#listens = false));
+    inject(DestroyRef).onDestroy(() => {
+      this.#listens = false;
+      this.#inside?.abort();
+    });
     return true;
   }
 
@@ -174,7 +224,7 @@ export class Host {
     }
     this.#handle(event, replaying);
     for (const outer of this.#outer.flatMap((hosts) => [...hosts()])) {
-      if (outer.element.contains(this.element)) {
+      if (composedContains(outer.element, this.element)) {
         outer.#handle(event, replaying);
       }
     }
@@ -195,33 +245,53 @@ export class Host {
     }
   }
 
-  #contribute(
-    name: string,
-    read: () => AttributeValue,
-    authored: string | null,
-    attributes = this.#attributes,
-  ): void {
+  /** The attribute before any trait writes it. The element is only read for what can matter. */
+  #find(name: string, read: () => AttributeValue, replaceable = false): Attribute {
+    const matters = replaceable || this.#isServerRendered || ID_LISTS.has(name);
+    const value = matters ? this.element.getAttribute(name) : null;
+    const generated = value !== null && isServerGenerated(this.element, name);
+    const unset = value === '' && (name === 'role' || name.startsWith('aria-'));
+    const authored = generated || unset ? null : value;
+    const written = generated || (authored !== null && ID_LISTS.has(name)) ? value : null;
+    return { authored, written, reads: [read], claim: undefined, warned: false };
+  }
+
+  #contribute(name: string, found: Attribute, attributes = this.#attributes): void {
     if (this.#attributes.size === 0 && attributes === this.#attributes) {
       effect(() => attributes.forEach((attribute, own) => this.#write(own, attribute)));
     }
     const known = attributes.get(name);
     if (known) {
-      known.reads.push(read);
+      known.reads.push(...found.reads);
     } else {
-      attributes.set(name, { authored, reads: [read], written: null, warned: false });
+      attributes.set(name, found);
+      if (name === 'aria-labelledby') {
+        const claim = claimReplacedAttribute(this.element, name, () => this.#resolve(name, found));
+        found.claim = claim;
+        inject(DestroyRef).onDestroy(() => claim.release());
+      }
     }
   }
 
   #write(name: string, attribute: Attribute): void {
     const next = this.#resolve(name, attribute);
-    if (next === attribute.written) {
+    const { authored, claim, written } = attribute;
+    if (next === written) {
       return;
     }
     attribute.written = next;
-    if (next === null) {
+    if (next === null && this.element.getAttribute(name) !== written) {
+      return;
+    }
+    if (claim) {
+      claim.write();
+    } else if (next === null) {
       this.element.removeAttribute(name);
     } else {
       this.element.setAttribute(name, next);
+      if (authored === null && !this.#isBrowser) {
+        markServerGenerated(this.element, name);
+      }
     }
   }
 
@@ -230,19 +300,11 @@ export class Host {
       const ids = [attribute.authored ?? '', ...contributed(attribute)].join(' ').split(/\s+/);
       return [...new Set(ids.filter(Boolean))].join(' ') || null;
     }
-    if (attribute.authored !== null) {
-      return attribute.authored;
-    }
     if ((typeof ngDevMode === 'undefined' || ngDevMode) && attribute.reads.length > 1) {
       this.#warnOnConflict(name, attribute, contributed(attribute));
     }
-    for (const read of attribute.reads) {
-      const value = read();
-      if (value !== null && value !== undefined) {
-        return String(value);
-      }
-    }
-    return null;
+    const first = attribute.reads.reduce<AttributeValue>((value, read) => value ?? read(), null);
+    return first?.toString() ?? null;
   }
 
   #warnOnConflict(name: string, attribute: Attribute, values: readonly string[]): void {
@@ -265,6 +327,21 @@ const contributed = ({ reads }: Attribute): string[] =>
     .filter((value) => value !== null && value !== undefined)
     .map(String);
 
+/** `ids`, with a warning when they hide an `aria-label` bound in the template and not `written` here. */
+function overBoundLabel(
+  ids: () => AttributeValue,
+  written: () => string | null,
+): () => AttributeValue {
+  const label = hostAriaLabel(written);
+  return () => {
+    const value = ids();
+    if (value) {
+      label();
+    }
+    return value;
+  };
+}
+
 /** Whether the browser already moved focus for a key, or made it a `click` that is replayed too. */
 const actedOn = ({ type, target, key }: Event & { readonly key?: string }): boolean =>
   type === 'keydown' &&
@@ -272,7 +349,14 @@ const actedOn = ({ type, target, key }: Event & { readonly key?: string }): bool
     (key === 'Enter' && (target as Element).matches('button, a[href]')) ||
     (key === ' ' && (target as Element).matches('button')));
 
-const newId = (): string => inject(IdGenerator).next('for');
+/** Gives a native button the type that does not submit a form. */
+export function plainButton(self: Host): void {
+  if (self.element.localName === 'button') {
+    self.state('type', () => 'button');
+  }
+}
+
+const writtenId = (): string | null => inject(new HostAttributeToken('id'), { optional: true });
 
 /**
  * The {@link Host} of the element being constructed, shared by every directive on it.

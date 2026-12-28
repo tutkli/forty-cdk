@@ -7,7 +7,12 @@ import {
   type WritableSignal,
 } from '@angular/core';
 
-import { isUnset, resolveActiveElement, type WritingDirection } from 'forty-cdk/core';
+import {
+  composedContains,
+  isUnset,
+  resolveActiveElement,
+  type WritingDirection,
+} from 'forty-cdk/core';
 import {
   AnchoredOverlayPositioningBase,
   type FloatingAlign,
@@ -216,9 +221,9 @@ export abstract class MenuRoot extends AnchoredOverlayPositioningBase {
     return (
       reason !== 'parent' &&
       !untouched &&
+      !this.owner.vetoesCloseFocus() &&
       !(reason === 'select' && this.parent) &&
-      this.returnFocus() &&
-      !this.owner.vetoesCloseFocus()
+      this.returnFocus()
     );
   }
 
@@ -285,7 +290,8 @@ export abstract class MenuRoot extends AnchoredOverlayPositioningBase {
       return false;
     }
     const surface = this.popup.surface()?.element;
-    this.#heldFocus = !!surface?.contains(resolveActiveElement(surface.ownerDocument));
+    this.#heldFocus =
+      !!surface && composedContains(surface, resolveActiveElement(surface.ownerDocument));
     this.collapse();
     return true;
   }

@@ -118,14 +118,23 @@ export function hover(target: Popup, options: HoverOptions): Hover {
       detach();
     };
   };
+  const onMouse = (
+    type: 'pointerenter' | 'pointerleave',
+    run: (event: PointerEvent) => void,
+  ): void =>
+    host().on(type, (event) => {
+      if (isHoverCapablePointer(event)) {
+        run(event);
+      }
+    });
   inject(DestroyRef).onDestroy(cancel);
 
   return {
     cancel,
     trigger: (when = () => true) => {
       const self = host();
-      self.on('pointerenter', (event) => {
-        if (!isHoverCapablePointer(event) || !when()) {
+      onMouse('pointerenter', (event) => {
+        if (!when()) {
           return;
         }
         stay();
@@ -143,27 +152,18 @@ export function hover(target: Popup, options: HoverOptions): Hover {
           arrive();
         }
       });
-      self.on('pointerleave', (event) => {
-        if (isHoverCapablePointer(event)) {
-          leaveTrigger();
-          if (target.open()) {
-            cross({ x: event.clientX, y: event.clientY });
-          }
+      onMouse('pointerleave', ({ clientX, clientY }) => {
+        leaveTrigger();
+        if (target.open()) {
+          cross({ x: clientX, y: clientY });
         }
       });
     },
     surface: () => {
-      const self = host();
-      self.on('pointerenter', (event) => {
-        if (isHoverCapablePointer(event)) {
-          stay();
-        }
-      });
-      self.on('pointerleave', (event) => {
-        if (isHoverCapablePointer(event)) {
-          leaveTrigger();
-          closeSoon();
-        }
+      onMouse('pointerenter', stay);
+      onMouse('pointerleave', () => {
+        leaveTrigger();
+        closeSoon();
       });
     },
   };

@@ -564,6 +564,20 @@ describe('ForTabs', () => {
       expect(tabindexOf(el, 'a')).toBe('0');
     });
 
+    it('moves focus to the previous trigger when the focused one, not the selected one, is removed', async () => {
+      const { el, instance, flush } = renderHost(TabsHost);
+      instance.mode.set('manual');
+      instance.active.set('a');
+      await flush();
+      triggerOf(el, 'c').focus();
+      await flush();
+      instance.tabs.update((tabs) => tabs.filter(({ value }) => value !== 'c'));
+      await flush();
+
+      expect(document.activeElement).toBe(triggerOf(el, 'b'));
+      expect(instance.active()).toBe('a');
+    });
+
     it('disabling the focused trigger re-engages the first-enabled fallback once focus leaves it', async () => {
       const { el, fixture, flush } = renderHost(TabsHost);
       fixture.componentInstance.active.set('a');

@@ -33,7 +33,7 @@ export class ForMenuRadioItem extends MenuItemBase {
 
   constructor() {
     super('ForMenuRadioItem');
-    role('menuitemradio', { checked: this.checked });
+    role('menuitemradio', { checked: () => this.checked() });
   }
 
   protected override check(): void {

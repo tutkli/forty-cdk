@@ -31,7 +31,7 @@ export class ForMenuCheckboxItem extends MenuItemBase {
 
   constructor() {
     super('ForMenuCheckboxItem');
-    role('menuitemcheckbox', { checked: this.checked });
+    role('menuitemcheckbox', { checked: () => this.checked() });
   }
 
   protected override check(): void {

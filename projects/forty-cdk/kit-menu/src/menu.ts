@@ -54,7 +54,7 @@ export class ForMenu extends StandaloneMenu {
       primitive: 'kit-menu',
       piece: '[forMenuContent]',
       condition: 'menu.open()',
-      open: this.open,
+      open: () => this.open(),
       content: () => this.popup.surface()?.element ?? null,
     });
   }

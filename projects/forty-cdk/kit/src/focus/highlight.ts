@@ -3,7 +3,7 @@ import { computed, type Signal, signal } from '@angular/core';
 import { createPointerSuppression, injectPointerMove } from 'forty-cdk/core';
 
 import { host, type Host } from '../host/host';
-import type { Items } from '../items/items';
+import { enabledAt, type Items } from '../items/items';
 
 /**
  * The item of a list the user is on, by pointer or else by focus.
@@ -72,8 +72,8 @@ export function highlight<T>(list: Items<T>): Highlight {
 export function pointerHighlight<T>(list: Items<T>, highlighted: Highlight): void {
   const self = host();
   injectPointerMove((event) => {
-    const index = list.indexAt(event.target);
-    if (index >= 0 && !list.entries()[index]!.disabled) {
+    const index = enabledAt(list, event);
+    if (index >= 0) {
       highlighted.point(index);
     }
   });
@@ -93,11 +93,8 @@ export function pointerFocus<T>(
   when: () => boolean = () => true,
 ): void {
   injectPointerMove((event) => {
-    if (!when()) {
-      return;
-    }
-    const index = list.indexAt(event.target);
-    if (index >= 0 && !list.entries()[index]!.disabled && !highlighted.held()) {
+    const index = when() ? enabledAt(list, event) : -1;
+    if (index >= 0 && !highlighted.held()) {
       list.focused(index);
     }
   });

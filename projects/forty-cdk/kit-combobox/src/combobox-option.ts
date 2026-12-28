@@ -75,8 +75,8 @@ export class ForComboboxOption<T = string> {
       setsize: () => items()?.length ?? null,
     });
     item(options, {
-      value: this.value,
-      disabled: this.disabled,
+      value: () => this.value(),
+      disabled: () => this.disabled(),
       text: computed(() => {
         const value = this.value();
         const shown = () =>

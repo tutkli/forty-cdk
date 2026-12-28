@@ -1,17 +1,20 @@
-import { signal } from '@angular/core';
+import { afterEveryRender, DOCUMENT, inject, signal } from '@angular/core';
 
 import {
-  injectRovingFocusRestore,
+  composedClosest,
   injectTextDirection,
   isHistoryChord,
   isUnset,
   moveIndex,
+  resolveActiveElement,
+  resolveEventTarget,
   resolveListNavigation,
+  SURFACE_SELECTOR,
   type WritingDirection,
 } from 'forty-cdk/core';
 
 import { host } from '../host/host';
-import { type Entry, holdFocus, type Items, worker } from '../items/items';
+import { type Entry, holdFocus, type Items, keysOf, worker } from '../items/items';
 
 /**
  * Where a key press starts from.
@@ -142,27 +145,54 @@ export function rovingFocus<T>(
   options: RovingFocusOptions<T> = {},
 ): void {
   const self = worker(list);
+  const document = inject(DOCUMENT);
   let arrivals = 0;
+  let holding: Element | null = null;
   self.on('focus', (event) => {
-    const index = list.indexAt(event.target);
+    holding = resolveEventTarget(event) as Element;
+    const index = list.indexAt(event);
     if (index >= 0) {
       arrivals++;
       list.focused(index);
+    } else if (event.target !== self.element) {
+      list.focused(null);
     }
   });
-  self.on('focusout', ({ target }) => {
+  self.on('focusout', (event) => {
     const left = arrivals;
+    const target = resolveEventTarget(event);
     queueMicrotask(() => {
-      if (left === arrivals && (target as Node).isConnected) {
+      if (!target?.isConnected) {
+        return;
+      }
+      holding = holding === target ? null : holding;
+      if (left === arrivals) {
         list.focused(null);
       }
     });
   });
   moveOnKeys(list, move, options);
-  injectRovingFocusRestore(
-    { active: () => (options.when?.() === false ? null : (list.entryHost()?.element ?? null)) },
-    { skip: (departed) => !!departed.closest('[data-for-surface]') },
-  );
+  const enter = (): HTMLElement | undefined =>
+    options.when?.() === false ? undefined : list.entryHost()?.element;
+  afterEveryRender(() => {
+    const departed = holding;
+    if (!departed || departed.isConnected) {
+      return;
+    }
+    holding = null;
+    const left = arrivals;
+    const next = composedClosest(departed, SURFACE_SELECTOR) ? undefined : enter();
+    queueMicrotask(() => {
+      const focused = resolveActiveElement(document);
+      const lost = !focused || focused === document.body || focused === document.documentElement;
+      if (lost && next?.isConnected && enter() === next) {
+        next.focus();
+      }
+      if (left === arrivals) {
+        list.focused(null);
+      }
+    });
+  });
 }
 
 /**
@@ -200,15 +230,12 @@ export function moveOnKeys<T>(
     when,
   }: RovingFocusOptions<T> = {},
 ): void {
-  const self = worker(list);
-  self.on('keydown', (event) => {
-    if (when?.() === false) {
+  const isForList = keysOf(() => list);
+  worker(list).on('keydown', (event) => {
+    if (when?.() === false || !isForList(event) || list.disabled()) {
       return false;
     }
-    const at = list.keyedAt(event.target);
-    if ((at < 0 && event.target !== self.element) || list.disabled()) {
-      return false;
-    }
+    const at = list.keyedAt(event);
     const entries = list.entries();
     const next = move(event, { at, entries, dir: dir() });
     if (next === undefined) {

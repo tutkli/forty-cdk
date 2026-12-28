@@ -56,6 +56,6 @@ export class ForTabsContent {
       labelledby: () => this.group.triggers.idOf(this.value()),
       hidden: () => !this.selected(),
     });
-    member(this.group.panels, { value: this.value });
+    member(this.group.panels, { value: () => this.value() });
   }
 }

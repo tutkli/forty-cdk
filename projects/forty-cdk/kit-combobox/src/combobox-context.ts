@@ -1,6 +1,6 @@
 import { computed, inject, InjectionToken, type Signal } from '@angular/core';
 
-import { orphanContextError, unresolvedRootError } from 'forty-cdk/core';
+import { assertRootContext, orphanContextError, unresolvedRootError } from 'forty-cdk/core';
 
 import type { ForCombobox } from './combobox';
 
@@ -15,6 +15,8 @@ export type ForComboboxContext<T = unknown> = ForCombobox<T>;
 
 /**
  * The root of the Combobox a piece belongs to.
+ *
+ * Provide it with `useExisting`, naming the root itself or a subclass of it.
  *
  * @experimental It can change in any version.
  */
@@ -45,11 +47,18 @@ export function injectCombobox<T = unknown>(piece: string): ForCombobox<T> {
       token: 'FOR_COMBOBOX_CONTEXT',
     });
   }
+  assertRootContext({
+    entryPoint: 'kit-combobox',
+    token: 'FOR_COMBOBOX_CONTEXT',
+    root: '[forCombobox]',
+    piece,
+    probe: () => combobox.popup.show,
+  });
   return combobox as unknown as ForCombobox<T>;
 }
 
 /** The Combobox given explicitly, else the one around the element. */
-export function injectComboboxOr<T>(explicit: Signal<ForCombobox<T> | ''>): Signal<ForCombobox<T>> {
+export function injectComboboxOr<T>(explicit: () => ForCombobox<T> | ''): Signal<ForCombobox<T>> {
   const around = inject(FOR_COMBOBOX_CONTEXT, { optional: true });
   return computed(() => {
     const combobox = explicit() || (around as unknown as ForCombobox<T> | null);
@@ -62,6 +71,13 @@ export function injectComboboxOr<T>(explicit: Signal<ForCombobox<T> | ''>): Sign
         exportAs: 'forCombobox',
       });
     }
+    assertRootContext({
+      entryPoint: 'kit-combobox',
+      token: 'FOR_COMBOBOX_CONTEXT',
+      root: '[forCombobox]',
+      piece: 'ForComboboxTrigger',
+      probe: () => combobox.popup.show,
+    });
     return combobox;
   });
 }

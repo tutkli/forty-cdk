@@ -1,6 +1,6 @@
 import { inject, InjectionToken, type Signal } from '@angular/core';
 
-import { orphanContextError } from 'forty-cdk/core';
+import { assertRootContext, orphanContextError } from 'forty-cdk/core';
 
 import type { Items } from 'forty-cdk/kit';
 
@@ -25,6 +25,8 @@ export interface ForRadioGroupContext {
 /**
  * DI token for the group, provided by `[forRadioGroup]`.
  *
+ * Provide it with `useExisting`, naming the root itself or a subclass of it.
+ *
  * @experimental It can change in any version.
  */
 export const FOR_RADIO_GROUP_CONTEXT = new InjectionToken<ForRadioGroupContext>(
@@ -41,5 +43,12 @@ export function injectRadioGroupContext(piece: string): ForRadioGroupContext {
       token: 'FOR_RADIO_GROUP_CONTEXT',
     });
   }
+  assertRootContext({
+    entryPoint: 'kit-radio-group',
+    token: 'FOR_RADIO_GROUP_CONTEXT',
+    root: '[forRadioGroup]',
+    piece,
+    probe: () => context.radios.keyedAt,
+  });
   return context;
 }

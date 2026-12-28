@@ -1,4 +1,14 @@
-import { Component, Directive, inject, input, signal, viewChild } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  Directive,
+  inject,
+  input,
+  PLATFORM_ID,
+  signal,
+  viewChild,
+  ViewEncapsulation,
+} from '@angular/core';
 
 import { pressKey } from 'forty-cdk/testing';
 
@@ -76,6 +86,13 @@ class Hint {
   }
 }
 
+@Directive({ selector: '[kitPanel]' })
+class Panel {
+  constructor() {
+    role('tabpanel', { labelledby: () => 'heading' });
+  }
+}
+
 describe('kit: host attributes', () => {
   it('unites the ids of the template and of every trait', () => {
     @Component({
@@ -100,6 +117,89 @@ describe('kit: host attributes', () => {
     class AuthoredHost {}
 
     expect(renderHost(AuthoredHost).query('p')!.getAttribute('aria-label')).toBe('written');
+  });
+
+  it('keeps what the host of a directive of the consumer says over the value of a trait', async () => {
+    @Directive({
+      selector: '[kitWrapped]',
+      hostDirectives: [Named, { directive: DescribedBy, inputs: ['kitDescribedBy'] }, Panel],
+      host: { role: 'region', 'aria-label': 'wrapper', 'aria-describedby': 'own' },
+    })
+    class Wrapped {}
+    @Directive({ selector: '[kitSubclass]', host: { 'aria-label': 'subclass' } })
+    class Subclass extends Named {}
+    @Component({
+      selector: 'kit-wrapped-host',
+      imports: [Wrapped, Subclass],
+      template: `<p kitWrapped kitDescribedBy="error"></p>
+        <p kitSubclass kitNamed="trait"></p>`,
+    })
+    class WrappedHost {}
+    const { queryAll, flush: settle } = renderHost(WrappedHost);
+    await settle();
+    const [wrapped, subclass] = queryAll('p');
+
+    expect(wrapped!.getAttribute('role')).toBe('region');
+    expect(wrapped!.getAttribute('aria-label')).toBe('wrapper');
+    expect(wrapped!.getAttribute('aria-describedby')).toBe('own error');
+    expect(subclass!.getAttribute('aria-label')).toBe('subclass');
+  });
+
+  it('takes an empty name as none', () => {
+    @Component({
+      selector: 'kit-empty-host',
+      imports: [Named],
+      template: `<p aria-label="" kitNamed="trait"></p>`,
+    })
+    class EmptyHost {}
+
+    expect(renderHost(EmptyHost).query('p')!.getAttribute('aria-label')).toBe('trait');
+  });
+
+  it('keeps an empty attribute that is on by being there', async () => {
+    const off = signal(true);
+    @Directive({ selector: '[kitOff]' })
+    class Off {
+      constructor() {
+        host().attr('disabled', () => (off() ? '' : null));
+      }
+    }
+    @Component({
+      selector: 'kit-off-host',
+      imports: [Off],
+      template: `<button kitOff disabled></button><button kitOff></button>`,
+    })
+    class OffHost {}
+    const { queryAll, flush: settle } = renderHost(OffHost);
+    off.set(false);
+    await settle();
+
+    expect(queryAll('button').map((button) => button.hasAttribute('disabled'))).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  it('is named by the label the consumer wrote, and not by the element a trait points at', () => {
+    @Component({
+      selector: 'kit-labelled-host',
+      imports: [Panel],
+      template: `<p kitPanel></p>
+        <p kitPanel aria-label="written"></p>
+        <p kitPanel aria-label="written" aria-labelledby="own"></p>
+        <p kitPanel aria-label=""></p>`,
+    })
+    class LabelledHost {}
+    const names = renderHost(LabelledHost)
+      .queryAll('p')
+      .map((each) => [each.getAttribute('aria-label'), each.getAttribute('aria-labelledby')]);
+
+    expect(names).toEqual([
+      [null, 'heading'],
+      ['written', null],
+      ['written', 'own'],
+      ['', 'heading'],
+    ]);
   });
 
   it('leaves a bound attribute alone while no trait has a value for it', async () => {
@@ -202,6 +302,43 @@ describe('kit: a list over data', () => {
     const { el } = renderHost(ListHost);
 
     expect(pressKey(at(el, 'a'), 'x').defaultPrevented).toBe(false);
+  });
+});
+
+describe('kit: a list with items in a shadow root', () => {
+  @Component({
+    selector: 'kit-shadow-items',
+    imports: [Item],
+    encapsulation: ViewEncapsulation.ShadowDom,
+    template: `<button kitItem="a">a</button>`,
+  })
+  class ShadowItems {}
+
+  @Component({
+    selector: 'kit-moved-host',
+    imports: [List, ShadowItems],
+    template: `
+      @if (listed()) {
+        <div [kitList]="['a']"><kit-shadow-items /></div>
+      }
+    `,
+  })
+  class MovedHost {
+    readonly listed = signal(true);
+  }
+
+  it('leaves nothing listening in it when the list goes', async () => {
+    const listen = vi.spyOn(ShadowRoot.prototype, 'addEventListener');
+    const { query, instance, flush: settle } = renderHost(MovedHost);
+    query('kit-shadow-items')!.shadowRoot!.querySelector('button')!.focus();
+    const signals = new Set(
+      listen.mock.calls.map(([, , options]) => (options as AddEventListenerOptions).signal),
+    );
+    expect([...signals].map((each) => each?.aborted)).toEqual([false]);
+
+    instance.listed.set(false);
+    await settle();
+    expect([...signals].map((each) => each?.aborted)).toEqual([true]);
   });
 });
 
@@ -374,6 +511,45 @@ describe('kit: where the tab stop goes', () => {
     await settle();
 
     expect(document.activeElement).toBe(at(el, 'b'));
+  });
+
+  it('moves focus beside the removed item although another one is the start value', async () => {
+    const { el, instance, flush: settle } = renderHost(ClosableHost);
+    instance.start.set('a');
+    at(el, 'c').focus();
+    await settle();
+    instance.values.set(['a', 'b', 'd']);
+    await settle();
+    expect(document.activeElement).toBe(at(el, 'b'));
+
+    instance.start.set('d');
+    await settle();
+    at(el, 'a').focus();
+    await settle();
+    instance.values.set(['off', 'b', 'd']);
+    await settle();
+    expect(document.activeElement).toBe(at(el, 'b'));
+  });
+
+  it('returns to the start value when focus is out of the list as the item goes', async () => {
+    const { el, fixture, instance, flush: settle } = renderHost(ClosableHost);
+    const outside = el.appendChild(document.createElement('button'));
+    instance.start.set('d');
+    at(el, 'c').focus();
+    outside.focus();
+    await settle();
+    instance.values.set(['a', 'b', 'd']);
+    await settle();
+    expect(at(el, 'd').tabIndex).toBe(0);
+
+    at(el, 'b').focus();
+    await settle();
+    instance.values.set(['a', 'd']);
+    fixture.detectChanges();
+    outside.focus();
+    await settle();
+    expect(document.activeElement).toBe(outside);
+    expect(at(el, 'd').tabIndex).toBe(0);
   });
 
   it('follows focus while it is in the list, and returns to the start value after', async () => {
@@ -593,6 +769,96 @@ describe('kit: hydration', () => {
       'second',
     );
   });
+
+  it('drops what a trait wrote on the server alone, and nothing the consumer wrote', async () => {
+    @Directive({ selector: '[kitServed]' })
+    class Served {
+      readonly alsoHere = input(false);
+
+      constructor() {
+        const server = !isPlatformBrowser(inject(PLATFORM_ID));
+        const read = (): string | null => (server || this.alsoHere() ? 'true' : null);
+        host().state('aria-hidden', read);
+        host().shared('aria-setsize', () => (read() ? 3 : null));
+        host().attr('aria-label', () => (read() ? 'trait' : null));
+        host().attr('aria-describedby', () => (read() ? 'hint' : null));
+      }
+    }
+    @Directive({ selector: '[kitQuiet]' })
+    class Quiet {
+      constructor() {
+        host().state('aria-hidden', () => null);
+        host().attr('aria-label', () => null);
+        host().attr('aria-describedby', () => null);
+      }
+    }
+    @Component({
+      selector: 'kit-served-host',
+      imports: [Served, Quiet],
+      template: `<p id="gone" kitServed></p>
+        <p id="same" kitServed [alsoHere]="true"></p>
+        <p
+          id="static"
+          kitServed
+          aria-hidden="false"
+          aria-label="written"
+          aria-describedby="own"
+        ></p>
+        <p id="bound" kitServed [attr.aria-hidden]="'false'" [attr.aria-label]="'bound'"></p>
+        <p
+          id="quiet"
+          kitQuiet
+          [attr.aria-hidden]="'true'"
+          [attr.aria-label]="label"
+          [attr.aria-describedby]="label"
+        ></p>`,
+    })
+    class ServedHost {
+      readonly label = isPlatformBrowser(inject(PLATFORM_ID)) ? 'browser' : 'server';
+    }
+    const run = await harness.renderThenHydrate(ServedHost, 'kit-served-host');
+    const names = ['aria-hidden', 'aria-setsize', 'aria-label', 'aria-describedby'];
+    const read = (root: ParentNode, id: string): (string | null)[] =>
+      names.map((name) => root.querySelector(`#${id}`)!.getAttribute(name));
+    const server = new DOMParser().parseFromString(run.serverHtml, 'text/html');
+
+    expect(read(server, 'gone')).toEqual(['true', '3', 'trait', 'hint']);
+    expect(read(server, 'quiet')).toEqual(['true', null, 'server', 'server']);
+    expect(read(document, 'gone')).toEqual([null, null, null, null]);
+    expect(read(document, 'same')).toEqual(['true', '3', 'trait', 'hint']);
+    expect(read(document, 'static')).toEqual(['false', null, 'written', 'own']);
+    expect(read(document, 'bound')).toEqual(['false', null, 'bound', null]);
+    expect(read(document, 'quiet')).toEqual(['true', null, 'browser', 'browser']);
+  });
+});
+
+describe('kit: a link in a list', () => {
+  @Component({
+    imports: [List, Item],
+    template: `<div [kitList]="['a']"><a href="#a" kitItem="a">a</a></div>`,
+  })
+  class LinksHost {
+    readonly list = viewChild.required(List);
+  }
+
+  it.each([{}, { ctrlKey: true }, { shiftKey: true }, { metaKey: true }])(
+    'leaves Enter to the browser with %o, and is pressed once by the click it makes',
+    (modifiers) => {
+      const { query, instance } = renderHost(LinksHost);
+      const link = query<HTMLElement>('a')!;
+      const clicks = vi.fn((event: Event) => event.preventDefault());
+      link.addEventListener('click', clicks);
+
+      expect(pressKey(link, 'Enter', modifiers).defaultPrevented).toBe(false);
+      expect(clicks).not.toHaveBeenCalled();
+      expect(instance.list().picked()).toBeNull();
+
+      link.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true, ...modifiers }),
+      );
+      expect(instance.list().picked()).toBe('a');
+    },
+  );
 });
 
 @Directive({ selector: '[kitTags]' })

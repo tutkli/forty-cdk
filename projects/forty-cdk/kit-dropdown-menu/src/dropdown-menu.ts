@@ -50,7 +50,7 @@ export class ForDropdownMenu extends StandaloneMenu {
       primitive: 'kit-dropdown-menu',
       piece: '[forMenuContent]',
       condition: 'menu.open()',
-      open: this.open,
+      open: () => this.open(),
       content: () => this.popup.surface()?.element ?? null,
     });
   }

@@ -18,7 +18,7 @@ export function pressesOptions<T>(combobox: ForCombobox<T>): void {
   });
   pointerFocus(options, highlight, when);
   preventPointerFocus(
-    (event) => !pressFocusesDescendant(event, self.element) || options.indexAt(event.target) >= 0,
+    (event) => !pressFocusesDescendant(event, self.element) || options.indexAt(event) >= 0,
   );
   effect(() => {
     const active = when() && highlight.host();
