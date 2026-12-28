@@ -12,7 +12,8 @@ import {
 import { accessibleTextContent, assertInputBound, type Unset, unsetInput } from 'forty-cdk/core';
 
 import { host, item, role } from 'forty-cdk/kit';
-import { FOR_TREE_ITEM_CONTEXT, type ForTreeNode, injectTree } from './tree-context';
+import { FOR_TREE_ITEM_CONTEXT, type ForTreeNode, injectTree, levelUnder } from './tree-context';
+import { warnOfIgnoredInputs } from './tree-ignored-inputs';
 
 /**
  * One node of a Tree. A node inside another one hangs from it.
@@ -35,10 +36,7 @@ export class ForTreeItem<T = string> implements ForTreeNode<T> {
   readonly #self = host();
   readonly #tree = injectTree<T>('ForTreeItem');
   /** The node it hangs from. */
-  readonly parent = inject(FOR_TREE_ITEM_CONTEXT, {
-    optional: true,
-    skipSelf: true,
-  }) as unknown as ForTreeItem<T> | null;
+  readonly parent = this.#parentInTree();
 
   /** The value that identifies it. Required. */
   readonly value: InputSignal<T | Unset> = input(unsetInput<T>());
@@ -55,10 +53,10 @@ export class ForTreeItem<T = string> implements ForTreeNode<T> {
   readonly toggles = signal(0);
 
   readonly #node: Signal<ForTreeNode<T>> = computed(() => this.#tree.nodeOf(this));
-  /** Depth, from 1. */
+  /** Depth, from the `firstLevel` of the tree. */
   readonly level: Signal<number> = computed(() => {
     const node = this.#node();
-    return node === this ? (this.parent?.level() ?? 0) + 1 : node.level();
+    return node === this ? levelUnder(this.parent, this.#tree) : node.level();
   });
   /** Whether other nodes can hang from it. */
   readonly expandable = computed(() =>
@@ -94,6 +92,9 @@ export class ForTreeItem<T = string> implements ForTreeNode<T> {
 
   constructor() {
     assertInputBound(this.value, 'kit-tree', '[forTreeItem]', 'value');
+    if (typeof ngDevMode === 'undefined' || ngDevMode) {
+      warnOfIgnoredInputs(this, this.#tree);
+    }
     role('treeitem', {
       level: () => this.level(),
       posinset: () => this.#position()?.at ?? null,
@@ -110,6 +111,12 @@ export class ForTreeItem<T = string> implements ForTreeNode<T> {
         return this.textValue() || (label ? accessibleTextContent(label) : '');
       },
     });
+  }
+
+  #parentInTree(): ForTreeItem<T> | null {
+    const around = inject(FOR_TREE_ITEM_CONTEXT, { optional: true, skipSelf: true });
+    const parent = around as unknown as ForTreeItem<T> | null;
+    return parent && parent.#tree === this.#tree ? parent : null;
   }
 
   /** Opens or closes it as if the user did. */

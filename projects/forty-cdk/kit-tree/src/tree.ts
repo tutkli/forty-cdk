@@ -5,7 +5,9 @@ import {
   inject,
   input,
   model,
+  numberAttribute,
   output,
+  type Signal,
   signal,
 } from '@angular/core';
 
@@ -51,7 +53,7 @@ import {
   virtualFocus,
 } from 'forty-cdk/kit';
 import { cascade, valuesOf } from './tree-cascade';
-import { FOR_TREE_CONTEXT, type ForTreeNode } from './tree-context';
+import { FOR_TREE_CONTEXT, type ForTreeNode, levelUnder } from './tree-context';
 
 /**
  * A node was pressed. `preventDefault()` leaves the selection as it is.
@@ -88,7 +90,7 @@ class ListedNode<T> implements ForTreeNode<T> {
   ) {
     this.#tree = tree;
     this.#value = value;
-    this.#level = (parent?.level() ?? 0) + 1;
+    this.#level = levelUnder(parent, tree);
     this.#expandable = expandable;
   }
 
@@ -173,7 +175,10 @@ export class ForTree<T = string> {
   readonly selectionMode = input<'highlight' | 'checkbox'>('highlight');
   /** Whether checking a node checks everything under it. Only in `'checkbox'` mode. */
   readonly cascade = input(false, { transform: booleanAttribute });
-  /** Every value under one, which `cascade` needs. Not with {@link items}, which already says it. */
+  /**
+   * Every value under one, which `cascade` needs. With {@link items} it is only for the values that
+   * {@link childrenOf} does not have yet. A value left out keeps its state when the one above changes.
+   */
   readonly descendantsOf = input<((value: T) => readonly T[]) | undefined>(undefined);
   /** Whether moving with the keyboard selects, unless several nodes can be selected. */
   readonly selectionFollowsFocus = input(this.#defaults.selectionFollowsFocus, {
@@ -195,9 +200,9 @@ export class ForTree<T = string> {
   readonly items = input<readonly T[] | undefined>(undefined);
   /** The values that hang from one of {@link items}, or `undefined` when none can. */
   readonly childrenOf = input<(value: T) => readonly T[] | undefined>(() => undefined);
-  /** Whether one of {@link items} is disabled. */
+  /** Whether one of {@link items}, or a value that `descendantsOf` returns, is disabled. */
   readonly isItemDisabled = input<(value: T) => boolean>(() => false);
-  /** Whether one of {@link items} can be selected. */
+  /** Whether one of {@link items}, or a value that `descendantsOf` returns, can be selected. */
   readonly isItemSelectable = input<(value: T) => boolean>(() => true);
   /** What typing looks for in one of {@link items}. */
   readonly itemToLabel = input<(value: T) => string>(String);
@@ -206,6 +211,13 @@ export class ForTree<T = string> {
    * loaded: `'unknown'` if nobody knows yet, or `undefined` to count the ones there are.
    */
   readonly totalOf = input<(parent: T | null) => Total | undefined>(() => undefined);
+  /**
+   * How many nodes come before the first loaded one under a parent, or at the first level for `null`,
+   * as in a page from the middle.
+   */
+  readonly offsetOf = input<(parent: T | null) => number>(() => 0);
+  /** The level of the first nodes, for a tree that shows only a branch of a larger one. */
+  readonly firstLevel = input(1, { transform: (value: unknown) => numberAttribute(value, 1) });
   /** The node at this index of {@link visible} has to be shown, and it is not mounted. */
   readonly scrollToIndex = output<number>();
 
@@ -291,9 +303,13 @@ export class ForTree<T = string> {
     }
     return positions;
   });
-  readonly #isStructural = selectionMembership(
-    computed(() => valuesOf(this.visible().filter((node) => !node.selectable()))),
-    this.#compareWith,
+  readonly #isStructural = this.#anyThat(
+    (node) => !node.selectable(),
+    (value) => !this.isItemSelectable()(value),
+  );
+  readonly #isDisabled = this.#anyThat(
+    (node) => node.disabled(),
+    (value) => this.isItemDisabled()(value),
   );
   readonly #pressable = new Set<Element>();
   readonly #cascades = computed(() => this.selectionMode() === 'checkbox' && this.cascade());
@@ -303,6 +319,7 @@ export class ForTree<T = string> {
     compareWith: this.#compareWith,
     nodes: () => this.visible(),
     descendantsOf: (value) => this.#descendantsOf(value),
+    isDisabled: this.#isDisabled,
   });
 
   constructor() {
@@ -448,8 +465,12 @@ export class ForTree<T = string> {
     const node = this.nodeOf(item);
     const place = node instanceof ListedNode ? node.place() : this.#positions().get(node);
     const parent = node.parent ? node.parent.value() : null;
-    const of = isUnset(parent) ? undefined : this.totalOf()(parent as T | null);
-    return place && of !== undefined ? { ...place, of } : place;
+    if (!place || isUnset(parent)) {
+      return place;
+    }
+    const before = this.offsetOf()(parent as T | null);
+    const of = this.totalOf()(parent as T | null) ?? before + (place.of as number);
+    return { at: before + place.at, of };
   }
 
   /** Takes the user to a node, unless it is disabled. */
@@ -508,14 +529,27 @@ export class ForTree<T = string> {
     this.expanded.set(appendMissing(this.expanded(), valuesOf(beside), this.compareWith()));
   }
 
+  /** Which values are the ones of a node that passes `test`, or pass `testItem` with `items`. */
+  #anyThat(
+    test: (node: ForTreeNode<T>) => boolean,
+    testItem: (value: T) => boolean,
+  ): Signal<(value: T) => boolean> {
+    const mounted = selectionMembership(
+      computed(() => valuesOf(this.visible().filter(test))),
+      this.#compareWith,
+    );
+    return computed(() => (this.virtual() ? testItem : mounted()));
+  }
+
+  #loadedUnder(value: T): T[] {
+    const children = this.childrenOf()(value) ?? [];
+    return children.flatMap((child) => [child, ...this.#loadedUnder(child)]);
+  }
+
   #descendantsOf(value: T): readonly T[] {
-    if (this.virtual()) {
-      const isSelectable = this.isItemSelectable();
-      const under = (parent: T): T[] =>
-        (this.childrenOf()(parent) ?? []).flatMap((child) => [child, ...under(child)]);
-      return under(value).filter(isSelectable);
-    }
-    const descendantsOf = this.descendantsOf();
+    const descendantsOf =
+      this.descendantsOf() ??
+      (this.virtual() ? (parent: T) => this.#loadedUnder(parent) : undefined);
     if (!descendantsOf) {
       throw fortyError({
         code: 'FORCDK-KIT-TREE-005',
