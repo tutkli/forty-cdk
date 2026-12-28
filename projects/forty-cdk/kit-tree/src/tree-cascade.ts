@@ -13,6 +13,8 @@ export interface CascadeOptions<T> {
   readonly nodes: () => readonly ForTreeNode<T>[];
   /** Every selectable value under one. */
   readonly descendantsOf: (value: T) => readonly T[];
+  /** Which values are disabled, whether or not they can be reached now. */
+  readonly isDisabled: () => (value: T) => boolean;
 }
 
 /**
@@ -22,9 +24,22 @@ export interface CascadeOptions<T> {
 export function cascade<T>(options: CascadeOptions<T>): Selection<T> {
   const { value, compareWith, nodes, descendantsOf } = options;
 
+  /** Those of `values` with one of `inner` under them, from the deepest. */
+  const above = (values: readonly T[], inner: readonly T[]): T[] => {
+    if (inner.length === 0) {
+      return [];
+    }
+    const isInner = membership(inner, compareWith());
+    return values
+      .map((candidate) => ({ candidate, under: descendantsOf(candidate) }))
+      .filter(({ under }) => under.some(isInner))
+      .sort((a, b) => a.under.length - b.under.length)
+      .map(({ candidate }) => candidate);
+  };
+
   const groupOf = (values: readonly T[]) => {
     const equals = compareWith();
-    const isDisabled = membership(valuesOf(nodes().filter((node) => node.disabled())), equals);
+    const isDisabled = options.isDisabled();
     const group: T[] = [];
     const locked: T[] = [];
     const deciding: T[] = [];
@@ -35,10 +50,15 @@ export function cascade<T>(options: CascadeOptions<T>): Selection<T> {
       locked.push(...descendants.filter(isDisabled));
       deciding.push(...(descendants.length > 0 ? free : [target]));
     }
-    const isBlocked = membership(valuesOf(ancestorsOf(locked)), equals);
+    const unique = dedupeValues(group, equals);
+    const blocked = above(unique, dedupeValues(locked, equals));
+    const isBlocked = membership(blocked, equals);
     return {
-      group: dedupeValues(group, equals),
-      touched: [...values, ...dedupeValues(locked, equals)],
+      group: unique,
+      parents: [
+        ...blocked.filter((parent) => !isDisabled(parent)),
+        ...valuesOf(ancestorsOf(values).filter((node) => node.selectable() && !node.disabled())),
+      ],
       deciding: deciding.filter((candidate) => !isBlocked(candidate)),
     };
   };
@@ -60,14 +80,11 @@ export function cascade<T>(options: CascadeOptions<T>): Selection<T> {
     return [...found].sort((a, b) => b.level() - a.level());
   };
 
-  const settle = (touched: readonly T[], next: readonly T[]): void => {
+  /** Writes `next`, with each of `parents` in it only when everything under it is. */
+  const settle = (parents: readonly T[], next: readonly T[]): void => {
     const equals = compareWith();
     let result = next;
-    for (const node of ancestorsOf(touched)) {
-      const [ancestor] = valuesOf([node]);
-      if (ancestor === undefined || !node.selectable() || node.disabled()) {
-        continue;
-      }
+    for (const ancestor of parents) {
       const isChecked = membership(result, equals);
       const descendants = descendantsOf(ancestor);
       const full = descendants.every(isChecked);
@@ -80,14 +97,14 @@ export function cascade<T>(options: CascadeOptions<T>): Selection<T> {
 
   return {
     add: (values) => {
-      const { group, touched } = groupOf(values);
-      settle(touched, appendMissing(value(), group, compareWith()));
+      const { group, parents } = groupOf(values);
+      settle(parents, appendMissing(value(), group, compareWith()));
     },
     toggle: (values) => {
-      const { group, touched, deciding } = groupOf(values);
+      const { group, parents, deciding } = groupOf(values);
       const inGroup = membership(group, compareWith());
       settle(
-        touched,
+        parents,
         deciding.every(membership(value(), compareWith()))
           ? value().filter((selected) => !inGroup(selected))
           : appendMissing(value(), group, compareWith()),

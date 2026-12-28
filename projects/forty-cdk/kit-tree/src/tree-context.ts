@@ -13,7 +13,7 @@ import type { ForTreeItem } from './tree-item';
 export interface ForTreeNode<T = unknown> {
   /** Unset until the element's binding is written. */
   value(): T | Unset;
-  /** Depth, from 1. */
+  /** Depth, from the `firstLevel` of the tree. */
   level(): number;
   /** The node it hangs from, or `null`. */
   readonly parent: ForTreeNode<T> | null;
@@ -50,6 +50,11 @@ export const FOR_TREE_CONTEXT = new InjectionToken<ForTreeContext<unknown>>('FOR
 export const FOR_TREE_ITEM_CONTEXT = new InjectionToken<ForTreeItem<unknown>>(
   'FOR_TREE_ITEM_CONTEXT',
 );
+
+/** The level of what hangs from `parent`, or of the first nodes of `tree` without one. */
+export function levelUnder<T>(parent: ForTreeNode<T> | null, tree: ForTree<T>): number {
+  return parent ? parent.level() + 1 : tree.firstLevel();
+}
 
 /** The Tree around the element being constructed. */
 export function injectTree<T = unknown>(piece: string): ForTree<T> {

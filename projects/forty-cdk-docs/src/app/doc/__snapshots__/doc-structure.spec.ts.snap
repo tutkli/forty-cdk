@@ -4952,6 +4952,14 @@ exports[`document structure > projects/forty-cdk/kit-tree/README.md declares the
     "headings": [
       {
         "depth": 3,
+        "slug": "members",
+      },
+      {
+        "depth": 3,
+        "slug": "trees-with-items",
+      },
+      {
+        "depth": 3,
         "slug": "load-by-pages",
       },
     ],
@@ -4963,7 +4971,15 @@ exports[`document structure > projects/forty-cdk/kit-tree/README.md declares the
           "Difference",
         ],
         "role": "plain",
-        "rows": 11,
+        "rows": 16,
+      },
+      {
+        "columns": [
+          "Published",
+          "Here",
+        ],
+        "role": "plain",
+        "rows": 9,
       },
     ],
     "title": "API",
