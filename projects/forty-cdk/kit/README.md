@@ -192,6 +192,7 @@ A movement is any function of type `Move`: it takes the key and the place the us
 - **Your handlers run before the listeners of whoever uses the piece.** They cannot prevent one with `preventDefault()`, so give them a way: a cancelable output, or an input that you read in the `when` option.
 - **An item says its own text.** `typeahead()` searches the `text` that you give to `item()`, and never reads the element. Without it, typing finds nothing.
 - **Say when two values are the same.** If the data can be loaded again as new objects, give `items()` a `compareWith`. The list then stays on the same item, and finds one painted with a copy of its value. It is only asked about a value that is not found by its identity, so a long list costs the same.
+- **An element whose value is not in `from` is not an item**, unless you give `items()` `extras: true`. It then goes before or after all of the data, for an "Add new…" beside a virtualized list.
 - **The user goes beside an item that leaves the list** while they are on it. With `whenGone: 'start'` they go to where the list is entered, usually the selected item.
 - **Ask the list with the event.** `indexAt(event)` and `keyedAt(event)` find an item inside an open shadow root, and `event.target` does not.
 - **A control beside the items keeps its keys.** In a text field of yours inside a list or a surface, typing and the arrows are for the field. `Tab` goes to the next control, and closes the surface when there is none.

@@ -7,6 +7,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -31,6 +32,7 @@ import {
   singleSelected,
   toggleInArray,
   type Unset,
+  unsetInput,
   type VetoableEvent,
   type VetoableNativeEvent,
   type WritingDirection,
@@ -93,11 +95,14 @@ export class ForCombobox<T = string>
   readonly compareWith = input<(a: T, b: T) => boolean>(defaultCompareWith);
   readonly #value = late(() => this.value);
   readonly #compareWith = computed(() => this.compareWith());
-  /** The text of a value whose option is not mounted. */
+  /** The text of a value whose option has no `[label]`, or has not been mounted. */
   readonly itemToStringLabel = input<(item: T) => string>((item) => String(item));
   /** The text a value has in a native form. */
   readonly itemToFormValue = input<(item: T) => string>(defaultItemToFormValue);
-  /** The values of all the options that match, to mount only some of them. */
+  /**
+   * The values of all the options that match, each one once, to mount only some of them. An option
+   * with another value, such as "Add new…", stays mounted before or after them.
+   */
   readonly items = input<readonly T[] | undefined>(undefined);
   /** Whether one of {@link items} cannot be selected. */
   readonly isItemDisabled = input<(item: T) => boolean>(() => false);
@@ -134,7 +139,10 @@ export class ForCombobox<T = string>
   readonly loop = input(this.#defaults.loop, { transform: booleanAttribute });
   /** Whether `Escape` and what happens outside close it. */
   readonly dismissible = input(true, { transform: booleanAttribute });
-  /** Whether focus goes back to the trigger on close. */
+  /**
+   * Whether focus goes back to the trigger, or to the input when there is none, on close. `Escape`
+   * goes back to the input anyway.
+   */
   readonly returnFocus = input(true, { transform: booleanAttribute });
   /** Accessible name of the options. Default: the input. */
   readonly ariaLabel = input<string | null>(null);
@@ -181,9 +189,15 @@ export class ForCombobox<T = string>
     ),
     { primitive: 'kit-combobox', owner: '[forCombobox]', claimant: '[forComboboxAnchor]' },
   );
+  readonly #round = computed(() => `${this.open()} ${this.query()}`);
+  readonly #cleared = linkedSignal<string, boolean>({
+    source: this.#round,
+    computation: () => false,
+  });
   /** The options, in the order of `items` or else of the DOM. */
   readonly options: Items<T> = items<T>({
     from: () => this.items(),
+    extras: true,
     compareWith: () => this.compareWith(),
     isDisabled: (value) => this.isItemDisabled()(value),
     text: (value) => this.itemToStringLabel()(value),
@@ -193,8 +207,8 @@ export class ForCombobox<T = string>
     remember: (value) => this.isSelected(value),
     tabStop: () => false,
     whenGone: 'start',
-    auto: () => this.autoHighlight() && this.open(),
-    resetOn: () => `${this.open()} ${this.query()}`,
+    auto: () => this.autoHighlight() && this.open() && !this.#cleared(),
+    resetOn: this.#round,
     start: () => {
       const on = this.opensOn();
       const enabled = this.options.entries().filter(({ disabled }) => !disabled);
@@ -203,7 +217,7 @@ export class ForCombobox<T = string>
           ? enabled.at(-1)
           : on === 'selected' &&
             enabled.find(({ value }) => !isUnset(value) && this.isSelected(value));
-      return entry && !isUnset(entry.value) ? entry.value : null;
+      return entry ? entry.value : unsetInput<T>();
     },
   });
   /** The chips, each with the value it stands for. */
@@ -277,8 +291,11 @@ export class ForCombobox<T = string>
     return this.#isSelected()(value);
   }
 
-  /** Selects an option as if the user pressed it. */
-  activate(value: T | Unset): void {
+  /**
+   * Selects an option as if the user pressed it. `at` is its index among `options`, for a value that
+   * several of them have.
+   */
+  activate(value: T | Unset, at = this.options.indexOf(value)): void {
     if (this.#locked() || isUnset(value)) {
       return;
     }
@@ -287,9 +304,8 @@ export class ForCombobox<T = string>
       if (this.commitOnSelect()) {
         this.#write('');
       }
-      const index = this.options.indexOf(value);
-      if (index >= 0) {
-        this.options.focused(index);
+      if (at >= 0) {
+        this.options.focused(at);
       }
       return;
     }
@@ -323,7 +339,7 @@ export class ForCombobox<T = string>
   completionOf(typed: string): string | null {
     const { at, entries } = this.options;
     const active = entries()[at()];
-    const known = active ? [active, ...entries()] : this.options.known();
+    const known = active ? [active, ...entries()] : this.options.listed();
     const fits = known.find(
       (entry) => !entry.disabled && foldTypeaheadText(entry.text()).startsWith(typed),
     );
@@ -338,7 +354,10 @@ export class ForCombobox<T = string>
     }
   }
 
-  /** Empties the selection, and the query unless told otherwise. */
+  /**
+   * Empties the selection, and the query unless told otherwise. No option is highlighted until the
+   * user moves or types.
+   */
   clear(clearQuery = true): void {
     if (this.#locked()) {
       return;
@@ -347,6 +366,7 @@ export class ForCombobox<T = string>
     if (clearQuery) {
       this.#write('');
     }
+    this.#leaveOptions();
   }
 
   /** Shows the options. */
@@ -390,6 +410,7 @@ export class ForCombobox<T = string>
 
   /** Forgets the search of a surface that is gone, however it closed. */
   unmounted(): void {
+    this.#cleared.set(false);
     if (untracked(this.button)) {
       this.#write('');
     }
@@ -407,9 +428,13 @@ export class ForCombobox<T = string>
   }
 
   override reset(): void {
-    afterNextRender(() => this.#write(this.button() ? '' : this.#restored()), {
-      injector: this.#injector,
-    });
+    afterNextRender(
+      () => {
+        this.#write(this.button() ? '' : this.#restored());
+        this.#leaveOptions();
+      },
+      { injector: this.#injector },
+    );
   }
 
   protected override fieldLabelledElement(): HTMLElement | null {
@@ -429,6 +454,11 @@ export class ForCombobox<T = string>
 
   #restored(): string {
     return this.multiple() || !this.commitOnSelect() ? '' : (this.selected()[0]?.label ?? '');
+  }
+
+  #leaveOptions(): void {
+    this.options.focused(null);
+    this.#cleared.set(true);
   }
 
   #write(query: string): void {

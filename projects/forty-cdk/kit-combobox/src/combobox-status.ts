@@ -60,10 +60,8 @@ export class ForComboboxStatus {
   readonly #ctx = injectCombobox('ForComboboxStatus');
 
   /**
-   * Number of results the listbox holds, for interpolating `{{ status.count() }}`
-   * inside the live region: `[forComboboxVirtualized]`'s `totalCount` when set, so a virtualized
-   * listbox announces its full result count rather than its rendered window, and
-   * the number of registered options otherwise.
+   * Number of results, for interpolating `{{ status.count() }}` inside the live region: the length of
+   * `[items]` when set, mounted or not, and the number of mounted options otherwise.
    */
-  readonly count = computed(() => this.#ctx.options.entries().length);
+  readonly count = computed(() => (this.#ctx.items() ?? this.#ctx.options.entries()).length);
 }

@@ -55,6 +55,30 @@ class Host {
   };
 }
 
+@Component({
+  imports: [ForSelect, ForSelectTrigger, ForSelectContent, ForSelectOption],
+  template: `
+    <div forSelect [items]="items()" [(value)]="value" [(open)]="open">
+      <button forSelectTrigger>Open</button>
+      @if (open()) {
+        <div forSelectContent>
+          <div forSelectOption id="add" value="add" [disabled]="addDisabled()">Add</div>
+          @for (item of listed; track $index) {
+            <div forSelectOption [id]="'item-' + $index" [value]="item">{{ item ?? 'None' }}</div>
+          }
+        </div>
+      }
+    </div>
+  `,
+})
+class ExtraHost {
+  readonly listed: readonly (string | null)[] = ['a', null, 'b'];
+  readonly items = signal<readonly (string | null)[] | undefined>(this.listed);
+  readonly addDisabled = signal(false);
+  readonly value = signal<readonly (string | null)[]>([]);
+  readonly open = signal(false);
+}
+
 async function setup(change: (host: Host) => void = () => undefined) {
   const rendered = renderHost(Host);
   change(rendered.instance);
@@ -130,4 +154,58 @@ describe('ForSelect with [items] that are objects', () => {
     await flush();
     expect(compared).toBeLessThan(LENGTH * 10);
   });
+});
+
+describe('ForSelect with an option outside [items], and one whose value is null', () => {
+  afterEachOverlayCleanup();
+
+  async function open(change: (host: ExtraHost) => void = () => undefined) {
+    const rendered = renderHost(ExtraHost);
+    change(rendered.instance);
+    rendered.instance.open.set(true);
+    await rendered.flush();
+    const get = (selector: string): HTMLElement => rendered.query<HTMLElement>(selector)!;
+    return { ...rendered, get };
+  }
+  const activeIn = (content: HTMLElement): string | null =>
+    content.getAttribute('aria-activedescendant');
+
+  it('reaches and selects both', async () => {
+    const { flush, get, instance } = await open();
+    const content = get('[forSelectContent]');
+    expect(activeIn(content)).toBe('add');
+    expect(get('#item-1').getAttribute('aria-posinset')).toBe('3');
+    pressKey(content, 'End');
+    await flush();
+    expect(activeIn(content)).toBe('item-2');
+    pressKey(content, 'Home');
+    await flush();
+    expect(activeIn(content)).toBe('add');
+    get('#add').click();
+    expect(instance.value()).toEqual(['add']);
+
+    instance.open.set(true);
+    await flush();
+    get('#item-1').click();
+    expect(instance.value()).toEqual([null]);
+  });
+
+  it('disables the one outside with its own [disabled]', async () => {
+    const { get, instance } = await open((host) => host.addDisabled.set(true));
+    expect(activeIn(get('[forSelectContent]'))).toBe('item-0');
+    expect(get('#add').hasAttribute('data-disabled')).toBe(true);
+    get('#add').click();
+    expect(instance.value()).toEqual([]);
+  });
+
+  for (const virtual of [true, false]) {
+    it(`opens at the selected option when its value is null, ${virtual ? 'with' : 'without'} [items]`, async () => {
+      const { get } = await open((host) => {
+        host.value.set([null]);
+        host.items.set(virtual ? host.listed : undefined);
+      });
+      const at = virtual ? activeIn(get('[forSelectContent]')) : document.activeElement?.id;
+      expect(at).toBe('item-1');
+    });
+  }
 });

@@ -2,11 +2,20 @@ import { Component, computed, signal } from '@angular/core';
 
 import { pressKey } from 'forty-cdk/testing';
 
-import { afterEachOverlayCleanup, flush, renderHost, stubPopover } from '../../src/test-utils';
+import {
+  afterEachOverlayCleanup,
+  flush,
+  renderHost,
+  stubPopover,
+  withScrollIntoViewStub,
+} from '../../src/test-utils';
 import { ForCombobox } from './combobox';
 import { ForComboboxContent } from './combobox-content';
+import { ForComboboxEmpty } from './combobox-empty';
 import { ForComboboxInput } from './combobox-input';
+import { ForComboboxList } from './combobox-list';
 import { ForComboboxOption } from './combobox-option';
+import { ForComboboxStatus } from './combobox-status';
 
 stubPopover();
 
@@ -82,6 +91,101 @@ class ReloadHost {
   readonly open = signal(true);
   readonly same = (a: Row, b: Row): boolean => a.id === b.id;
   readonly labelOf = (row: Row): string => `Row ${row.id}`;
+}
+
+const ROWS = Array.from({ length: 100 }, (_, i) => ({ id: `id${i}`, name: `Row ${i}` }));
+
+@Component({
+  imports: [
+    ForCombobox,
+    ForComboboxInput,
+    ForComboboxContent,
+    ForComboboxEmpty,
+    ForComboboxList,
+    ForComboboxOption,
+    ForComboboxStatus,
+  ],
+  template: `
+    <div
+      forCombobox
+      #combobox="forCombobox"
+      [autocompleteMode]="mode()"
+      [items]="ids()"
+      [isItemDisabled]="isDisabled"
+      [multiple]="multiple()"
+      [(value)]="value"
+      [(open)]="open"
+      (scrollToIndex)="scrollTo($event)"
+    >
+      <input forComboboxInput />
+      <output>{{ labels(combobox.selected()) }}</output>
+      @if (open()) {
+        <div forComboboxContent>
+          <div forComboboxStatus #status="forComboboxStatus">{{ status.count() }}</div>
+          <div forComboboxEmpty>Nothing</div>
+          <div forComboboxList>
+            @if (pinned()) {
+              <div forComboboxOption id="add" value="__add" label="Add" [disabled]="addDisabled()">
+                Add
+              </div>
+            }
+            @for (row of shown(); track row.id) {
+              <div forComboboxOption [id]="row.id" [value]="row.id" [label]="row.name">
+                {{ row.name }}
+              </div>
+            }
+            @if (pinned()) {
+              <div forComboboxOption id="more" value="__more" label="More">More</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  `,
+})
+class IdsHost {
+  readonly mode = signal<'list' | 'both'>('list');
+  readonly rows = signal(ROWS);
+  readonly start = signal(0);
+  readonly pinned = signal(false);
+  readonly addDisabled = signal(false);
+  readonly multiple = signal(false);
+  readonly value = signal<readonly string[]>([]);
+  readonly open = signal(true);
+  readonly asked: number[] = [];
+  readonly ids = computed(() => this.rows().map(({ id }) => id));
+  readonly shown = computed(() => this.rows().slice(this.start(), this.start() + 5));
+  readonly isDisabled = (id: string): boolean => id === 'id2' || id === 'id50';
+  readonly labels = (selected: readonly { label: string }[]): string =>
+    selected.map(({ label }) => label).join(', ');
+
+  scrollTo(index: number): void {
+    this.asked.push(index);
+    this.start.set(Math.min(index, this.rows().length - 5));
+  }
+}
+
+@Component({
+  imports: [ForCombobox, ForComboboxInput, ForComboboxContent, ForComboboxOption],
+  template: `
+    <div forCombobox [items]="items" [(value)]="value" [(open)]="open">
+      <input forComboboxInput />
+      @if (open()) {
+        <div forComboboxContent>
+          @for (item of items; track $index) {
+            <div forComboboxOption [value]="item" [label]="item ?? 'None'">
+              {{ item ?? 'None' }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+  `,
+})
+class NullItemHost {
+  readonly items: readonly (string | null)[] = ['a', null, 'b'];
+  readonly value = signal<readonly (string | null)[]>(['a']);
+  readonly open = signal(true);
 }
 
 describe('ForCombobox with [items]', () => {
@@ -175,4 +279,198 @@ describe('ForCombobox with [items]', () => {
 
     expect(host.value()).toEqual(['word 30']);
   });
+
+  async function setupIds(prepare: (host: IdsHost) => void = () => undefined) {
+    const { flush: settle, instance, query } = renderHost(IdsHost);
+    prepare(instance);
+    await settle();
+    const input = query<HTMLInputElement>('input')!;
+    input.focus();
+    const press = async (...keys: readonly string[]): Promise<void> => {
+      for (const key of keys) {
+        pressKey(input, key);
+        await settle();
+      }
+    };
+    const active = (): string | null => input.getAttribute('aria-activedescendant');
+    const get = (selector: string): HTMLElement => query<HTMLElement>(selector)!;
+    return { active, get, host: instance, input, press, settle };
+  }
+
+  describe('labels', () => {
+    it('writes the [label] of the chosen option, and keeps it once closed', async () => {
+      const { get, host, input, settle } = await setupIds();
+      get('#id3').click();
+      await settle();
+      expect(input.value).toBe('Row 3');
+      expect(get('output').textContent).toBe('Row 3');
+
+      host.open.set(true);
+      await settle();
+      host.start.set(50);
+      await settle();
+      host.open.set(false);
+      await settle();
+      expect(input.value).toBe('Row 3');
+      expect(host.value()).toEqual(['id3']);
+    });
+
+    it('completes with the [label] of a mounted option', async () => {
+      const { input, settle } = await setupIds((host) => host.mode.set('both'));
+      input.value = 'Row';
+      input.setSelectionRange(3, 3);
+      input.dispatchEvent(new InputEvent('input', { inputType: 'insertText', bubbles: true }));
+      await settle();
+      expect(input.value).toBe('Row 0');
+    });
+  });
+
+  describe('options outside the data', () => {
+    it('reaches them with the arrows, before and after the data', async () => {
+      const { active, press } = await setupIds((host) => host.pinned.set(true));
+      expect(active()).toBe('add');
+      await press('ArrowDown');
+      expect(active()).toBe('id0');
+      await press('End');
+      expect(active()).toBe('more');
+      await press('ArrowUp');
+      expect(active()).toBe('id99');
+      await press('Home');
+      expect(active()).toBe('add');
+      await press('ArrowUp');
+      expect(active()).toBe('more');
+    });
+
+    it('selects one with a click and with Enter', async () => {
+      const { get, host, input, press, settle } = await setupIds((all) => all.pinned.set(true));
+      get('#more').click();
+      await settle();
+      expect(host.value()).toEqual(['__more']);
+      expect(input.value).toBe('More');
+
+      host.open.set(true);
+      await settle();
+      await press('Enter');
+      expect(host.value()).toEqual(['__add']);
+      expect(input.value).toBe('Add');
+    });
+
+    it('asks to scroll to an index of the data', async () => {
+      const { active, host, press } = await setupIds((all) => all.pinned.set(true));
+      await press('End', 'ArrowUp');
+      expect(host.asked.at(-1)).toBe(99);
+      expect(active()).toBe('id99');
+    });
+
+    it('numbers every option, and counts as results only the data', async () => {
+      const { get, host, settle } = await setupIds((all) => all.pinned.set(true));
+      const position = (selector: string): string =>
+        `${get(selector).getAttribute('aria-posinset')}/${get(selector).getAttribute('aria-setsize')}`;
+      expect(['#add', '#id0', '#more'].map(position)).toEqual(['1/102', '2/102', '102/102']);
+      expect(get('[forComboboxStatus]').textContent).toBe('100');
+      expect(get('[forComboboxEmpty]').hidden).toBe(true);
+
+      host.rows.set([]);
+      await settle();
+      expect(get('[forComboboxStatus]').textContent).toBe('0');
+      expect(get('[forComboboxEmpty]').hidden).toBe(false);
+      get('#add').click();
+      await settle();
+      expect(host.value()).toEqual(['__add']);
+    });
+
+    it('disables one with its own [disabled]', async () => {
+      const { active, get, host, settle } = await setupIds((all) => {
+        all.pinned.set(true);
+        all.addDisabled.set(true);
+      });
+      expect(active()).toBe('id0');
+      expect(get('#add').getAttribute('aria-disabled')).toBe('true');
+      expect(get('#add').hasAttribute('data-disabled')).toBe(true);
+      get('#add').click();
+      await settle();
+      expect(host.value()).toEqual([]);
+    });
+
+    it('selects an option of the data whose value is null', async () => {
+      const { fixture, instance, queryAll } = renderHost(NullItemHost);
+      await flush(fixture);
+      const option = queryAll<HTMLElement>('[forComboboxOption]')[1]!;
+      expect(option.getAttribute('aria-posinset')).toBe('2');
+      option.click();
+      await flush(fixture);
+      expect(instance.value()).toEqual([null]);
+    });
+  });
+
+  describe('keyboard', () => {
+    it('skips the disabled options, mounted or not', async () => {
+      const { active, get, host, press, settle } = await setupIds();
+      await press('ArrowDown', 'ArrowDown');
+      expect(active()).toBe('id3');
+      get('#id2').click();
+      await settle();
+      expect(host.value()).toEqual([]);
+
+      host.rows.set(ROWS.slice(0, 51));
+      await settle();
+      await press('End');
+      expect(active()).toBe('id49');
+      expect(host.asked.at(-1)).toBe(49);
+    });
+
+    it('goes round the ends', async () => {
+      const { active, press } = await setupIds();
+      await press('ArrowUp');
+      expect(active()).toBe('id99');
+      await press('ArrowDown');
+      expect(active()).toBe('id0');
+    });
+  });
+
+  it('toggles several options far from each other with multiple', async () => {
+    const { active, get, host, press } = await setupIds((all) => all.multiple.set(true));
+    await press('Enter', 'End', 'Enter');
+    expect(host.value()).toEqual(['id0', 'id99']);
+    expect(active()).toBe('id99');
+    expect(host.open()).toBe(true);
+    expect(get('output').textContent).toBe('Row 0, Row 99');
+    expect(get('#id99').getAttribute('aria-selected')).toBe('true');
+
+    await press('Enter');
+    expect(host.value()).toEqual(['id0']);
+  });
+
+  it('goes on into the next page once it is loaded', async () => {
+    const { active, get, host, press, settle } = await setupIds((all) =>
+      all.rows.set(ROWS.slice(0, 20)),
+    );
+    await press('End');
+    expect(active()).toBe('id19');
+    expect(get('#id19').getAttribute('aria-setsize')).toBe('20');
+
+    host.rows.set(ROWS.slice(0, 40));
+    await settle();
+    expect(active()).toBe('id19');
+    expect(get('#id19').getAttribute('aria-setsize')).toBe('40');
+    await press('ArrowDown');
+    expect(active()).toBe('id20');
+    expect(host.asked.at(-1)).toBe(20);
+  });
+
+  it('reveals the highlighted option once, not each time it is mounted again', () =>
+    withScrollIntoViewStub(async (scroll) => {
+      const { active, get, host, press, settle } = await setupIds();
+      await press('ArrowDown');
+      host.start.set(40);
+      await settle();
+      scroll.mockClear();
+      host.start.set(0);
+      await settle();
+      expect(active()).toBe('id1');
+      expect(scroll).not.toHaveBeenCalled();
+
+      await press('End');
+      expect(scroll.mock.contexts).toEqual([get('#id99')]);
+    }));
 });

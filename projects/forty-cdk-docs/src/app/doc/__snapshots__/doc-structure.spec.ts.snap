@@ -4780,7 +4780,16 @@ exports[`document structure > projects/forty-cdk/kit/README.md declares the sect
 exports[`document structure > projects/forty-cdk/kit-combobox/README.md declares the sections and table shapes it declared before 1`] = `
 [
   {
-    "headings": [],
+    "headings": [
+      {
+        "depth": 3,
+        "slug": "members-of-the-root",
+      },
+      {
+        "depth": 3,
+        "slug": "lists-with-items",
+      },
+    ],
     "slug": "api",
     "tables": [
       {
@@ -4789,7 +4798,15 @@ exports[`document structure > projects/forty-cdk/kit-combobox/README.md declares
           "Difference",
         ],
         "role": "plain",
-        "rows": 7,
+        "rows": 12,
+      },
+      {
+        "columns": [
+          "Published",
+          "Here",
+        ],
+        "role": "plain",
+        "rows": 10,
       },
     ],
     "title": "API",

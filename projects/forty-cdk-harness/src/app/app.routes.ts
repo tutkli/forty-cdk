@@ -505,6 +505,13 @@ export const routes: Routes = [
     loadComponent: () => import('./fixtures/kit-in-place.fixture').then((m) => m.KitInPlaceFixture),
   },
   {
+    path: 'kit-combobox-virtualized',
+    loadComponent: () =>
+      import('./fixtures/kit-combobox-virtualized.fixture').then(
+        (m) => m.KitComboboxVirtualizedFixture,
+      ),
+  },
+  {
     path: 'kit-select-modal',
     loadComponent: () =>
       import('./fixtures/kit-select-modal.fixture').then((m) => m.KitSelectModalFixture),

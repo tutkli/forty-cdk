@@ -92,7 +92,10 @@ export class ForComboboxInput {
       when: popup.open,
       goTo: combobox.highlight.goTo,
     });
-    activate(options, (value) => combobox.activate(value), { keys: ['Enter'], when: popup.open });
+    activate(options, (value) => combobox.activate(value, options.at()), {
+      keys: ['Enter'],
+      when: popup.open,
+    });
     self.on('keydown', ({ key }) => {
       const last = chips.entries().length - 1;
       const empty = this.#element.value === '' && combobox.multiple() && !combobox.readonly();
