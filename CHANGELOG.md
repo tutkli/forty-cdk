@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-28
+
+This release only changes the experimental kit. The published primitives behave as in 0.47.0.
+
+### Added
+
+- **Kit — experimental** ([#2874](https://github.com/tutkli/forty-cdk/pull/2874)). `items()` takes
+  `compareWith`, which keeps the user on the same item when the data is loaded again as new objects,
+  and `whenGone`, which says where the user goes when the item they are on leaves the list.
+  `indexAt()` and `keyedAt()` also take the event, which finds an item inside an open shadow root.
+
+### Changed
+
+- **Kit — experimental** ([#2874](https://github.com/tutkli/forty-cdk/pull/2874)). When the item the
+  user is on leaves a list made with `items()`, they go to the one beside it, and not to where the
+  list is entered. **Pass `whenGone: 'start'` to keep the earlier behaviour.** An outside press or an
+  `Escape` with two unrelated surfaces open closes only the one on top.
+
+### Fixed
+
+All of these are in the experimental primitives at `forty-cdk/kit-*`
+([#2874](https://github.com/tutkli/forty-cdk/pull/2874)).
+
+- **Your own controls** — a text field inside a menu or a Select can be typed in, and `Tab` moves
+  between the controls of a surface before it closes it. A press inside a web component no longer
+  closes the surface it is in, and items inside an open shadow root respond.
+- **Links** — `Enter` with `Ctrl`, `Shift` or `Meta` on an item that is a link opens it elsewhere. It
+  opened in the same tab.
+- **Names and attributes** — an `aria-label` written on a surface names it, and is no longer hidden
+  by a generated `aria-labelledby`. A `role` or `aria-*` set in the `host` of your own directive is
+  kept, and an empty one no longer counts as written. ARIA from the server render is replaced after
+  hydration: a visible Tabs panel could stay hidden from screen readers.
+- **Wrapping** — a subclass that redefines an input is respected everywhere. An option disabled that
+  way could still be chosen.
+- **Reloaded data** — with `[compareWith]`, a Select, Combobox or Tree given new objects keeps the
+  active item. In a Select, a click on an option chose nothing.
+- **Focus** — when the focused node of a Tree or tab of a manual Tabs is removed, focus goes to the
+  one beside it. It went to the selected one.
+- **Closing** — a press inside an `<iframe>` closes an open surface, and `(autoFocusOnClose)` is
+  emitted with `[returnFocus]="false"` too.
+- **Diagnostics** — `FORCDK-CORE-007`, `FORCDK-CORE-013` and `FORCDK-CORE-015` are reported for the
+  kit as well, so a test that fails on any library warning can report new ones.
+
 ## [0.47.0] - 2026-12-26
 
 ### Added
@@ -5944,7 +5987,8 @@ primitives.
 - **Display** — avatar, progress, meter, tree.
 - `forty-cdk/internationalized-date` secondary entry point exposing the `@internationalized/date` adapters for the date and time primitives.
 
-[Unreleased]: https://github.com/tutkli/forty-cdk/compare/v0.47.0...HEAD
+[Unreleased]: https://github.com/tutkli/forty-cdk/compare/v0.48.0...HEAD
+[0.48.0]: https://github.com/tutkli/forty-cdk/compare/v0.47.0...v0.48.0
 [0.47.0]: https://github.com/tutkli/forty-cdk/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/tutkli/forty-cdk/compare/v0.45.1...v0.46.0
 [0.45.1]: https://github.com/tutkli/forty-cdk/compare/v0.45.0...v0.45.1
