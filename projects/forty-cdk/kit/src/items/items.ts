@@ -13,6 +13,7 @@ import {
   Collection,
   defaultCompareWith,
   isUnset,
+  membership,
   registerHandle,
   SURFACE_SELECTOR,
   type Unset,
@@ -386,6 +387,23 @@ export function items<T>(options: ItemsOptions<T> = {}): Items<T> {
     const { value, disabled } = entry;
     return { value, disabled, text: () => shown, search: () => typed };
   };
+  const isAmong = (all: readonly Entry<T>[]): ((entry: Entry<T>) => boolean) => {
+    const values = all.map(({ value }) => value).filter((value): value is T => !isUnset(value));
+    const has = membership(values, compareWith?.() ?? defaultCompareWith);
+    return ({ value }) => !isUnset(value) && has(value);
+  };
+  const recall = (leaving: readonly Mounted<T>[]): void => {
+    const gone = leaving.flatMap(({ value: read, text: shown, search: typed }) => {
+      const value = read();
+      return isUnset(value) || !options.remember?.(value)
+        ? []
+        : freeze({ value, disabled: false, text: shown, search: typed });
+    });
+    if (gone.length > 0) {
+      const isAgain = isAmong(gone);
+      remembered.update((all) => [...all.filter((old) => !isAgain(old)), ...gone]);
+    }
+  };
 
   const list: Mountable<T> = {
     workers: new Set(),
@@ -398,11 +416,9 @@ export function items<T>(options: ItemsOptions<T> = {}): Items<T> {
       if (keep?.() && !leaving) {
         leaving = true;
         kept.set(untracked(entries).map(freeze));
-      }
-      const value = untracked(item.value);
-      if (!isUnset(value) && untracked(() => options.remember?.(value))) {
-        const entry = freeze({ value, disabled: false, text: item.text, search: item.search });
-        remembered.update((all) => [...all.filter((old) => old.value !== value), entry]);
+        untracked(() => recall(mounted.items()));
+      } else if (!keep?.()) {
+        untracked(() => recall([item]));
       }
       mounted.unregister(item);
       mountedCount--;
@@ -416,7 +432,11 @@ export function items<T>(options: ItemsOptions<T> = {}): Items<T> {
     known: computed(() => {
       const listed = entries().length > 0 ? entries() : kept();
       const gone = remembered().filter(({ value }) => options.remember?.(value as T));
-      return gone.length > 0 ? [...listed, ...gone] : listed;
+      if (gone.length === 0) {
+        return listed;
+      }
+      const isListed = isAmong(listed);
+      return [...listed, ...gone.filter((entry) => !isListed(entry))];
     }),
     disabled,
     at,

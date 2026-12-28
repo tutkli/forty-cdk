@@ -1,4 +1,13 @@
-import { booleanAttribute, computed, Directive, inject, input, model, output } from '@angular/core';
+import {
+  booleanAttribute,
+  computed,
+  Directive,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 
 import {
@@ -34,8 +43,9 @@ import {
   late,
   mayClose,
   popup,
+  selectionOf,
 } from 'forty-cdk/kit';
-import { FOR_SELECT_CONTEXT } from './select-context';
+import { FOR_SELECT_CONTEXT, type ForSelectInitialFocus } from './select-context';
 
 /**
  * Root of the Select primitive, which implements the
@@ -139,11 +149,14 @@ export class ForSelect<T = string>
   /** Emits {@link autoFocusOnClose}, and returns whether it was prevented. */
   readonly vetoesCloseFocus = injectVetoableEmitter(this.autoFocusOnClose);
 
+  /** The option it opens on, until it has opened. */
+  readonly opensOn = signal<ForSelectInitialFocus>('selected');
   /** The relation between the triggers and the surface. */
   readonly popup = popup(
     gate(
       late(() => this.open),
       (next) => (next ? !this.effectiveDisabled() : this.#mayClose(cause())),
+      () => this.opensOn.set('selected'),
     ),
     { primitive: 'kit-select', owner: '[forSelect]', claimant: '[forSelectAnchor]' },
   );
@@ -157,6 +170,7 @@ export class ForSelect<T = string>
     scrollTo: (index) => this.scrollToIndex.emit(index),
     disabled: () => this.effectiveDisabled(),
     keep: () => !this.open(),
+    remember: (value) => !this.items() && this.isSelected(value),
     tabStop: () => false,
     start: () => {
       const entry = this.options
@@ -219,6 +233,29 @@ export class ForSelect<T = string>
     }
     this.selectOnly(value);
     this.popup.hide('select');
+  }
+
+  /**
+   * Selects every enabled option, or deselects them when they all are. Only when `multiple` and not
+   * read-only. Without {@link items}, it reaches the mounted options.
+   */
+  selectAll(): void {
+    const values = this.options
+      .entries()
+      .flatMap(({ value, disabled }) => (disabled || isUnset(value) ? [] : [value]));
+    if (this.multiple() && !this.readonly() && values.length > 0) {
+      selectionOf(this.#value, this.#compareWith).toggle(values);
+    }
+  }
+
+  /** Shows the options, with the user on the given one. Does nothing while open or disabled. */
+  openOverlay(on: ForSelectInitialFocus = 'selected'): void {
+    if (!this.open()) {
+      this.popup.show();
+      if (this.open()) {
+        this.opensOn.set(on);
+      }
+    }
   }
 
   /** Makes `value` the whole selection, unless read-only. */

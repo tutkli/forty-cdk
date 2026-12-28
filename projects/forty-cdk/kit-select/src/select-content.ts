@@ -32,7 +32,7 @@ import {
   typeahead,
   virtualFocus,
 } from 'forty-cdk/kit';
-import { injectSelect } from './select-context';
+import { type ForSelectInitialFocus, injectSelect } from './select-context';
 
 /**
  * The options of a Select. Render it inside `@if (select.open())`.
@@ -83,12 +83,7 @@ export class ForSelectContent {
     const place =
       untracked(select.position) === 'item-aligned'
         ? over({
-            selectedOption: computed(() => {
-              const at = options
-                .entries()
-                .findIndex(({ value }) => !isUnset(value) && select.isSelected(value));
-              return options.hostAt(at)?.element ?? null;
-            }),
+            selectedOption: computed(() => options.hostAt(this.#chosen())?.element ?? null),
             collisionPadding,
             onFirstPosition,
           })
@@ -107,8 +102,13 @@ export class ForSelectContent {
     surface(popup, {
       place: modal ? undefined : place,
       isolate: modal ? isolate() : undefined,
-      focus: () => (select.vetoesOpenFocus() ? null : this.#initial()),
-      restore: (elsewhere) => !elsewhere && !select.vetoesCloseFocus() && select.returnFocus(),
+      focus: () => {
+        const on = select.opensOn();
+        select.opensOn.set('selected');
+        return select.vetoesOpenFocus() ? null : this.#initial(on);
+      },
+      restore: (elsewhere) =>
+        (modal || !elsewhere) && !select.vetoesCloseFocus() && select.returnFocus(),
       tabOut: modal
         ? undefined
         : (event) => {
@@ -171,17 +171,24 @@ export class ForSelectContent {
     });
   }
 
-  #initial(): HTMLElement {
+  /** Index of the first selected option, or `-1`. */
+  #chosen(): number {
+    return this.select.options
+      .entries()
+      .findIndex(({ value }) => !isUnset(value) && this.select.isSelected(value));
+  }
+
+  #initial(on: ForSelectInitialFocus): HTMLElement {
     const { highlight, options, popup, value } = this.select;
     if (value().length > 0) {
       highlight.hold();
     }
     const enabled = options.entries().map(({ disabled }) => !disabled);
     const key = (popup.openedBy() as KeyboardEvent | null)?.key;
-    const last = key === 'End' || (key === 'ArrowUp' && value().length === 0);
+    const last = on === 'last' || key === 'End' || (key === 'ArrowUp' && value().length === 0);
     const index = last
       ? enabled.lastIndexOf(true)
-      : key === 'Home'
+      : on === 'first' || key === 'Home'
         ? enabled.indexOf(true)
         : options.entry();
     if (this.virtual) {
@@ -193,9 +200,10 @@ export class ForSelectContent {
   #reveal(): void {
     untracked(() => {
       const { highlight, options } = this.select;
-      const at = options.keyedAt(resolveActiveElement(this.self.element.ownerDocument));
-      const first = options.entries()[at]?.value;
-      if (at > 0 || (!isUnset(first) && this.select.isSelected(first))) {
+      const focused = options.keyedAt(resolveActiveElement(this.self.element.ownerDocument));
+      const chosen = this.#chosen();
+      const at = focused < 0 ? chosen : focused;
+      if (at > 0 || chosen === 0) {
         highlight.reveal(at);
       }
     });
