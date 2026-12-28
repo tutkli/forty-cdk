@@ -46,9 +46,12 @@ export class ForComboboxOption<T = string> {
 
   /** The value it selects. Required. */
   readonly value: InputSignal<T | Unset> = input(unsetInput<T>());
-  /** The text it leaves in the input. Default: `itemToStringLabel`, or what it shows for a string. */
+  /**
+   * The text it leaves in the input. Default: `itemToStringLabel`, or what it shows for a string
+   * without `items`.
+   */
   readonly label = input<string | null>(null);
-  /** Whether it cannot be selected. With `items`, `isItemDisabled` says it instead. */
+  /** Whether it cannot be selected. For a value of `items`, `isItemDisabled` says it instead. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** Whether it is selected. */
@@ -60,23 +63,28 @@ export class ForComboboxOption<T = string> {
   readonly highlighted = computed(() => this.#combobox.highlight.host() === this.#self);
   /** Whether it or the whole Combobox is disabled. */
   readonly effectiveDisabled = computed(() => {
-    const { effectiveDisabled, items, isItemDisabled } = this.#combobox;
-    const value = this.value();
-    const own = items() ? !isUnset(value) && isItemDisabled()(value) : this.disabled();
-    return own || effectiveDisabled();
+    const { effectiveDisabled, items, options } = this.#combobox;
+    const entry = items() && options.entries()[options.indexOf(this.value())];
+    return entry ? entry.disabled : this.disabled() || effectiveDisabled();
   });
+
+  /** Its id: the one written in the template, else a generated one. */
+  id(): string {
+    return this.#self.id;
+  }
 
   constructor() {
     assertInputBound(this.value, 'kit-combobox', '[forComboboxOption]', 'value');
     const { items, multiple, options, itemToStringLabel } = this.#combobox;
     role('option', {
       selected: () => (multiple() ? this.selected() : this.highlighted()),
-      posinset: () => (items() ? options.indexOf(this.value()) + 1 : null),
-      setsize: () => items()?.length ?? null,
+      posinset: () => (items() && options.indexOf(this.value()) + 1) || null,
+      setsize: () => (items() ? options.entries().length : null),
     });
     item(options, {
       value: () => this.value(),
       disabled: () => this.disabled(),
+      label: () => this.label(),
       text: computed(() => {
         const value = this.value();
         const shown = () =>

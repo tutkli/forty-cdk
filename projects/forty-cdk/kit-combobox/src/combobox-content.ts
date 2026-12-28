@@ -79,7 +79,7 @@ export class ForComboboxContent {
       restore: (elsewhere) =>
         button()
           ? !elsewhere && !combobox.vetoesCloseFocus() && combobox.returnFocus()
-          : focusWithin && combobox.returnFocus(),
+          : focusWithin && (combobox.returnFocus() || popup.closedBy() === 'escape'),
       tabOut: ({ defaultPrevented }) => (button() && !defaultPrevented ? false : null),
       inside: injectFieldLabelExemption(() => combobox.inside()),
     });

@@ -17,7 +17,7 @@ The pieces, inputs and outputs are the published ones. These differ:
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ForSelectContent`                              | Stays where you write it. Mounted while the select is closed, it is hidden                                                                          |
 | `[items]`                                       | Every value, to mount only some options. It replaces `[forSelectVirtualized]` with its inputs, and `[posInSet]`                                     |
-| `[isItemDisabled]`                              | Whether a value of `[items]` is disabled. The `[disabled]` of an option does not count then                                                         |
+| `[isItemDisabled]`                              | Whether a value of `[items]` is disabled. The `[disabled]` of its option does not count then                                                        |
 | `[itemToTextValue]`                             | What typing looks for in a value of `[items]`. The `[textValue]` of an option does not count then                                                   |
 | `(scrollToIndex)`                               | On `[forSelect]`. The option at this index has to be shown, and it is not mounted                                                                   |
 | `openOverlay()`                                 | On `[forSelect]`. Takes `'first'`, `'last'` or `'selected'`, the default. It was `overlay.openOverlay()`                                            |
@@ -54,6 +54,7 @@ It also behaves differently here:
 - **The list opens at the selected value, also when it is far away**, if that value is in `[items]`. Otherwise it opens at the first enabled option. There is no `[selectedIndex]` to say where a value that is not loaded is.
 - **`[selectionFollowsFocus]` works here too**, and so does the one in `provideForSelectDefaults()`: an app that turns it on for every select changes the value of these lists with the arrows. The published one leaves virtualized lists out of the default and throws in development when you bind it.
 - **Range selection, `Ctrl+A` and `selectAll()` reach every enabled value**, mounted or not. `[forSelectVirtualized]` does not allow ranges.
+- **An option whose value is not in `[items]`**, such as "Add new…", stays mounted before or after all the others. The arrows reach it, and its own `[disabled]` counts.
 - **The values must be in memory.** With a list loaded by pages, the total announced is the number of loaded values, `End` goes to the last loaded one, and with `[loop]` the arrow down goes from it to the first.
 
 ### Virtualize the options

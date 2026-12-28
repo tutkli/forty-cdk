@@ -24,6 +24,7 @@ import {
   singleSelected,
   toggleInArray,
   type Unset,
+  unsetInput,
   type VetoableEvent,
   type VetoableNativeEvent,
   type WritingDirection,
@@ -163,6 +164,7 @@ export class ForSelect<T = string>
   /** The options, in the order of `items` or else of the DOM. */
   readonly options: Items<T> = items<T>({
     from: () => this.items(),
+    extras: true,
     compareWith: () => this.compareWith(),
     isDisabled: (value) => this.isItemDisabled()(value),
     text: (value) => this.#labelOf(value),
@@ -176,7 +178,7 @@ export class ForSelect<T = string>
       const entry = this.options
         .entries()
         .find(({ value, disabled }) => !disabled && !isUnset(value) && this.isSelected(value));
-      return entry && !isUnset(entry.value) ? entry.value : null;
+      return entry ? entry.value : unsetInput<T>();
     },
   });
   /** The option the user is on, by pointer or by keyboard. */

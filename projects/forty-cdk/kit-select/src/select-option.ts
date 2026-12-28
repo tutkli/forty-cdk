@@ -46,7 +46,7 @@ export class ForSelectOption<T = string> {
 
   /** The value it selects. Required. */
   readonly value: InputSignal<T | Unset> = input(unsetInput<T>());
-  /** Whether it cannot be selected. With `items`, `isItemDisabled` says it instead. */
+  /** Whether it cannot be selected. For a value of `items`, `isItemDisabled` says it instead. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
    * What typing looks for. Default: `itemToLabel`, else the text it shows. With `items`,
@@ -61,10 +61,9 @@ export class ForSelectOption<T = string> {
   });
   /** Whether it or the whole Select is disabled. */
   readonly effectiveDisabled = computed(() => {
-    const { effectiveDisabled, items, isItemDisabled } = this.#select;
-    const value = this.value();
-    const own = items() ? !isUnset(value) && isItemDisabled()(value) : this.disabled();
-    return own || effectiveDisabled();
+    const { effectiveDisabled, items, options } = this.#select;
+    const entry = items() && options.entries()[options.indexOf(this.value())];
+    return entry ? entry.disabled : this.disabled() || effectiveDisabled();
   });
   /** Whether the user is on it, by pointer or by keyboard. */
   readonly highlighted = computed(() => this.#select.highlight.host() === this.#self);
@@ -74,8 +73,8 @@ export class ForSelectOption<T = string> {
     const { items, options } = this.#select;
     role('option', {
       selected: () => this.selected(),
-      posinset: () => (items() ? options.indexOf(this.value()) + 1 : null),
-      setsize: () => items()?.length ?? null,
+      posinset: () => (items() && options.indexOf(this.value()) + 1) || null,
+      setsize: () => (items() ? options.entries().length : null),
     });
     item(options, {
       value: () => this.value(),
