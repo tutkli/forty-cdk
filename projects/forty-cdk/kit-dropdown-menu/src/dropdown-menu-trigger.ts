@@ -20,6 +20,7 @@ import { findMenu, type MenuPlacement, type MenuRoot, placesMenu } from 'forty-c
   exportAs: 'forDropdownMenuTrigger',
   hostDirectives: [ReplayedEvents],
   host: {
+    '[id]': 'id()',
     '[attr.type]': 'buttonType()',
     '[attr.data-disabled]': 'effectiveDisabled() ? "" : null',
   },
@@ -52,7 +53,11 @@ export class ForDropdownMenuTrigger {
   });
   /** Where this trigger wants the menu. What it leaves out is as the menu says. */
   readonly menuPositioning = input<MenuPlacement | null>(null);
-  /** Whether it cannot open the menu. */
+  /** Id of the trigger. Without one, it has the one in the template or a generated one. */
+  readonly _idInput = input<string | null | undefined>(null, { alias: 'id' });
+  /** The resolved id. */
+  readonly id = this.self.followId(this._idInput);
+  /** Whether it can neither open nor close the menu. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Whether it or the menu is disabled. */
   readonly effectiveDisabled = computed(() => this.disabled() || this.#menu().disabled());
@@ -65,12 +70,16 @@ export class ForDropdownMenuTrigger {
     });
     self.on('click', (event) => {
       const menu = this.#menu();
+      const pressed = byPointer;
+      byPointer = false;
+      if (this.effectiveDisabled()) {
+        return;
+      }
       if (menu.open()) {
         menu.popup.hide('press', event);
-      } else if (!this.effectiveDisabled()) {
-        menu.enter('first', byPointer, { event, trigger: self });
+      } else {
+        menu.enter('first', pressed, { event, trigger: self });
       }
-      byPointer = false;
     });
     self.on('keydown', (event) => {
       byPointer = false;

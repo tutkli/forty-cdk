@@ -1025,3 +1025,65 @@ describe('ForDropdownMenu', () => {
     });
   });
 });
+
+@Component({
+  imports: IMPORTS,
+  template: `
+    <div forDropdownMenu [(open)]="open" [disabled]="rootDisabled()">
+      <span
+        tabindex="0"
+        forDropdownMenuTrigger
+        #trigger="forDropdownMenuTrigger"
+        [id]="id()"
+        [disabled]="disabled()"
+        >Options</span
+      >
+      @if (open()) {
+        <div forMenuContent><button forMenuItem>A</button></div>
+      }
+    </div>
+    <output>{{ trigger.id() }}</output>
+  `,
+})
+class SpanTriggerHost {
+  readonly open = signal(true);
+  readonly id = signal<string | null>('mine');
+  readonly disabled = signal(false);
+  readonly rootDisabled = signal(false);
+}
+
+describe('ForDropdownMenuTrigger on an element that is not a button', () => {
+  afterEachOverlayCleanup();
+
+  it('leaves an open menu open when it is pressed while disabled', async () => {
+    const r = renderHost(SpanTriggerHost);
+    const trigger = r.query<HTMLElement>('[forDropdownMenuTrigger]')!;
+    for (const disabled of [r.instance.disabled, r.instance.rootDisabled]) {
+      disabled.set(true);
+      await flush(r.fixture);
+      trigger.click();
+      await flush(r.fixture);
+      expect(r.instance.open()).toBe(true);
+      disabled.set(false);
+    }
+    await flush(r.fixture);
+    trigger.click();
+    await flush(r.fixture);
+    expect(r.instance.open()).toBe(false);
+  });
+
+  it('has the bound [id] in id() and in the name of the menu, and follows it', async () => {
+    const r = renderHost(SpanTriggerHost);
+    const ids = (): (string | null | undefined)[] => [
+      r.query('[forDropdownMenuTrigger]')!.id,
+      r.query('output')!.textContent,
+      document.querySelector('[forMenuContent]')!.getAttribute('aria-labelledby'),
+    ];
+    await flush(r.fixture);
+    expect(ids()).toEqual(['mine', 'mine', 'mine']);
+
+    r.instance.id.set('other');
+    await flush(r.fixture);
+    expect(ids()).toEqual(['other', 'other', 'other']);
+  });
+});

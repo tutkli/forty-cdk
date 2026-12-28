@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  computed,
   DestroyRef,
   effect,
   ElementRef,
@@ -7,6 +8,7 @@ import {
   HostAttributeToken,
   inject,
   PLATFORM_ID,
+  type Signal,
 } from '@angular/core';
 
 import {
@@ -97,6 +99,7 @@ export class Host {
   #listens: boolean | undefined;
   #inside: AbortController | undefined;
   #listeningSince = Infinity;
+  #boundId: Signal<string> | undefined;
 
   constructor(readonly element: HTMLElement) {
     this.#isServerRendered = !this.#isBrowser || hasServerGenerated(element);
@@ -105,7 +108,16 @@ export class Host {
 
   /** The element's id: the one written in the template, else a generated one. */
   get id(): string {
-    return (this.element.id ||= this.#generatedId);
+    return this.#boundId?.() ?? (this.element.id ||= this.#generatedId);
+  }
+
+  /**
+   * Makes {@link id} follow an `[id]` input of the piece, and returns it as a signal for the piece to
+   * bind on its host. While the input has no value, it is the id the element had.
+   */
+  followId(given: () => string | null | undefined): Signal<string> {
+    const own = this.id;
+    return (this.#boundId = computed(() => given() || own));
   }
 
   /** Gives the element this id unless it has one, so another piece can know it before it exists. */

@@ -13,9 +13,10 @@ foldInto: kit#primitives-on-the-kit
 
 The pieces, inputs and outputs are the published ones. These differ:
 
-| Where                     | Difference                                                                                          |
-| ------------------------- | --------------------------------------------------------------------------------------------------- |
-| `ForContextMenu`          | Opens at `popup.point`. It has neither `setVirtualAnchor()` nor `setVirtualAnchorFromRect()`        |
-| `[forContextMenuTrigger]` | A right click inside the open menu does not open it again, although the menu is written in the area |
+| Where                      | Difference                                                                                                                                                      |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ForContextMenu`           | Opens at `popup.point`. It has neither `setVirtualAnchor()` nor `setVirtualAnchorFromRect()`. Opened from code with no point, it goes beside its area           |
+| `[forContextMenuTrigger]`  | A right click inside the open menu does not open it again, although the menu is written in the area. A bound `[id]` stays on the element, and `id()` follows it |
+| `FOR_CONTEXT_MENU_CONTEXT` | Holds the menu itself. There is no `ForContextMenuContext` type                                                                                                 |
 
 The rest of what changes is in [Menu on the kit](../kit-menu/README.md).

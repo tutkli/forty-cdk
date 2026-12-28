@@ -11,4 +11,11 @@ foldInto: kit#primitives-on-the-kit
 
 ## API
 
-The pieces, inputs and outputs are the published ones. What changes is in the menu: see [Menu on the kit](../kit-menu/README.md).
+The pieces, inputs and outputs are the published ones. These differ:
+
+| Where                      | Difference                                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ForDropdownMenu`          | Has `popup` instead of `openMenu()`, `closeMenu()`, `lastCloseReason()` and the like: see [From the menu to `popup`](../kit-menu/README.md#from-the-menu-to-popup) |
+| `[forDropdownMenuTrigger]` | A bound `[id]` stays on the element, and `id()` follows it                                                                                                         |
+
+The rest of what changes is in [Menu on the kit](../kit-menu/README.md).

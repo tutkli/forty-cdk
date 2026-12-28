@@ -25,6 +25,7 @@ import { FOR_CONTEXT_MENU_CONTEXT } from './context-menu-context';
   exportAs: 'forContextMenuTrigger',
   hostDirectives: [ReplayedEvents],
   host: {
+    '[id]': 'id()',
     tabindex: '-1',
     '[attr.data-disabled]': 'effectiveDisabled() ? "" : null',
   },
@@ -58,6 +59,10 @@ export class ForContextMenuTrigger {
   });
   /** Where this area wants the menu. What it leaves out is as the menu says. */
   readonly menuPositioning = input<MenuPlacement | null>(null);
+  /** Id of the area. Without one, it has the one in the template or a generated one. */
+  readonly _idInput = input<string | null | undefined>(null, { alias: 'id' });
+  /** The resolved id. */
+  readonly id = this.#self.followId(this._idInput);
   /** Whether it cannot open the menu, so the browser shows its own. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Whether it or the menu is disabled. */

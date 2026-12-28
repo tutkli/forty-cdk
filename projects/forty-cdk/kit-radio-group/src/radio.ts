@@ -5,7 +5,6 @@ import {
   InjectionToken,
   input,
   type InputSignal,
-  signal,
 } from '@angular/core';
 
 import { assertInputBound, type Unset, unsetInput } from 'forty-cdk/core';
@@ -30,6 +29,7 @@ export const FOR_RADIO = new InjectionToken<ForRadio>('FOR_RADIO');
   exportAs: 'forRadio',
   providers: [{ provide: FOR_RADIO, useExisting: ForRadio }],
   host: {
+    '[id]': 'id()',
     '[attr.data-state]': 'checked() ? "checked" : "unchecked"',
     '[attr.data-disabled]': 'effectiveDisabled() ? "" : null',
     '[attr.data-readonly]': 'group.readonly() ? "" : null',
@@ -46,8 +46,10 @@ export class ForRadio {
   /** Disables this radio alone. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  /** The radio's id, for a `<label for>`: the one written in the template, else a generated one. */
-  readonly id = signal(host().id).asReadonly();
+  /** Id of the radio. Without one, it has the one in the template or a generated one. */
+  readonly _idInput = input<string | null | undefined>(null, { alias: 'id' });
+  /** The resolved id, for a `<label for>`. */
+  readonly id = host().followId(this._idInput);
 
   /** Whether this radio is the selected one. */
   readonly checked = computed(() => this.value() === this.group.value());

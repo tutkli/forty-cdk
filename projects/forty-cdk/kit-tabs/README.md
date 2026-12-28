@@ -20,4 +20,6 @@ The pieces, inputs and outputs are the published ones. These differ:
 | `ForTabsContent`   | Has no `id` member                                                                                                                                     |
 | `FOR_TABS_CONTEXT` | Holds the lists `triggers` and `panels` instead of the registration methods                                                                            |
 
+Two `[forTabsList]` with the same tabs, such as one for wide windows and one for narrow ones, each have a tab stop. Hide the one you do not show with `display: none`.
+
 In manual activation, `Tab` comes back to the list at the selected tab, and not at the last focused one.

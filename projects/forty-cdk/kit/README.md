@@ -140,24 +140,24 @@ Call every function while a directive or component is constructed, unless its de
 
 ### The element
 
-| Export           | What it does                                                                                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `host()`         | The `Host` of the element, shared by every directive on it. `attr()` contributes an attribute the consumer can replace, `state()` one they cannot, `on()` a handler |
-| `role()`         | Sets the role together with the ARIA states it takes. A state the role requires is required by the type too                                                         |
-| `ReplayedEvents` | A host directive that hands the piece the clicks and keys made before hydration                                                                                     |
+| Export           | What it does                                                                                                                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `host()`         | The `Host` of the element, shared by every directive on it. `attr()` contributes an attribute the consumer can replace, `state()` one they cannot, `on()` a handler. `followId()` makes its `id` the one of an `[id]` input |
+| `role()`         | Sets the role together with the ARIA states it takes. A state the role requires is required by the type too                                                                                                                 |
+| `ReplayedEvents` | A host directive that hands the piece the clicks and keys made before hydration                                                                                                                                             |
 
 ### Lists
 
-| Export                                        | What it does                                                                                        |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `items()`                                     | Creates a list: its values, where the user is in it and the elements that show it                   |
-| `item()`                                      | Makes the element an item of a list, with its tab stop and its disabled state                       |
-| `member()`                                    | Joins a list without taking part in its tab stop, for an element that pairs with a value: a panel   |
-| `unsetInput()`                                | The initial value of an `input()` whose binding is mandatory but may arrive after the item is built |
-| `highlight()`                                 | The item the user is on, by pointer or by focus                                                     |
-| `pointerHighlight()`, `pointerFocus()`        | Move the highlight with the pointer. The second makes the keyboard act on that item too             |
-| `selectionOf()`, `rangeSelection()`           | Hold a selection of several values, and extend it with `Shift` and `Ctrl`                           |
-| `activate()`, `removeOnKeys()`, `typeahead()` | Press an item, remove it with `Backspace` or `Delete`, and find it by typing                        |
+| Export                                        | What it does                                                                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `items()`                                     | Creates a list: its values, where the user is in it and the elements that show it                                              |
+| `item()`                                      | Makes the element an item of a list, with its tab stop and its disabled state. Each element that works the list has a tab stop |
+| `member()`                                    | Joins a list without taking part in its tab stop, for an element that pairs with a value: a panel                              |
+| `unsetInput()`                                | The initial value of an `input()` whose binding is mandatory but may arrive after the item is built                            |
+| `highlight()`                                 | The item the user is on, by pointer or by focus                                                                                |
+| `pointerHighlight()`, `pointerFocus()`        | Move the highlight with the pointer. The second makes the keyboard act on that item too                                        |
+| `selectionOf()`, `rangeSelection()`           | Hold a selection of several values, and extend it with `Shift` and `Ctrl`                                                      |
+| `activate()`, `removeOnKeys()`, `typeahead()` | Press an item, remove it with `Backspace` or `Delete`, and find it by typing                                                   |
 
 ### Keyboard movement
 

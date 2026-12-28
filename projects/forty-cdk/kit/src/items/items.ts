@@ -11,6 +11,7 @@ import {
 
 import {
   Collection,
+  composedContains,
   defaultCompareWith,
   isUnset,
   membership,
@@ -203,7 +204,10 @@ export interface Items<T> {
   readonly disabled: Signal<boolean>;
   /** Index the list is entered at, or `-1`. */
   readonly entry: Signal<number>;
-  /** The element that holds the list's tab stop, or would if it were enabled. */
+  /**
+   * The element that holds the list's tab stop, or would if it were enabled. When several
+   * elements work the list, each of the others has one too, at the same value.
+   */
   readonly entryHost: Signal<Host | undefined>;
   /** Index of the item that has focus, mounted or not, or `-1`. */
   readonly at: Signal<number>;
@@ -244,6 +248,8 @@ interface Mountable<T> extends Items<T> {
   mount(item: Mounted<T>): void;
   unmount(item: Mounted<T>): void;
   isDisabled(item: Pick<Mounted<T>, 'value' | 'disabled'>): boolean;
+  /** The elements `Tab` enters the list at, disabled or not: one in each element that works it. */
+  readonly stops: Signal<readonly Host[]>;
 }
 
 /**
@@ -471,6 +477,33 @@ export function items<T>(options: ItemsOptions<T> = {}): Items<T> {
     return entries().findIndex((entry) => !entry.disabled);
   });
 
+  const entryHost = computed(() => hostAt(entryIndex()));
+  const entryKey = computed(() => {
+    const entry = entries()[entryIndex()];
+    return entry ? keyOf(entry.value) : unsetInput<T>();
+  });
+  const workerOf = ({ element }: Host): Host | undefined =>
+    [...list.workers].find(
+      (worker) => worker.element !== element && composedContains(worker.element, element),
+    );
+  const stops = computed<readonly Host[]>(
+    () => {
+      const entry = entryHost();
+      if (!entry || list.workers.size < 2 || isUnset(entryKey())) {
+        return entry ? [entry] : [];
+      }
+      const found = new Map([[workerOf(entry), entry]]);
+      for (const { part, value } of mounted.items()) {
+        const area = keyOf(value()) === entryKey() ? workerOf(part) : undefined;
+        if (area && !found.has(area)) {
+          found.set(area, part);
+        }
+      }
+      return [...found.values()];
+    },
+    { equal: areSame },
+  );
+
   const at = computed(() => (held() < 0 && options.auto?.() ? entryIndex() : held()));
   let holder: HTMLElement | null = null;
   let holds = (): boolean => true;
@@ -538,7 +571,8 @@ export function items<T>(options: ItemsOptions<T> = {}): Items<T> {
     disabled,
     at,
     entry: entryIndex,
-    entryHost: computed(() => hostAt(entryIndex())),
+    stops,
+    entryHost,
     indexOf,
     hostAt,
     idOf: (value) => hostAt(indexOf(value))?.id ?? null,
@@ -696,7 +730,9 @@ export function holdFocus<T>(list: Items<T>, when?: () => boolean): void {
 }
 
 /**
- * Makes the element an item of `list`: it joins the list and reflects its tab stop and state.
+ * Makes the element an item of `list`: it joins the list and reflects its tab stop and state. When
+ * several elements work the list, such as one for wide windows and one for narrow ones, each has a
+ * tab stop at the same value.
  *
  * @experimental It can change in any version.
  */
@@ -706,9 +742,9 @@ export function item<T>(list: Items<T>, options: ItemOptions<T> = {}): void {
   const isDisabled = computed(() => (list as Mountable<T>).isDisabled(joined));
   plainButton(self);
   self.state('aria-disabled', () => isDisabled() || null);
-  const { tabStop } = list as Mountable<T>;
+  const { tabStop, stops } = list as Mountable<T>;
   TAB_REACHES.set(self.element, tabStop);
-  self.shared('tabindex', () => (tabStop() && list.entryHost() === self && !isDisabled() ? 0 : -1));
+  self.shared('tabindex', () => (tabStop() && stops().includes(self) && !isDisabled() ? 0 : -1));
 }
 
 /**

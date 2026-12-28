@@ -1863,3 +1863,26 @@ describe('ForContextMenu', () => {
     });
   });
 });
+
+describe('ForContextMenuTrigger id', () => {
+  it('is the one of the element: written, bound or generated', async () => {
+    @Component({
+      imports: [ForContextMenu, ForContextMenuTrigger],
+      template: `
+        <div forContextMenu>
+          <div id="written" forContextMenuTrigger #written="forContextMenuTrigger"></div>
+          <div [id]="'bound'" forContextMenuTrigger #bound="forContextMenuTrigger"></div>
+          <div forContextMenuTrigger #generated="forContextMenuTrigger"></div>
+        </div>
+        <output>{{ written.id() }} {{ bound.id() }} {{ generated.id() }}</output>
+      `,
+    })
+    class IdsHost {}
+
+    const { el, query, flush } = renderHost(IdsHost);
+    await flush();
+    const ids = [...el.querySelectorAll('[forContextMenuTrigger]')].map(({ id }) => id);
+    expect(ids).toEqual(['written', 'bound', expect.stringMatching(/^for-/)]);
+    expect(query('output')!.textContent).toBe(ids.join(' '));
+  });
+});
