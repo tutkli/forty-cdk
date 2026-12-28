@@ -140,11 +140,11 @@ Call every function while a directive or component is constructed, unless its de
 
 ### The element
 
-| Export           | What it does                                                                                                                                                      |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `host()`         | The `Host` of the element, shared by every directive on it. `attr()` contributes an attribute the template can replace, `state()` one it cannot, `on()` a handler |
-| `role()`         | Sets the role together with the ARIA states it takes. A state the role requires is required by the type too                                                       |
-| `ReplayedEvents` | A host directive that hands the piece the clicks and keys made before hydration                                                                                   |
+| Export           | What it does                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `host()`         | The `Host` of the element, shared by every directive on it. `attr()` contributes an attribute the consumer can replace, `state()` one they cannot, `on()` a handler |
+| `role()`         | Sets the role together with the ARIA states it takes. A state the role requires is required by the type too                                                         |
+| `ReplayedEvents` | A host directive that hands the piece the clicks and keys made before hydration                                                                                     |
 
 ### Lists
 
@@ -191,6 +191,11 @@ A movement is any function of type `Move`: it takes the key and the place the us
 - **The order of the calls is the order of the handlers.** When two handlers take the same key, the first call wins. Call `typeahead()` before `activate()`, so that a space inside a search is not a press.
 - **Your handlers run before the listeners of whoever uses the piece.** They cannot prevent one with `preventDefault()`, so give them a way: a cancelable output, or an input that you read in the `when` option.
 - **An item says its own text.** `typeahead()` searches the `text` that you give to `item()`, and never reads the element. Without it, typing finds nothing.
+- **Say when two values are the same.** If the data can be loaded again as new objects, give `items()` a `compareWith`. The list then stays on the same item, and finds one painted with a copy of its value. It is only asked about a value that is not found by its identity, so a long list costs the same.
+- **The user goes beside an item that leaves the list** while they are on it. With `whenGone: 'start'` they go to where the list is entered, usually the selected item.
+- **Ask the list with the event.** `indexAt(event)` and `keyedAt(event)` find an item inside an open shadow root, and `event.target` does not.
+- **A control beside the items keeps its keys.** In a text field of yours inside a list or a surface, typing and the arrows are for the field. `Tab` goes to the next control, and closes the surface when there is none.
+- **An outside press closes one surface and the ones it was opened from.** Another surface that is open on its own waits for the next press. `Escape` is for the surface opened last.
 - **Read your inputs inside functions.** They have no value yet while the directive is constructed, and that is why the options are functions or signals.
 - **The surface mounts when you say.** Render it inside `@if (open())`, and keep `open` in a signal of the root.
 - **Test it in a browser too.** jsdom has no popovers: [`installPopoverPolyfill()`](../testing/README.md#browser-apis-jsdom-lacks) makes your unit specs work, and focus, layers and position need a real browser.

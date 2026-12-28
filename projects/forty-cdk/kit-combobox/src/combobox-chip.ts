@@ -54,7 +54,7 @@ export class ForComboboxChip<T = string> {
     const { chips, popup } = combobox;
     const self = host();
     combobox.keepInside(self.element);
-    member(chips, { value: this.value });
+    member(chips, { value: () => this.value() });
     self.on('keydown', (event) => {
       if (event.key !== 'Escape' || combobox.effectiveDisabled()) {
         return false;

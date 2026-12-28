@@ -1,6 +1,6 @@
 import { computed, inject, InjectionToken, type Signal } from '@angular/core';
 
-import { orphanContextError, unresolvedRootError } from 'forty-cdk/core';
+import { assertRootContext, orphanContextError, unresolvedRootError } from 'forty-cdk/core';
 
 import type { ForSelect } from './select';
 
@@ -13,6 +13,8 @@ export type ForSelectContext<T = unknown> = ForSelect<T>;
 
 /**
  * The root of the Select a piece belongs to.
+ *
+ * Provide it with `useExisting`, naming the root itself or a subclass of it.
  *
  * @experimental It can change in any version.
  */
@@ -29,11 +31,18 @@ export function injectSelect<T = unknown>(piece: string): ForSelect<T> {
       token: 'FOR_SELECT_CONTEXT',
     });
   }
+  assertRootContext({
+    entryPoint: 'kit-select',
+    token: 'FOR_SELECT_CONTEXT',
+    root: '[forSelect]',
+    piece,
+    probe: () => select.popup.show,
+  });
   return select as unknown as ForSelect<T>;
 }
 
 /** The Select given explicitly, else the one around the element. */
-export function injectSelectOr<T>(explicit: Signal<ForSelect<T> | ''>): Signal<ForSelect<T>> {
+export function injectSelectOr<T>(explicit: () => ForSelect<T> | ''): Signal<ForSelect<T>> {
   const around = inject(FOR_SELECT_CONTEXT, { optional: true }) as unknown as ForSelect<T> | null;
   return computed(() => {
     const select = explicit() || around;
@@ -46,6 +55,13 @@ export function injectSelectOr<T>(explicit: Signal<ForSelect<T> | ''>): Signal<F
         exportAs: 'forSelect',
       });
     }
+    assertRootContext({
+      entryPoint: 'kit-select',
+      token: 'FOR_SELECT_CONTEXT',
+      root: '[forSelect]',
+      piece: 'ForSelectTrigger',
+      probe: () => select.popup.show,
+    });
     return select;
   });
 }

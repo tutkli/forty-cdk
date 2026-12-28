@@ -8,7 +8,7 @@ import {
 } from 'forty-cdk/core';
 import { warnIfMountedWhileClosed } from 'forty-cdk/core-overlay';
 
-import { beside, host, ReplayedEvents, surface } from 'forty-cdk/kit';
+import { around, beside, host, ReplayedEvents, surface } from 'forty-cdk/kit';
 import { injectCombobox } from './combobox-context';
 import { pressesOptions } from './combobox-presses';
 
@@ -60,7 +60,7 @@ export class ForComboboxContent {
       focusWithin = true;
     });
     self.on('focusout', ({ relatedTarget }) => {
-      focusWithin = relatedTarget === null || self.element.contains(relatedTarget as Node);
+      focusWithin = relatedTarget === null || [...around(relatedTarget)].includes(self.element);
     });
     surface(popup, {
       place: beside({
@@ -78,7 +78,7 @@ export class ForComboboxContent {
       focus: () => (button() && !combobox.vetoesOpenFocus() ? (input() ?? self.element) : null),
       restore: (elsewhere) =>
         button()
-          ? !elsewhere && combobox.returnFocus() && !combobox.vetoesCloseFocus()
+          ? !elsewhere && !combobox.vetoesCloseFocus() && combobox.returnFocus()
           : focusWithin && combobox.returnFocus(),
       tabOut: ({ defaultPrevented }) => (button() && !defaultPrevented ? false : null),
       inside: injectFieldLabelExemption(() => combobox.inside()),

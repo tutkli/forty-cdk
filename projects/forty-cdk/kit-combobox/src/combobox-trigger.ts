@@ -22,7 +22,7 @@ export class ForComboboxTrigger<T = unknown> {
   private readonly self = host();
   /** The Combobox it opens, for a trigger outside it. Default: the one around it. */
   readonly forComboboxTrigger = input<ForCombobox<T> | ''>('');
-  private readonly combobox = injectComboboxOr(this.forComboboxTrigger);
+  private readonly combobox = injectComboboxOr(() => this.forComboboxTrigger());
 
   constructor() {
     const { combobox, self } = this;

@@ -8,7 +8,7 @@ import {
   input,
 } from '@angular/core';
 
-import { fortyWarn, unresolvedRootError } from 'forty-cdk/core';
+import { assertRootContext, fortyWarn, unresolvedRootError } from 'forty-cdk/core';
 
 import { type AreaOpening, contextArea, host, ReplayedEvents } from 'forty-cdk/kit';
 import { type MenuPlacement, type MenuRoot, placesMenu } from 'forty-cdk/kit-menu';
@@ -47,6 +47,13 @@ export class ForContextMenuTrigger {
         exportAs: 'forContextMenu',
       });
     }
+    assertRootContext({
+      entryPoint: 'kit-context-menu',
+      token: 'FOR_CONTEXT_MENU_CONTEXT',
+      root: '[forContextMenu]',
+      piece: 'ForContextMenuTrigger',
+      probe: () => menu.popup.show,
+    });
     return menu;
   });
   /** Where this area wants the menu. What it leaves out is as the menu says. */
@@ -61,7 +68,7 @@ export class ForContextMenuTrigger {
       when: () => !this.effectiveDisabled(),
       open: (opening) => this.#open(opening),
     });
-    placesMenu(this.#self, this.menuPositioning);
+    placesMenu(this.#self, () => this.menuPositioning());
   }
 
   #open({ byPointer, ...opening }: AreaOpening): void {

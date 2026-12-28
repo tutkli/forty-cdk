@@ -31,6 +31,7 @@ import {
   host,
   type Items,
   items,
+  late,
   mayClose,
   popup,
 } from 'forty-cdk/kit';
@@ -69,6 +70,8 @@ export class ForSelect<T = string>
   readonly value = model<readonly T[]>([]);
   /** Whether two values are the same option. */
   readonly compareWith = input<(a: T, b: T) => boolean>(defaultCompareWith);
+  readonly #value = late(() => this.value);
+  readonly #compareWith = computed(() => this.compareWith());
   /** The text a value has in a native form. */
   readonly itemToFormValue = input<(item: T) => string>(defaultItemToFormValue);
   /** The text shown for a value. Needed to show a preset object before the options first mount. */
@@ -85,7 +88,7 @@ export class ForSelect<T = string>
   /** The option at this index of {@link items} has to be shown, and it is not mounted. */
   readonly scrollToIndex = output<number>();
   /** The only selected value, or `null` when there is none or more than one. */
-  readonly selected = singleSelected(this.value);
+  readonly selected = singleSelected(this.#value);
 
   /** Whether the options are shown. */
   readonly open = model<boolean>(false);
@@ -138,12 +141,16 @@ export class ForSelect<T = string>
 
   /** The relation between the triggers and the surface. */
   readonly popup = popup(
-    gate(this.open, (next) => (next ? !this.effectiveDisabled() : this.#mayClose(cause()))),
+    gate(
+      late(() => this.open),
+      (next) => (next ? !this.effectiveDisabled() : this.#mayClose(cause())),
+    ),
     { primitive: 'kit-select', owner: '[forSelect]', claimant: '[forSelectAnchor]' },
   );
   /** The options, in the order of `items` or else of the DOM. */
   readonly options: Items<T> = items<T>({
-    from: this.items,
+    from: () => this.items(),
+    compareWith: () => this.compareWith(),
     isDisabled: (value) => this.isItemDisabled()(value),
     text: (value) => this.#labelOf(value),
     search: (value) => this.itemToTextValue()?.(value) ?? this.#labelOf(value),
@@ -160,7 +167,7 @@ export class ForSelect<T = string>
   });
   /** The option the user is on, by pointer or by keyboard. */
   readonly highlight = highlight(this.options);
-  readonly #isSelected = selectionMembership(this.value, this.compareWith);
+  readonly #isSelected = selectionMembership(this.#value, this.#compareWith);
 
   /** The texts of the selected values, in selection order. */
   readonly selectedLabels = computed<readonly string[]>(() => {
@@ -182,18 +189,18 @@ export class ForSelect<T = string>
       primitive: 'kit-select',
       piece: '[forSelectContent]',
       condition: 'select.open()',
-      open: this.open,
+      open: () => this.open(),
       content: computed(() => this.popup.surface()?.element ?? null),
     });
     injectHiddenInput<T>({
-      name: this.name,
-      values: this.value,
+      name: computed(() => this.name()),
+      values: this.#value,
       serialize: (item) => this.itemToFormValue()(item),
       disabled: this.effectiveDisabled,
-      required: this.required,
+      required: computed(() => this.required()),
       focus: () => this.focus(),
     });
-    injectNativeFormResetToInitial(this.value);
+    injectNativeFormResetToInitial(this.#value);
   }
 
   /** Whether `value` is selected. */

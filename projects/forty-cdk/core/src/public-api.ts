@@ -265,6 +265,15 @@ export { adoptHostId, hostId, resolveHostId, staticHostId } from './host-attribu
 export { hostStaticAttribute } from './host-attributes/host-static-attribute';
 export { HIDDEN_UNTIL_FOUND, keepHiddenUntilFound } from './host-attributes/hidden-until-found';
 export { hostButtonType } from './host-attributes/host-type';
+export {
+  claimReplacedAttribute,
+  type ReplacedAttributeClaim,
+} from './host-attributes/replaced-attribute-owner';
+export {
+  hasServerGenerated,
+  isServerGenerated,
+  markServerGenerated,
+} from './host-attributes/server-generated';
 export { MODAL_EXEMPT_ATTRIBUTE, MODAL_PEER_ATTRIBUTE } from './host-attributes/modal-attributes';
 export { cancelDefault, claimKey } from './event-replay/event-replay';
 export { EscapeArbiter } from './escape-arbiter/escape-arbiter';

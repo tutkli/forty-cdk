@@ -26,7 +26,7 @@ export function removeOnKeys<T>(
   { when = () => true, emptied }: RemoveOptions = {},
 ): void {
   worker(list).on('keydown', (event) => {
-    const at = list.keyedAt(event.target);
+    const at = list.keyedAt(event);
     const entries = list.entries();
     const entry = entries[at];
     const removes = event.key === 'Backspace' || event.key === 'Delete';

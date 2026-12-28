@@ -54,6 +54,23 @@ describe('kit: the work a long list does', () => {
     expect(handlers.size).toBe(LENGTH);
   });
 
+  it('reads no attribute of an item for what only the list decides', async () => {
+    const { instance, queryAll, flush } = renderHost(LongHost);
+    await flush();
+    const read = vi.spyOn(Element.prototype, 'getAttribute');
+    const looked = vi.spyOn(Element.prototype, 'hasAttribute');
+    instance.shown.set(true);
+    await flush();
+    const onItems = ({ mock }: typeof read | typeof looked): number =>
+      mock.contexts.filter((element) => element instanceof HTMLButtonElement).length;
+    const reads = onItems(read);
+    const looks = onItems(looked);
+
+    expect(queryAll('button[type="button"][tabindex]')).toHaveLength(LENGTH);
+    expect(reads).toBe(0);
+    expect(looks).toBeLessThanOrEqual(LENGTH);
+  });
+
   it('asks where the items are a fixed number of times when all of them go', async () => {
     const { instance, flush } = renderHost(LongHost);
     instance.shown.set(true);

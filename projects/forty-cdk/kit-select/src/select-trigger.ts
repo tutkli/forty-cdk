@@ -25,7 +25,7 @@ export class ForSelectTrigger<T = unknown> {
   private readonly self = host();
   /** The Select it opens, for a trigger outside it. Default: the one around it. */
   readonly forSelectTrigger = input<ForSelect<T> | ''>('');
-  private readonly select = injectSelectOr(this.forSelectTrigger);
+  private readonly select = injectSelectOr(() => this.forSelectTrigger());
 
   constructor() {
     const { select, self } = this;

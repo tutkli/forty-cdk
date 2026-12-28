@@ -1,6 +1,6 @@
 import { inject, InjectionToken, type Signal } from '@angular/core';
 
-import { orphanContextError, type WritingDirection } from 'forty-cdk/core';
+import { assertRootContext, orphanContextError, type WritingDirection } from 'forty-cdk/core';
 import type { TabsActivationMode } from 'forty-cdk/defaults';
 
 import type { Items } from 'forty-cdk/kit';
@@ -36,6 +36,8 @@ export interface ForTabsContext {
 /**
  * DI token for the tabs widget, provided by `[forTabs]`.
  *
+ * Provide it with `useExisting`, naming the root itself or a subclass of it.
+ *
  * @experimental It can change in any version.
  */
 export const FOR_TABS_CONTEXT = new InjectionToken<ForTabsContext>('FOR_TABS_CONTEXT');
@@ -50,5 +52,12 @@ export function injectTabsContext(piece: string): ForTabsContext {
       token: 'FOR_TABS_CONTEXT',
     });
   }
+  assertRootContext({
+    entryPoint: 'kit-tabs',
+    token: 'FOR_TABS_CONTEXT',
+    root: '[forTabs]',
+    piece,
+    probe: () => context.triggers.keyedAt,
+  });
   return context;
 }

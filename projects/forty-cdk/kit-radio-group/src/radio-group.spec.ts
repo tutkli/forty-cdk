@@ -307,6 +307,22 @@ describe('ForRadioGroup', () => {
     { forwardArrow: 'ArrowDown' },
   );
 
+  it.each([
+    ['the selected radio', 'red', 'red'],
+    ['the radio beside it when none is selected', null, 'green'],
+  ])('moves focus to %s when the focused one is removed', async (_, selected, expected) => {
+    const { el, instance, flush } = renderHost(RadioGroupHost);
+    instance.groupReadonly.set(true);
+    instance.color.set(selected);
+    await flush();
+    radioOf(el, 'blue').focus();
+    await flush();
+    instance.options.update((all) => all.filter(({ value }) => value !== 'blue'));
+    await flush();
+
+    expect(document.activeElement).toBe(radioOf(el, expected));
+  });
+
   describe('static accessibility', () => {
     it('sets role=radiogroup, aria-orientation, and each radio gets role=radio + type=button', () => {
       const { el } = renderHost(RadioGroupHost);

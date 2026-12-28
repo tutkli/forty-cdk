@@ -40,7 +40,7 @@ export class ForMenuSubTrigger implements MenuPiece {
     role('menuitem', {});
     item(sub.parent.options, {
       value: () => this,
-      disabled: this.effectiveDisabled,
+      disabled: () => this.effectiveDisabled(),
       text: () => this.textValue() || accessibleTextContent(self.element),
     });
     trigger(() => sub.popup, { has: 'menu' });

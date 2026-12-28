@@ -1,6 +1,6 @@
 import { inject, InjectionToken } from '@angular/core';
 
-import { orphanContextError, type Unset } from 'forty-cdk/core';
+import { assertRootContext, orphanContextError, type Unset } from 'forty-cdk/core';
 
 import type { ForTree } from './tree';
 import type { ForTreeItem } from './tree-item';
@@ -35,11 +35,15 @@ export type ForTreeContext<T = string> = ForTree<T>;
 /**
  * The root of the Tree a piece belongs to.
  *
+ * Provide it with `useExisting`, naming the root itself or a subclass of it.
+ *
  * @experimental It can change in any version.
  */
 export const FOR_TREE_CONTEXT = new InjectionToken<ForTreeContext<unknown>>('FOR_TREE_CONTEXT');
 /**
  * The node a piece belongs to.
+ *
+ * Provide it with `useExisting`, naming the node itself or a subclass of it.
  *
  * @experimental It can change in any version.
  */
@@ -58,6 +62,13 @@ export function injectTree<T = unknown>(piece: string): ForTree<T> {
       token: 'FOR_TREE_CONTEXT',
     });
   }
+  assertRootContext({
+    entryPoint: 'kit-tree',
+    token: 'FOR_TREE_CONTEXT',
+    root: '[forTree]',
+    piece,
+    probe: () => tree.nodes.keyedAt,
+  });
   return tree as unknown as ForTree<T>;
 }
 
@@ -72,5 +83,12 @@ export function injectTreeItem<T = unknown>(piece: string): ForTreeItem<T> {
       token: 'FOR_TREE_ITEM_CONTEXT',
     });
   }
+  assertRootContext({
+    entryPoint: 'kit-tree',
+    token: 'FOR_TREE_ITEM_CONTEXT',
+    root: '[forTreeItem]',
+    piece,
+    probe: () => item.toggle,
+  });
   return item as unknown as ForTreeItem<T>;
 }

@@ -496,6 +496,11 @@ export const routes: Routes = [
       import('./fixtures/kit-beside-published.fixture').then((m) => m.KitBesidePublishedFixture),
   },
   {
+    path: 'kit-consumer-controls',
+    loadComponent: () =>
+      import('./fixtures/kit-consumer-controls.fixture').then((m) => m.KitConsumerControlsFixture),
+  },
+  {
     path: 'kit-in-place',
     loadComponent: () => import('./fixtures/kit-in-place.fixture').then((m) => m.KitInPlaceFixture),
   },

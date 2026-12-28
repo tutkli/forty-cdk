@@ -11,6 +11,7 @@ import {
 
 import {
   Collection,
+  defaultCompareWith,
   isUnset,
   registerHandle,
   SURFACE_SELECTOR,
@@ -18,7 +19,8 @@ import {
   unsetInput,
 } from 'forty-cdk/core';
 
-import { host, type Host } from '../host/host';
+import { around, standingFor } from '../host/around';
+import { host, type Host, plainButton } from '../host/host';
 
 /**
  * One position of a list. `value` is unset until the element's binding is written.
@@ -35,6 +37,9 @@ export interface Entry<T> {
   /** What typing looks for. */
   search(): string;
 }
+
+const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+const TAB_REACHES = new WeakMap<Element, () => boolean>();
 
 interface DataSource<T> {
   readonly isDisabled: (value: T) => boolean;
@@ -71,6 +76,29 @@ interface Mounted<T> {
   readonly search: () => string;
 }
 
+/** Where each value is. */
+interface Positions {
+  readonly exact: ReadonlyMap<unknown, number>;
+  /** What the comparator finds for the values that are not in `exact`, or `-1`. */
+  readonly alike: Map<unknown, Signal<number>>;
+  /** Where the comparator found the last one, as the next one is usually beside it. */
+  last: number;
+}
+
+/** How many items at each side of one that is gone are looked for with the comparator. */
+const NEAR = 10;
+
+/** The index closest to `from` that passes `test`, or `-1`. */
+function closest(length: number, from: number, test: (index: number) => boolean): number {
+  for (let step = 0; step < length; step++) {
+    const found = [from + step, from - step].find((at) => at >= 0 && at < length && test(at));
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return -1;
+}
+
 /** The last focused item, as its position in the list of ids at that moment. */
 interface Cursor {
   readonly ids: readonly unknown[];
@@ -91,6 +119,11 @@ export interface ItemsOptions<T> {
   readonly from?: () => readonly T[] | undefined;
   /** Identity of a value. Default: the value itself. */
   readonly key?: (value: T) => unknown;
+  /**
+   * Whether two values with a different {@link key} are the same item, as after the data is loaded
+   * again. Only asked about a value that is not found by its key.
+   */
+  readonly compareWith?: () => (a: T, b: T) => boolean;
   /** Whether one value of {@link from} is disabled. */
   readonly isDisabled?: (value: T) => boolean;
   /** The text of one value of {@link from}. */
@@ -122,6 +155,11 @@ export interface ItemsOptions<T> {
    * last focused item, else at the one beside where it was, else at the first enabled one.
    */
   readonly start?: () => T | null | undefined;
+  /**
+   * Where the user goes when the item they are on leaves the list: to the enabled one before it, or
+   * else after it, or to where the list is entered. Default `'beside'`.
+   */
+  readonly whenGone?: 'beside' | 'start';
 }
 
 /**
@@ -150,11 +188,15 @@ export interface Items<T> {
   idOf(value: T | Unset | null | undefined): string | null;
   /**
    * Index of the innermost item that contains `target`, or `-1`. An item does not contain what is in
-   * a surface written inside it.
+   * a surface written inside it. Give it the event rather than its target, which does not say what
+   * is inside a shadow root.
    */
-  indexAt(target: EventTarget | null): number;
-  /** Index of the item a key pressed on `target` is for, or `-1`. */
-  keyedAt(target: EventTarget | null): number;
+  indexAt(target: Event | EventTarget | null): number;
+  /**
+   * Index of the item a key pressed on `target`, an element or the event, is for, or `-1`. A key
+   * pressed in a text field inside an item is for the field.
+   */
+  keyedAt(target: Event | EventTarget | null): number;
   /** Records that the item at `index` has focus, or that focus left the list. */
   focused(index: number | null): void;
   /** Scrolls the item at `index` into view. */
@@ -183,7 +225,7 @@ interface Mountable<T> extends Items<T> {
  * @experimental It can change in any version.
  */
 export function items<T>(options: ItemsOptions<T> = {}): Items<T> {
-  const { from, key, isDisabled, text = String, search = text, keep } = options;
+  const { from, key, isDisabled, text = String, search = text, keep, compareWith } = options;
   const data = (): readonly T[] | undefined => from?.();
   const mounted = new Collection<Mounted<T>>();
   const keyOf = (value: T | Unset): unknown => (isUnset(value) || !key ? value : key(value));
@@ -210,16 +252,43 @@ export function items<T>(options: ItemsOptions<T> = {}): Items<T> {
         search: item.search,
       })),
   );
-  const positions = computed(() => {
-    const found = new Map<unknown, number>();
+  const comparator = (): ((a: T, b: T) => boolean) | undefined => {
+    const same = compareWith?.();
+    return same === defaultCompareWith ? undefined : same;
+  };
+  const positions = computed<Positions>(() => {
+    const exact = new Map<unknown, number>();
     entries().forEach((entry, index) => {
       const id = keyOf(entry.value);
-      if (!found.has(id)) {
-        found.set(id, index);
+      if (!exact.has(id)) {
+        exact.set(id, index);
       }
     });
-    return found;
+    return { exact, alike: new Map(), last: 0 };
   });
+  const find = (value: T, compares = true): number => {
+    const known = positions();
+    const id = keyOf(value);
+    const at = known.exact.get(id);
+    if (at !== undefined || !compares || !comparator()) {
+      return at ?? -1;
+    }
+    let alike = known.alike.get(id);
+    if (!alike) {
+      alike = computed(() => {
+        const listed = entries();
+        const same = comparator();
+        const found = closest(listed.length, known.last, (index) => {
+          const other = listed[index]!.value;
+          return !isUnset(other) && !!same?.(other, value);
+        });
+        known.last = Math.max(found, 0);
+        return found;
+      });
+      known.alike.set(id, alike);
+    }
+    return alike();
+  };
   const places = computed(
     () => new Map(mounted.items().map((item, index) => [item.host as Element, index])),
   );
@@ -227,50 +296,77 @@ export function items<T>(options: ItemsOptions<T> = {}): Items<T> {
     const item = place === undefined ? undefined : mounted.items()[place];
     return !item ? -1 : data() ? indexOf(item.value()) : place!;
   };
-  const parts = computed(
-    () => new Map(mounted.items().map((item) => [keyOf(item.value()), item.part])),
-  );
+  const parts = computed(() => {
+    const { exact } = positions();
+    const shown = new Map<number, Host>();
+    for (const item of mounted.items()) {
+      const value = item.value();
+      const index = indexOf(value);
+      if (!shown.has(index) || exact.has(keyOf(value))) {
+        shown.set(index, item.part);
+      }
+    }
+    return shown;
+  });
 
-  const hostAt = (index: number): Host | undefined => {
-    if (index < 0) {
-      return undefined;
+  const placeIn = (path: Iterable<Element>, end: string, holding?: HTMLElement | null): number => {
+    for (const element of path) {
+      if (element === holding) {
+        return at();
+      }
+      const place = places().get(element);
+      if (place !== undefined || element.matches(end)) {
+        return placeOf(place);
+      }
     }
-    if (!data()) {
-      return mounted.items()[index]?.part;
-    }
-    const entry = entries()[index];
-    return entry && parts().get(keyOf(entry.value));
+    return -1;
   };
-  const ids = computed<readonly unknown[]>(() =>
-    data()
-      ? entries().map((entry) => keyOf(entry.value))
-      : mounted.items().map((item) => item.part),
+
+  const hostAt = (index: number): Host | undefined =>
+    index < 0 ? undefined : data() ? parts().get(index) : mounted.items()[index]?.part;
+  const ids = computed<readonly unknown[]>(
+    () => data() ?? mounted.items().map((item) => item.part),
   );
-  const positionOf = (id: unknown): number =>
+  const positionOf = (id: unknown, compares?: boolean): number =>
     data()
-      ? (positions().get(id) ?? -1)
-      : mounted.items().findIndex((candidate) => candidate.part === id);
+      ? find(id as T, compares)
+      : (places().get((id as Host | null)?.element as Element) ?? -1);
   const indexOf = (value: T | Unset | null | undefined): number =>
-    value === null || value === undefined || isUnset(value)
-      ? -1
-      : (positions().get(keyOf(value)) ?? -1);
+    value === null || value === undefined || isUnset(value) ? -1 : find(value);
 
   const isEnabled = (index: number): boolean => index >= 0 && !entries()[index]!.disabled;
   const beside = ({ ids: order, at }: Cursor): number => {
-    const before = order.slice(0, at).reverse();
-    return [...before, ...order.slice(at + 1)].map(positionOf).find(isEnabled) ?? -1;
+    const towards = (step: 1 | -1): number => {
+      for (let index = at + step; index >= 0 && index < order.length; index += step) {
+        const found = positionOf(order[index], Math.abs(index - at) <= NEAR);
+        if (isEnabled(found)) {
+          return found;
+        }
+      }
+      return -1;
+    };
+    const before = towards(-1);
+    return before >= 0 ? before : towards(1);
   };
+  const held = computed(() => {
+    const last = cursor();
+    if (!last?.held) {
+      return -1;
+    }
+    const current = positionOf(last.ids[last.at]);
+    return current >= 0 || options.whenGone === 'start' ? current : beside(last);
+  });
   const entryIndex = computed(() => {
-    const at = cursor();
-    const current = at ? positionOf(at.ids[at.at]) : -1;
-    if (at?.held && current >= 0) {
-      return current;
+    if (held() >= 0) {
+      return held();
     }
     const start = indexOf(options.start?.());
     if (isEnabled(start)) {
       return start;
     }
+    const at = cursor();
     if (at) {
+      const current = positionOf(at.ids[at.at]);
       const near = isEnabled(current) ? current : beside(at);
       if (near >= 0) {
         return near;
@@ -279,11 +375,7 @@ export function items<T>(options: ItemsOptions<T> = {}): Items<T> {
     return entries().findIndex((entry) => !entry.disabled);
   });
 
-  const at = computed(() => {
-    const last = cursor();
-    const current = last?.held ? positionOf(last.ids[last.at]) : -1;
-    return current < 0 && options.auto?.() ? entryIndex() : current;
-  });
+  const at = computed(() => (held() < 0 && options.auto?.() ? entryIndex() : held()));
   let holder: HTMLElement | null = null;
   let holds = (): boolean => true;
   let leaving = false;
@@ -333,15 +425,8 @@ export function items<T>(options: ItemsOptions<T> = {}): Items<T> {
     indexOf,
     hostAt,
     idOf: (value) => hostAt(indexOf(value))?.id ?? null,
-    indexAt: (target) => {
-      let element = target as Element | null;
-      while (element && !places().has(element)) {
-        element = element.matches(SURFACE_SELECTOR) ? null : element.parentElement;
-      }
-      return placeOf(places().get(element!));
-    },
-    keyedAt: (target) =>
-      holder && holder === target ? at() : placeOf(places().get(target as Element)),
+    indexAt: (target) => placeIn(around(target), SURFACE_SELECTOR),
+    keyedAt: (target) => placeIn(standingFor(target), FIELD, holder),
     hold: (element, when = () => true) => {
       holder = element;
       holds = when;
@@ -398,22 +483,24 @@ export interface ItemOptions<T> {
  * @experimental It can change in any version.
  */
 export function member<T>(list: Items<T>, options: ItemOptions<T> = {}): void {
+  join(host(), list, options);
+}
+
+function join<T>(self: Host, list: Items<T>, options: ItemOptions<T>): Mounted<T> {
   const { value = unsetInput<T>, disabled = () => false, text = () => '' } = options;
-  const self = host();
   void self.id;
-  passTo(list);
-  registerHandle<Mounted<T>>(
-    {
-      host: self.element,
-      part: self,
-      value,
-      disabled,
-      text,
-      search: () => options.search?.() || text(),
-    },
-    (item) => (list as Mountable<T>).mount(item),
-    (item) => (list as Mountable<T>).unmount(item),
-  );
+  self.passTo(() => (list as Mountable<T>).workers);
+  const joined: Mounted<T> = {
+    host: self.element,
+    part: self,
+    value,
+    disabled,
+    text,
+    search: () => options.search?.() || text(),
+  };
+  const { mount, unmount } = list as Mountable<T>;
+  registerHandle(joined, mount, unmount);
+  return joined;
 }
 
 /**
@@ -426,6 +513,41 @@ export function worker<T>(list: Items<T>): Host {
   workers.add(self);
   inject(DestroyRef).onDestroy(() => workers.delete(self));
   return self;
+}
+
+/**
+ * Returns whether a key heard on the element is for `list`: one pressed on an item or on the element
+ * itself. A control of the consumer beside the items keeps its keys. An element that works the list
+ * from outside it, such as a trigger, also counts what its open shadow root has, fields aside.
+ *
+ * Internal kit tier — exported from `forty-cdk/kit` for the library's own entry points, with no
+ * semver guarantee.
+ *
+ * @experimental It can change in any version.
+ */
+export function keysOf<T>(list: () => Items<T>): (event: KeyboardEvent) => boolean {
+  const self = host();
+  return (event) => {
+    const [target, ...hosts] = standingFor(event);
+    return (
+      list().keyedAt(event) >= 0 ||
+      target === self.element ||
+      (hosts.includes(self.element) &&
+        !target!.matches(FIELD) &&
+        !(list() as Mountable<T>).workers.has(self))
+    );
+  };
+}
+
+/** Index of the enabled item of `list` that `event` lands on, or `-1`. */
+export function enabledAt<T>(list: Items<T>, event: Event): number {
+  const index = list.indexAt(event);
+  return list.entries()[index]?.disabled === false ? index : -1;
+}
+
+/** Whether `Tab` does not stop at `element` because its list moves through its items by itself. */
+export function skippedByTab(element: Element | null): boolean {
+  return !!element && TAB_REACHES.get(element)?.() === false;
 }
 
 /**
@@ -457,15 +579,13 @@ export function holdFocus<T>(list: Items<T>, when?: () => boolean): void {
  */
 export function item<T>(list: Items<T>, options: ItemOptions<T> = {}): void {
   const self = host();
-  const { value = unsetInput<T>, disabled = () => false } = options;
-  const isDisabled = computed(() => (list as Mountable<T>).isDisabled({ value, disabled }));
-  if (self.element.localName === 'button') {
-    self.state('type', () => 'button');
-  }
+  const joined = join(self, list, options);
+  const isDisabled = computed(() => (list as Mountable<T>).isDisabled(joined));
+  plainButton(self);
   self.state('aria-disabled', () => isDisabled() || null);
   const { tabStop } = list as Mountable<T>;
+  TAB_REACHES.set(self.element, tabStop);
   self.shared('tabindex', () => (tabStop() && list.entryHost() === self && !isDisabled() ? 0 : -1));
-  member(list, options);
 }
 
 /**

@@ -16,6 +16,11 @@ function isServerRender(): boolean {
   return (typeof ngServerMode !== 'undefined' && ngServerMode) || globalThis.ngServerMode === true;
 }
 
+/** Whether the server render wrote any attribute of `element` on the library's behalf. */
+export function hasServerGenerated(element: Element): boolean {
+  return element.hasAttribute(SERVER_GENERATED_ATTRIBUTE);
+}
+
 /** Whether the server render wrote `name` on `element` on the library's behalf. */
 export function isServerGenerated(element: Element, name: string): boolean {
   return element.getAttribute(SERVER_GENERATED_ATTRIBUTE)?.split(' ').includes(name) ?? false;

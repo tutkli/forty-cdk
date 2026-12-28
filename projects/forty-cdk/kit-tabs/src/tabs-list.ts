@@ -23,7 +23,7 @@ export class ForTabsList {
   constructor() {
     const { triggers, orientation, loop, dir, activationMode } = this.group;
     const select = (value: string): void => this.group.select(value);
-    role('tablist', { label: this.ariaLabel, orientation });
+    role('tablist', { label: () => this.ariaLabel(), orientation });
     rovingFocus(triggers, linear({ axis: orientation, loop, reachDisabled: true }), {
       dir,
       onMove: (value) => activationMode() === 'automatic' && select(value),

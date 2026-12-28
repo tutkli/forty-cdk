@@ -37,7 +37,7 @@ export abstract class MenuItemBase implements MenuPiece {
     this.menu = injectMenu(piece);
     item(this.menu.options, {
       value: () => this,
-      disabled: this.disabled,
+      disabled: () => this.disabled(),
       text: () => this.textValue() || accessibleTextContent(this.self.element),
     });
   }

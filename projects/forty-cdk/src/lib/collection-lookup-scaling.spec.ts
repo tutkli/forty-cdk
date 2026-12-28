@@ -2,6 +2,18 @@ import { ChangeDetectionStrategy, Component, signal, type Type } from '@angular/
 import { TestBed } from '@angular/core/testing';
 
 import { Collection } from 'forty-cdk/core';
+import {
+  ForSelect as KitSelect,
+  ForSelectContent as KitSelectContent,
+  ForSelectOption as KitSelectOption,
+  ForSelectTrigger as KitSelectTrigger,
+} from 'forty-cdk/kit-select';
+import {
+  ForTabs as KitTabs,
+  ForTabsContent as KitTabsContent,
+  ForTabsList as KitTabsList,
+  ForTabsTrigger as KitTabsTrigger,
+} from 'forty-cdk/kit-tabs';
 import { ForListbox, ForListboxOption } from 'forty-cdk/listbox';
 import { ForMenuContent, ForMenuItem } from 'forty-cdk/menu';
 import { ForMenubar, ForMenubarTrigger } from 'forty-cdk/menubar';
@@ -17,8 +29,10 @@ import { ForTabs, ForTabsContent, ForTabsList, ForTabsTrigger } from 'forty-cdk/
 import { ForToggleGroup, ForToggleGroupItem } from 'forty-cdk/toggle';
 import { ForTree, ForTreeItem, ForTreeItemLabel } from 'forty-cdk/tree';
 
-import { afterEachOverlayCleanup, flush, renderHost } from '../test-utils';
+import { afterEachOverlayCleanup, flush, renderHost, stubPopover } from '../test-utils';
 import { LIBRARY_CODE } from '../test-utils/source-scan';
+
+stubPopover();
 
 const SMALL = 40;
 const LARGE = 400;
@@ -195,6 +209,54 @@ class NavigationMenuHost {
   readonly open = signal<string | null>(lastValue());
 }
 
+@Component({
+  imports: [KitTabs, KitTabsList, KitTabsTrigger, KitTabsContent],
+  host: { 'data-fixture': 'KitTabsHost' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div forTabs [(value)]="selected">
+      <div forTabsList aria-label="Items">
+        @for (v of values; track v) {
+          <button type="button" forTabsTrigger [value]="v">{{ v }}</button>
+        }
+      </div>
+      @for (v of values; track v) {
+        <div forTabsContent [value]="v">{{ v }}</div>
+      }
+    </div>
+  `,
+})
+class KitTabsHost {
+  readonly values = values();
+  readonly selected = signal<string | null>(lastValue());
+}
+
+interface Row {
+  readonly id: string;
+}
+
+@Component({
+  imports: [KitSelect, KitSelectTrigger, KitSelectContent, KitSelectOption],
+  host: { 'data-fixture': 'KitSelectHost' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div forSelect [items]="data" [compareWith]="same" [open]="true" [(value)]="selected">
+      <button forSelectTrigger aria-label="Items">Items</button>
+      <div forSelectContent>
+        @for (row of painted; track row.id) {
+          <button type="button" forSelectOption [value]="row">{{ row.id }}</button>
+        }
+      </div>
+    </div>
+  `,
+})
+class KitSelectHost {
+  readonly data = values().map((id): Row => ({ id }));
+  readonly painted = values().map((id): Row => ({ id }));
+  readonly selected = signal<readonly Row[]>([{ id: lastValue() }]);
+  readonly same = (a: Row, b: Row): boolean => a.id === b.id;
+}
+
 interface Scenario {
   readonly name: string;
   readonly host: Type<unknown>;
@@ -204,6 +266,10 @@ interface Scenario {
 
 /** Every root constructing a `Collection` whose per-item answer looks items up by `value`. */
 const SCENARIOS: Readonly<Record<string, readonly Scenario[]>> = {
+  'kit/src/items/items.ts': [
+    { name: 'Tabs of the kit, last tab selected', host: KitTabsHost },
+    { name: 'Select of the kit, options painted with copies of the data', host: KitSelectHost },
+  ],
   'listbox/src/listbox.ts': [{ name: 'Listbox, last option selected', host: ListboxHost }],
   'radio-group/src/radio-group.ts': [
     { name: 'RadioGroup, last radio selected', host: RadioGroupHost },

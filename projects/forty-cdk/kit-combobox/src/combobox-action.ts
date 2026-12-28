@@ -44,7 +44,7 @@ export class ForComboboxAction {
   constructor() {
     const { effectiveDisabled, list, popup, ring } = injectCombobox('ForComboboxAction');
     const self = host();
-    member<ForComboboxAction>(ring, { value: () => this, disabled: this.disabled });
+    member<ForComboboxAction>(ring, { value: () => this, disabled: () => this.disabled() });
     moveOnKeys(ring, tabRing(), { when: popup.open });
     const press = (): void => {
       if (!effectiveDisabled()) {

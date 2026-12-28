@@ -58,6 +58,22 @@ describe('kit Tree: the work a tree with every node mounted does', () => {
     expect(onLabels.mock.calls.map(([type]) => type)).toEqual(Array(NODES).fill('click'));
   });
 
+  it('reads of each node only the attribute the consumer can replace, once', async () => {
+    const { instance, queryAll, flush } = renderHost(LongTreeHost);
+    instance.shown.set(false);
+    await flush();
+    const read = vi.spyOn(Element.prototype, 'getAttribute');
+    instance.shown.set(true);
+    await flush();
+    const names = read.mock.calls
+      .filter((_, call) => read.mock.contexts[call] instanceof HTMLLIElement)
+      .map(([name]) => name);
+
+    expect(queryAll('[role="treeitem"][aria-level][aria-posinset]')).toHaveLength(NODES);
+    expect([...new Set(names)]).toEqual(['role']);
+    expect(names).toHaveLength(NODES);
+  });
+
   it('places each node once as it mounts, and none as focus moves', async () => {
     const { instance, query, flush } = renderHost(LongTreeHost);
     await flush();

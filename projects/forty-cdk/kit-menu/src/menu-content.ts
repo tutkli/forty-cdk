@@ -13,6 +13,7 @@ import {
   activate,
   beside,
   host,
+  keysOf,
   linear,
   ReplayedEvents,
   role,
@@ -55,8 +56,10 @@ export class ForMenuContent {
       },
       orientation: () => 'vertical',
     });
+    const isForList = keysOf(() => options);
     self.on('keydown', (event) => {
-      if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || isHistoryChord(event)) {
+      const horizontal = ['ArrowLeft', 'ArrowRight'].includes(event.key);
+      if (!horizontal || isHistoryChord(event) || !isForList(event)) {
         return false;
       }
       if (menu.parent && event.key === (menu.dir() === 'rtl' ? 'ArrowRight' : 'ArrowLeft')) {
@@ -93,11 +96,11 @@ export class ForMenuContent {
       dir: menu.dir,
     });
     typeahead(() => options, {
-      from: (event) => options.keyedAt(event.target),
+      from: (event) => options.keyedAt(event),
       onMatch: options.goTo,
     });
     self.on('keydown', (event) => {
-      const at = options.indexAt(event.target);
+      const at = options.keyedAt(event);
       const entry = options.entries()[at];
       const piece = entry?.value as Partial<MenuPiece> | undefined;
       if (event.key !== ' ' || entry?.disabled || !piece?.checkable) {
@@ -109,7 +112,7 @@ export class ForMenuContent {
     activate(options, (piece) => piece.press(false));
 
     injectPointerMove((event) => {
-      const index = options.indexAt(event.target);
+      const index = options.indexAt(event);
       const part = options.hostAt(index);
       if (part && isHoverCapablePointer(event) && !options.entries()[index]!.disabled) {
         part.element.focus({ preventScroll: true });
@@ -122,7 +125,7 @@ export class ForMenuContent {
       }
     });
     preventPointerFocus((event) => {
-      const entry = options.entries()[options.indexAt(event.target)];
+      const entry = options.entries()[options.indexAt(event)];
       return !pressFocusesDescendant(event, self.element) || !!entry?.disabled;
     });
     const piece = menu.parent ? '[forMenuSubContent]' : '[forMenuContent]';

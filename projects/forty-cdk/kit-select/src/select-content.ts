@@ -9,6 +9,7 @@ import {
   isUnset,
   pressFocusesDescendant,
   preventPointerFocus,
+  resolveActiveElement,
 } from 'forty-cdk/core';
 import { warnIfMountedWhileClosed } from 'forty-cdk/core-overlay';
 
@@ -107,11 +108,11 @@ export class ForSelectContent {
       place: modal ? undefined : place,
       isolate: modal ? isolate() : undefined,
       focus: () => (select.vetoesOpenFocus() ? null : this.#initial()),
-      restore: (elsewhere) => !elsewhere && select.returnFocus() && !select.vetoesCloseFocus(),
+      restore: (elsewhere) => !elsewhere && !select.vetoesCloseFocus() && select.returnFocus(),
       tabOut: modal
         ? undefined
         : (event) => {
-            const entry = options.entries()[options.keyedAt(event.target)];
+            const entry = options.entries()[options.keyedAt(event)];
             if (entry && !entry.disabled && !select.multiple()) {
               select.selectOnly(entry.value);
             }
@@ -130,7 +131,7 @@ export class ForSelectContent {
       goTo: highlight.goTo,
     });
     typeahead(() => options, {
-      from: (event) => options.keyedAt(event.target),
+      from: (event) => options.keyedAt(event),
       onMatch: (index) => {
         highlight.goTo(index);
         moved(options.entries()[index]!.value);
@@ -156,7 +157,7 @@ export class ForSelectContent {
       select.activate(value);
     });
     preventPointerFocus((event) => {
-      const entry = options.entries()[options.indexAt(event.target)];
+      const entry = options.entries()[options.indexAt(event)];
       return (
         !pressFocusesDescendant(event, self.element) ||
         (entry !== undefined && (virtual || entry.disabled))
@@ -192,7 +193,7 @@ export class ForSelectContent {
   #reveal(): void {
     untracked(() => {
       const { highlight, options } = this.select;
-      const at = options.keyedAt(this.self.element.ownerDocument.activeElement);
+      const at = options.keyedAt(resolveActiveElement(this.self.element.ownerDocument));
       const first = options.entries()[at]?.value;
       if (at > 0 || (!isUnset(first) && this.select.isSelected(first))) {
         highlight.reveal(at);

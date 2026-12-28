@@ -16,12 +16,15 @@ import {
 
 import {
   cancelDefault,
+  findTabbableEdges,
   injectFieldAnchor,
   isHistoryChord,
   isImeComposing,
   LayerOrder,
+  leavesTabSequence,
   type OrderedLayer,
   registerHandle,
+  resolveActiveElement,
   resolveEventTarget,
   type RootedHandle,
   RootedRegistry,
@@ -30,10 +33,12 @@ import {
 } from 'forty-cdk/core';
 import { anchorSlot } from 'forty-cdk/core-anchored';
 
-import { host, type Host } from '../host/host';
+import { around, encloses } from '../host/around';
+import { host, type Host, plainButton } from '../host/host';
 import { pressesWithSpace } from '../host/order';
+import { skippedByTab } from '../items/items';
 import { because, type Reason } from './cause';
-import { OUTSIDE } from './outside';
+import { OUTSIDE, type OutsideSurface } from './outside';
 import type { Isolation } from './isolate';
 
 interface Trigger extends RootedHandle<Popup> {
@@ -46,6 +51,11 @@ const LEAVING: ReadonlySet<Reason | null> = /* @__PURE__ */ new Set([
   'pointerDownOutside',
   'focusOutside',
 ]);
+
+/** The surfaces that are open. */
+const OPEN = /* @__PURE__ */ new Set<Element>();
+/** The `Tab` presses that closed a surface and went on from its trigger. */
+const LEFT = /* @__PURE__ */ new WeakSet<Event>();
 
 const TRIGGERS = /* @__PURE__ */ new InjectionToken<RootedRegistry<Popup, Trigger>>(
   'POPUP_TRIGGERS',
@@ -225,11 +235,7 @@ export interface ControlsOptions extends Pick<OpensOptions, 'has'> {
  */
 export function controls(target: Popup, options: ControlsOptions): void {
   const self = host();
-  registerHandle(
-    self,
-    () => target.holder.set(self),
-    () => target.holder.update((current) => (current === self ? null : current)),
-  );
+  fills(target.holder, self);
   announces(() => target, options);
   self.on('keydown', (event) => dismisses(target, event));
 }
@@ -248,6 +254,15 @@ export function dismisses(target: Popup, event: KeyboardEvent): boolean {
   event.stopPropagation();
   target.hide('escape', event);
   return true;
+}
+
+/** Keeps `self` in `slot` while it is there. */
+function fills(slot: WritableSignal<Host | null>, self: Host): void {
+  registerHandle(
+    self,
+    () => slot.set(self),
+    () => slot.update((current) => (current === self ? null : current)),
+  );
 }
 
 function announces(target: () => Popup, { has, shows }: ControlsOptions): void {
@@ -303,9 +318,7 @@ export function opens(target: () => Popup, { has, keys = [] }: OpensOptions): vo
   if ((typeof ngDevMode === 'undefined' || ngDevMode) && keys.includes(' ')) {
     pressesWithSpace(self);
   }
-  if (self.element.localName === 'button') {
-    self.state('type', () => 'button');
-  }
+  plainButton(self);
   trigger(target, { has });
   self.on('click', (event) => {
     if (target().open()) {
@@ -345,7 +358,8 @@ export interface SurfaceOptions {
   readonly restore: (elsewhere: boolean) => boolean;
   /**
    * Closes it on `Tab`, after calling this, and focus goes on from the trigger. Return `false` for
-   * `Shift+Tab` to stop at the trigger, or `null` to leave the key alone.
+   * `Shift+Tab` to stop at the trigger, or `null` to leave the key alone. While focus is on a control
+   * that is not an item, it is only called when there is no other to go to in the surface.
    */
   readonly tabOut?: (event: KeyboardEvent) => boolean | null;
   /** Elements that are not outside, besides the surface and its triggers. */
@@ -365,21 +379,16 @@ export function surface(target: Popup, options: SurfaceOptions): void {
   const document = inject(DOCUMENT);
   const injector = inject(Injector);
   const topLayer = inject(TopLayer);
-  void self.id;
 
   self.state('popover', () => 'manual');
   self.state('data-for-surface', () => '');
-  self.state('data-state', () => (target.open() ? 'open' : 'closed'));
-  registerHandle(
-    self,
-    () => target.surface.set(self),
-    () => target.surface.update((current) => (current === self ? null : current)),
-  );
+  reflects(self, () => target);
+  fills(target.surface, self);
   options.place?.(target);
 
   const nested = (event: Event): boolean => {
     const node = resolveEventTarget(event);
-    return !!node && !element.contains(node) && reaches([element], node);
+    return !!node && !encloses(element, node) && reaches([element], node);
   };
   const order = inject(LayerOrder);
   const page = document.documentElement;
@@ -390,7 +399,7 @@ export function surface(target: Popup, options: SurfaceOptions): void {
       !event.defaultPrevented &&
       escapes(target, event) &&
       !nested(event) &&
-      !order.above(layer).some(({ closedBy }) => !closedBy)
+      order.above(layer).length === 0
     ) {
       cancelDefault(event);
       target.hide('escape', event);
@@ -398,8 +407,9 @@ export function surface(target: Popup, options: SurfaceOptions): void {
   };
   const outside = inject(OUTSIDE);
   let closing: Event | null = null;
-  const layer: OrderedLayer = {
+  const layer: OrderedLayer & OutsideSurface = {
     element,
+    opener: () => target.trigger()?.element ?? null,
     contains: (node) =>
       reaches(
         [
@@ -415,31 +425,36 @@ export function surface(target: Popup, options: SurfaceOptions): void {
       outside.tell(event);
       return closing === event;
     },
-  };
-  const onOutside = (event: Event): boolean => {
-    const node = resolveEventTarget(event);
-    const channel = event.type === 'focusin' ? 'focus' : 'pointer';
-    const elsewhere = (over: OrderedLayer): boolean =>
-      (!over.closedBy && over.owns(channel)) || over.contains(node!);
-    if (
-      target.open() &&
-      node &&
-      !order.quiet &&
-      !layer.contains(node) &&
-      !order.above(layer).some(elsewhere)
-    ) {
+    hears: (event, node) => {
+      const channel = event.type === 'pointerdown' ? 'pointer' : 'focus';
+      const over = order.above(layer);
+      if (!target.open() || order.quiet || [layer, ...over].some((each) => each.contains(node))) {
+        return null;
+      }
+      if (over.some((each) => !each.closedBy && each.owns(channel))) {
+        return 'covered';
+      }
       target.hide(channel === 'focus' ? 'focusOutside' : 'pointerDownOutside', event);
       closing = target.open() ? null : event;
-      return !target.open();
-    }
-    return true;
+      return closing ? 'closed' : 'kept';
+    },
+  };
+  const hasNextStop = (event: KeyboardEvent): boolean => {
+    const from = (
+      LEFT.has(event) ? resolveActiveElement(document) : resolveEventTarget(event)
+    ) as Element | null;
+    return (
+      from !== element &&
+      !skippedByTab(from) &&
+      !leavesTabSequence(findTabbableEdges(element), from, event.shiftKey)
+    );
   };
   self.on('keydown', (event) => {
     const { tabOut } = options;
     if (!tabOut || event.key !== 'Tab' || event.ctrlKey || isHistoryChord(event)) {
       return false;
     }
-    const passes = tabOut(event);
+    const passes = hasNextStop(event) ? null : tabOut(event);
     if (passes === null) {
       return false;
     }
@@ -448,14 +463,17 @@ export function surface(target: Popup, options: SurfaceOptions): void {
       return false;
     }
     target.focusBack();
-    return event.shiftKey && !passes;
+    LEFT.add(event);
+    const stops = event.shiftKey && !passes;
+    if (!stops) {
+      outside.left(layer);
+    }
+    return stops;
   });
 
   let shown = false;
   let leave: (() => void) | undefined;
   inject(DestroyRef).onDestroy(() => leave?.());
-  let release: (() => void) | undefined;
-  let unlisten: (() => void) | undefined;
   effect((onCleanup) => {
     const round = target.round();
     if (!target.open()) {
@@ -466,6 +484,7 @@ export function surface(target: Popup, options: SurfaceOptions): void {
       }
       return;
     }
+    const undo: (() => void)[] = [];
     const opening = afterNextRender(
       () => {
         target.closedBy();
@@ -478,13 +497,12 @@ export function surface(target: Popup, options: SurfaceOptions): void {
         }
         page.addEventListener('keydown', onEscape);
         document.addEventListener('keydown', onEscape);
-        const leaveOrder = order.enter(layer);
-        const ignore = outside.listen(onOutside);
-        unlisten = () => {
-          ignore();
-          leaveOrder();
-        };
-        release = options.isolate?.enter();
+        OPEN.add(element);
+        undo.push(order.enter(layer), outside.listen(layer), () => OPEN.delete(element));
+        const release = options.isolate?.enter();
+        if (release) {
+          undo.push(release);
+        }
         const focus = options.focus();
         if (focus) {
           runInitialFocusMove(() => focus.focus());
@@ -496,10 +514,7 @@ export function surface(target: Popup, options: SurfaceOptions): void {
       opening.destroy();
       page.removeEventListener('keydown', onEscape);
       document.removeEventListener('keydown', onEscape);
-      unlisten?.();
-      unlisten = undefined;
-      release?.();
-      release = undefined;
+      undo.forEach((run) => run());
       untracked(() => {
         const again = target.round() !== round;
         if (shown && !again && options.restore(LEAVING.has(target.closedBy()))) {
@@ -536,26 +551,19 @@ function intoCell(element: HTMLElement, trigger: HTMLElement | undefined): void 
 
 /** Whether the key is an `Escape` for `target`: it is open, and no surface is open inside its own. */
 function escapes(target: Popup, event: KeyboardEvent): boolean {
-  const inner = '[data-for-surface][data-state="open"]';
+  const surface = target.surface()?.element;
   return (
     event.key === 'Escape' &&
     !isImeComposing(event) &&
     target.open() &&
-    !target.surface()?.element.querySelector(inner)
+    ![...OPEN].some((inner) => inner !== surface && encloses(surface, inner))
   );
 }
 
 /** Whether `node` is in one of `parts`, or in an element that something in them controls. */
 function reaches(parts: readonly Element[], node: Node): boolean {
-  if (parts.some((part) => part.contains(node))) {
-    return true;
-  }
-  const from = node instanceof Element ? node : node.parentElement;
-  const surface = from?.closest('[id]');
-  if (!surface) {
-    return false;
-  }
-  const controls = `[aria-controls~="${CSS.escape(surface.id)}"]`;
-  const opener = parts.map((part) => part.querySelector(controls)).find(Boolean);
-  return !!opener || (!!surface.parentElement && reaches(parts, surface.parentElement));
+  const path = [...around(node)];
+  const isControlled = ({ id }: Element): boolean =>
+    !!id && parts.some((part) => part.querySelector(`[aria-controls~="${CSS.escape(id)}"]`));
+  return path.some((element) => parts.includes(element)) || path.some(isControlled);
 }

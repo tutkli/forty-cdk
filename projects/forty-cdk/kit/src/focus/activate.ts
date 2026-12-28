@@ -1,5 +1,6 @@
 import { isUnset } from 'forty-cdk/core';
 
+import { standingFor } from '../host/around';
 import { pressesWithSpace } from '../host/order';
 import { type Items, worker } from '../items/items';
 
@@ -19,7 +20,8 @@ export interface ActivateOptions {
 
 /**
  * Runs `run` with the item the user presses, by pointer or keyboard. `Space` and `Enter` are
- * synthesized on elements that are not native buttons; a disabled item is never run.
+ * synthesized on elements that are not native buttons, except `Enter` on a link, which the browser
+ * presses itself, so that `Ctrl`, `Shift` and `Meta` open it elsewhere. A disabled item is never run.
  *
  * @experimental It can change in any version.
  */
@@ -34,14 +36,14 @@ export function activate<T>(
   }
   let pressed: HTMLElement | null = null;
   const pressable = (event: KeyboardEvent): HTMLElement | null => {
-    const element = list.hostAt(list.indexAt(event.target))?.element;
-    return element && element === event.target && element.localName !== 'button' ? element : null;
+    const element = list.hostAt(list.keyedAt(event))?.element;
+    return element && element.localName !== 'button' ? element : null;
   };
   const isDisabled = (element: HTMLElement): boolean =>
     list.entries()[list.indexAt(element)]?.disabled ?? true;
 
   self.on('click', (event) => {
-    const entry = list.entries()[list.indexAt(event.target)];
+    const entry = list.entries()[list.indexAt(event)];
     if (!entry || entry.disabled || isUnset(entry.value) || !when(event)) {
       return false;
     }
@@ -52,8 +54,8 @@ export function activate<T>(
     if (!keys.includes(event.key) || !when(event)) {
       return false;
     }
-    const atOnce = onKeyDown || list.indexAt(event.target) < 0;
-    const held = atOnce && list.entries()[list.keyedAt(event.target)];
+    const atOnce = onKeyDown || list.indexAt(event) < 0;
+    const held = atOnce && list.entries()[list.keyedAt(event)];
     if (held) {
       if (!held.disabled && !isUnset(held.value)) {
         run(held.value, event);
@@ -61,21 +63,22 @@ export function activate<T>(
       return true;
     }
     const element = pressable(event);
-    if (!element) {
+    const onLink = [...standingFor(event)].some((part) => part.matches('a[href]'));
+    if (!element || (event.key === 'Enter' && onLink)) {
       return false;
     }
+    const enabled = !isDisabled(element);
     if (event.key === ' ') {
-      pressed = isDisabled(element) ? null : element;
+      pressed = enabled ? element : null;
       return true;
     }
-    if (isDisabled(element)) {
-      return false;
+    if (enabled) {
+      element.click();
     }
-    element.click();
-    return true;
+    return enabled;
   });
   self.on('keyup', (event) => {
-    if (event.key !== ' ' || !pressed || pressed !== event.target) {
+    if (event.key !== ' ' || !pressed || pressable(event) !== pressed) {
       return false;
     }
     const element = pressed;
