@@ -104,6 +104,11 @@ import {
 } from 'forty-cdk/switch';
 
 import {
+  FOR_TOGGLE_GROUP_HOST_DIRECTIVE_INPUTS as KIT_TOGGLE_GROUP_INPUTS,
+  FOR_TOGGLE_GROUP_HOST_DIRECTIVE_OUTPUTS as KIT_TOGGLE_GROUP_OUTPUTS,
+  ForToggleGroup as KitToggleGroup,
+} from 'forty-cdk/kit-toggle-group';
+import {
   FOR_TOGGLE_GROUP_HOST_DIRECTIVE_INPUTS,
   FOR_TOGGLE_GROUP_HOST_DIRECTIVE_OUTPUTS,
   FOR_TOGGLE_HOST_DIRECTIVE_INPUTS,
@@ -268,6 +273,12 @@ const cases: readonly ConfigCase[] = [
     directive: ForToggleGroup,
     inputs: FOR_TOGGLE_GROUP_HOST_DIRECTIVE_INPUTS,
     outputs: FOR_TOGGLE_GROUP_HOST_DIRECTIVE_OUTPUTS,
+  },
+  {
+    name: 'ForToggleGroup of the kit',
+    directive: KitToggleGroup,
+    inputs: KIT_TOGGLE_GROUP_INPUTS,
+    outputs: KIT_TOGGLE_GROUP_OUTPUTS,
   },
 ];
 

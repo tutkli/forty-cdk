@@ -516,6 +516,10 @@ export const routes: Routes = [
     loadComponent: () => import('./fixtures/kit-menubar.fixture').then((m) => m.KitMenubarFixture),
   },
   {
+    path: 'kit-toolbar',
+    loadComponent: () => import('./fixtures/kit-toolbar.fixture').then((m) => m.KitToolbarFixture),
+  },
+  {
     path: 'kit-select-modal',
     loadComponent: () =>
       import('./fixtures/kit-select-modal.fixture').then((m) => m.KitSelectModalFixture),

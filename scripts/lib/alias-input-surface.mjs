@@ -69,6 +69,8 @@ export const ALIAS_INPUT_SURFACE = {
   'kit-radio-group/ForRadioGroup': ['_dirInput'],
   'kit-select/ForSelect': ['_dirInput'],
   'kit-tabs/ForTabs': ['_dirInput'],
+  'kit-toggle-group/ForToggleGroup': ['_dirInput'],
+  'kit-toolbar/ForToolbar': ['_dirInput'],
   'kit-tree/ForTree': ['_dirInput'],
   'kit-tree/ForTreeItem': ['_selectable'],
   'listbox/ForListbox': ['_dirInput', '_selectionFollowsFocusInput'],

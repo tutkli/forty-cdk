@@ -220,6 +220,14 @@
         "./dist/forty-cdk/kit-menubar",
         "./projects/forty-cdk/kit-menubar/src/public-api.ts"
       ],
+      "forty-cdk/kit-toolbar": [
+        "./dist/forty-cdk/kit-toolbar",
+        "./projects/forty-cdk/kit-toolbar/src/public-api.ts"
+      ],
+      "forty-cdk/kit-toggle-group": [
+        "./dist/forty-cdk/kit-toggle-group",
+        "./projects/forty-cdk/kit-toggle-group/src/public-api.ts"
+      ],
       "forty-cdk/kit-select": [
         "./dist/forty-cdk/kit-select",
         "./projects/forty-cdk/kit-select/src/public-api.ts"

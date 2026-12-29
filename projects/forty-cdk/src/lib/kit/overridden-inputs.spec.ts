@@ -18,6 +18,12 @@ import {
   ForSelectTrigger,
 } from 'forty-cdk/kit-select';
 import { FOR_TABS_CONTEXT, ForTabs, ForTabsList, ForTabsTrigger } from 'forty-cdk/kit-tabs';
+import {
+  FOR_TOGGLE_GROUP_CONTEXT,
+  ForToggleGroup,
+  ForToggleGroupItem,
+} from 'forty-cdk/kit-toggle-group';
+import { ForToolbar, ForToolbarButton, provideForToolbar } from 'forty-cdk/kit-toolbar';
 import { FOR_TREE_CONTEXT, ForTree, ForTreeItem } from 'forty-cdk/kit-tree';
 import { pressKey } from 'forty-cdk/testing';
 
@@ -95,11 +101,46 @@ class ColumnBar extends ForMenubar {
   override readonly loop = input(false, { transform: booleanAttribute });
 }
 
+@Directive({
+  selector: '[offToolbarButton]',
+})
+class OffToolbarButton extends ForToolbarButton {
+  override readonly disabled = input(true, { transform: booleanAttribute });
+}
+
+@Directive({
+  selector: '[columnToolbar]',
+  providers: provideForToolbar(ColumnToolbar),
+})
+class ColumnToolbar extends ForToolbar {
+  override readonly orientation = input<'horizontal' | 'vertical'>('vertical');
+  override readonly loop = input(false, { transform: booleanAttribute });
+}
+
+@Directive({
+  selector: 'button[offToggle]',
+})
+class OffToggle extends ForToggleGroupItem {
+  override readonly disabled = input(true, { transform: booleanAttribute });
+}
+
+@Directive({
+  selector: '[columnToggles]',
+  providers: [{ provide: FOR_TOGGLE_GROUP_CONTEXT, useExisting: ColumnToggles }],
+})
+class ColumnToggles extends ForToggleGroup {
+  override readonly ariaLabel = input<string | null>('Column');
+  override readonly orientation = input<'horizontal' | 'vertical'>('vertical');
+  override readonly loop = input(false, { transform: booleanAttribute });
+}
+
 @Component({
   imports: [
     ByLetter,
     ColumnBar,
     ColumnTabs,
+    ColumnToggles,
+    ColumnToolbar,
     ForCombobox,
     ForComboboxContent,
     ForComboboxInput,
@@ -114,12 +155,16 @@ class ColumnBar extends ForMenubar {
     ForSelectTrigger,
     ForTabsList,
     ForTabsTrigger,
+    ForToggleGroupItem,
+    ForToolbarButton,
     ForTreeItem,
     OffItem,
     OffOption,
     OffRadio,
     OffSuggestion,
     OffTab,
+    OffToggle,
+    OffToolbarButton,
     RowGroup,
     RowTree,
   ],
@@ -167,6 +212,20 @@ class ColumnBar extends ForMenubar {
           </div>
         </div>
       }
+      @case ('toggles') {
+        <div columnToggles id="root" (valueChange)="picked.set($event)">
+          <button offToggle value="c" id="off">C</button>
+          <button forToggleGroupItem value="a" id="first">A</button>
+          <button forToggleGroupItem value="b" id="last">B</button>
+        </div>
+      }
+      @case ('toolbar') {
+        <div columnToolbar id="root">
+          <button offToolbarButton id="off" (click)="picked.set(['off'])">C</button>
+          <button forToolbarButton id="first">A</button>
+          <button forToolbarButton id="last">B</button>
+        </div>
+      }
       @case ('tree') {
         <ul rowTree id="root">
           <li forTreeItem value="a" id="first">A</li>
@@ -197,7 +256,7 @@ describe('kit primitives: a subclass that declares an input again', () => {
     return { ...page, part: (id: string) => page.query(`#${id}`)! };
   }
 
-  it.each(['select', 'combobox', 'menu', 'radio', 'tabs'])(
+  it.each(['select', 'combobox', 'menu', 'radio', 'tabs', 'toggles', 'toolbar'])(
     'does not press an item it disables: %s',
     async (shown) => {
       const { part, instance, flush: settle } = await render(shown);
@@ -213,6 +272,8 @@ describe('kit primitives: a subclass that declares an input again', () => {
     ['radio', 'ArrowRight', 'horizontal'],
     ['tabs', 'ArrowDown', 'vertical'],
     ['menubar', 'ArrowDown', 'vertical'],
+    ['toggles', 'ArrowDown', null],
+    ['toolbar', 'ArrowDown', 'vertical'],
   ])('moves on its axis and stops at the end: %s', async (shown, key, orientation) => {
     const { part } = await render(shown);
     expect(part('root').getAttribute('aria-orientation')).toBe(orientation);
@@ -223,8 +284,11 @@ describe('kit primitives: a subclass that declares an input again', () => {
     expect(document.activeElement).toBe(part('last'));
   });
 
-  it('takes its name', async () => {
-    expect((await render('radio')).part('root').getAttribute('aria-label')).toBe('Row');
+  it.each([
+    ['radio', 'Row'],
+    ['toggles', 'Column'],
+  ])('takes its name: %s', async (shown, name) => {
+    expect((await render(shown)).part('root').getAttribute('aria-label')).toBe(name);
   });
 
   it('moves through a tree on its axis, and says how many it selects', async () => {
