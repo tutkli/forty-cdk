@@ -52,11 +52,12 @@ It also behaves differently here:
 
 - **Pass `[]` while the data loads, not `undefined`.** Whether there is `[items]` is read when the list opens. If it arrives later, the keyboard does not reach the options that are not mounted until the list opens again.
 - **Give `[itemToLabel]` when the values are ids or objects.** The text of an option is not read, so without it `[forSelectValue]` shows the value and typing looks for it.
-- **The list opens at the selected value, also when it is far away**, if that value is in `[items]`. Otherwise it opens at the first enabled option. There is no `[selectedIndex]` to say where a value that is not loaded is.
+- **The list opens at the selected value, also when it is far away**, if that value is in `[items]`. Otherwise the value is kept and the list opens at the first enabled option. There is no `[selectedIndex]` to ask for its page, so load it before the list opens.
 - **`[selectionFollowsFocus]` works here too**, and so does the one in `provideForSelectDefaults()`: an app that turns it on for every select changes the value of these lists with the arrows. The published one leaves virtualized lists out of the default and throws in development when you bind it.
 - **Range selection, `Ctrl+A` and `selectAll()` reach every enabled value**, mounted or not. `[forSelectVirtualized]` does not allow ranges.
 - **An option whose value is not in `[items]`**, such as "Add new…", stays mounted before or after all the others. The arrows reach it, and its own `[disabled]` counts.
 - **The keyboard reaches only the values in memory.** To add them as the user scrolls, see [Load by pages](#load-by-pages).
+- **Leave no gaps in `[items]`.** Only the loaded values go in it, one after another. See [what happens with a gap](../kit/README.md#virtualized-lists-take-items). To jump to options that are not loaded, use the [published Select](../select/README.md#virtualization).
 
 ### Load by pages
 

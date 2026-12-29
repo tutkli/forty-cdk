@@ -58,8 +58,9 @@ It also behaves differently here:
 - **An option whose value is not in `[items]`**, such as "Add new…", stays mounted before or after all the others. The arrows reach it, its own `[disabled]` counts, and `[forComboboxStatus]` and `[forComboboxEmpty]` do not count it as a result.
 - **Each value appears once in `[items]`.** A repeated one is taken for the first.
 - **The highlighted option stays highlighted when it is scrolled away**, and `Enter` selects it. The published one highlights another.
-- **With `openHighlight="selected"`, the list opens at the selected value, also when it is far away**, if that value is in `[items]`. `(scrollToIndex)` can emit as the list opens.
+- **With `openHighlight="selected"`, the list opens at the selected value, also when it is far away**, if that value is in `[items]`. Otherwise the value is kept and the list opens at the first enabled option. There is no `[selectedIndex]` to ask for its page, so load it before the list opens. `(scrollToIndex)` can emit as the list opens.
 - **The keyboard reaches only the values in memory.** To add them as the user scrolls, see [Load by pages](#load-by-pages).
+- **Leave no gaps in `[items]`.** Only the loaded values go in it, one after another. See [what happens with a gap](../kit/README.md#virtualized-lists-take-items). To jump to options that are not loaded, use the [published Combobox](../combobox/README.md#virtualization).
 
 To virtualize the options, follow [the example of Select](../kit-select/README.md#virtualize-the-options) with the pieces of the combobox.
 

@@ -111,6 +111,7 @@ const ROWS = Array.from({ length: 100 }, (_, i) => ({ id: `id${i}`, name: `Row $
       forCombobox
       #combobox="forCombobox"
       [autocompleteMode]="mode()"
+      [openHighlight]="openHighlight()"
       [items]="ids()"
       [total]="total()"
       [isItemDisabled]="isDisabled"
@@ -147,6 +148,7 @@ const ROWS = Array.from({ length: 100 }, (_, i) => ({ id: `id${i}`, name: `Row $
 })
 class IdsHost {
   readonly mode = signal<'list' | 'both'>('list');
+  readonly openHighlight = signal<'first' | 'selected'>('first');
   readonly rows = signal(ROWS);
   readonly total = signal<Total | undefined>(undefined);
   readonly start = signal(0);
@@ -326,6 +328,25 @@ describe('ForCombobox with [items]', () => {
       await settle();
       expect(input.value).toBe('Row 0');
     });
+  });
+
+  it('keeps a value that is not loaded, and opens at it once it is', async () => {
+    const { active, host, press, settle } = await setupIds((all) => {
+      all.open.set(false);
+      all.openHighlight.set('selected');
+      all.rows.set(ROWS.slice(0, 50));
+      all.value.set(['id70']);
+    });
+    await press('ArrowDown');
+    expect(active()).toBe('id0');
+    expect(host.asked).toEqual([]);
+    expect(host.value()).toEqual(['id70']);
+
+    host.open.set(false);
+    host.rows.set(ROWS);
+    await settle();
+    await press('ArrowDown');
+    expect(active()).toBe('id70');
   });
 
   describe('options outside the data', () => {
