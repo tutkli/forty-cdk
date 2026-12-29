@@ -131,6 +131,17 @@ describe('ForTree with [items]', () => {
     expect(active()).toBe('zeta');
   });
 
+  it('keeps a value that is not loaded, and is entered at the first node', async () => {
+    const { focus, active, instance, names } = await setup((host) => {
+      host.folders.set([A, B]);
+      host.value.set([ZETA]);
+    });
+    await focus();
+    expect(active()).toBe('a');
+    expect(instance.scrolled).toEqual([]);
+    expect(names()).toEqual(['zeta']);
+  });
+
   it('stays where it is scrolled when a node is pressed', async () => {
     const { node, settle, active, instance } = await setup((host) => {
       host.expanded.set([C]);

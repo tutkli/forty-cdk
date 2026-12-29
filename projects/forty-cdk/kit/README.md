@@ -272,7 +272,11 @@ A primitive answers a click or a key on its own element before your listeners, w
 
 ### Virtualized lists take `[items]`
 
-Select, Combobox and Tree have no `[for…Virtualized]` companion. Bind the whole data in `[items]`, render the part you want and answer `(scrollToIndex)`. Ranges, typing and selection then work over every item, mounted or not. The values must be in memory: a list that knows only its total cannot be virtualized this way.
+Select, Combobox and Tree have no `[for…Virtualized]` companion. Bind the whole data in `[items]`, render the part you want and answer `(scrollToIndex)`. Ranges, typing and selection then work over every item, mounted or not. The values must be in memory, at least the pages loaded so far: the keyboard cannot go to a position that has no value yet.
+
+- **Leave no gaps.** An array with holes can throw when the list opens. With `null` or `undefined` in the place of each missing value, the arrows get stuck, because all of them are the same value. With a different placeholder object in each place, the user can choose one as the value, and loses their place when the real one arrives.
+- **A selected value that is not loaded is kept, and the list opens at its first enabled item.** Nothing asks you for its page. Load the page before the list opens if the user has to start there.
+- **For a list served by random access, use the published primitive.** With `[totalCount]` it goes to any position, and you load the values once it asks for them.
 
 ### Wait before loading the next page
 

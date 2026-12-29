@@ -138,6 +138,22 @@ describe('ForSelect with [items] that are objects', () => {
     expect(active()).toBe('row-3');
   });
 
+  it('keeps a value that is not loaded, and opens at it once it is', async () => {
+    const { active, instance, flush } = await setup((host) => host.value.set([{ id: 7 }]));
+    expect(active()).toBe('row-0');
+    expect(instance.value()).toEqual([{ id: 7 }]);
+
+    instance.rows.set(rowsUpTo(10));
+    await flush();
+    expect(active()).toBe('row-0');
+
+    instance.open.set(false);
+    await flush();
+    instance.open.set(true);
+    await flush();
+    expect(active()).toBe('row-7');
+  });
+
   it('compares a fixed number of times for each option, however many there are', async () => {
     const LENGTH = 300;
     compared = 0;
