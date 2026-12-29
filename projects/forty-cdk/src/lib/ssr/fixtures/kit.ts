@@ -37,6 +37,7 @@ import {
   ForMenuSub,
   ForMenuSubTrigger,
 } from 'forty-cdk/kit-menu';
+import { ForMenubar, ForMenubarTrigger } from 'forty-cdk/kit-menubar';
 import { ForRadio, ForRadioGroup, ForRadioIndicator } from 'forty-cdk/kit-radio-group';
 import {
   ForSelect,
@@ -296,6 +297,21 @@ export class KitMenuCheckableOpenFixture {}
   `,
 })
 export class KitContextMenuOpenFixture {}
+
+@Component({
+  imports: [ForMenubar, ForMenubarTrigger, ForMenuContent, ForMenuItem],
+  host: { 'data-fixture': 'kit-menubar-open' },
+  template: `
+    <div forMenubar value="edit" ariaLabel="Kit application">
+      <button forMenubarTrigger value="file">File</button>
+      <button forMenubarTrigger value="edit">Edit</button>
+      <div forMenuContent>
+        <button forMenuItem>Undo</button>
+      </div>
+    </div>
+  `,
+})
+export class KitMenubarOpenFixture {}
 
 @Component({
   imports: [

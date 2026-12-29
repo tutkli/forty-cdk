@@ -7,7 +7,7 @@ foldInto: kit#primitives-on-the-kit
 
 # Menu on the kit
 
-[Menu](../menu/README.md) rebuilt on the [kit](../kit/README.md), from `forty-cdk/kit-menu`. It is experimental and can change in any version. Use it with the dropdown menu and the context menu of the kit, never with the published ones.
+[Menu](../menu/README.md) rebuilt on the [kit](../kit/README.md), from `forty-cdk/kit-menu`. It is experimental and can change in any version. Use it with the dropdown menu, the context menu and the menubar of the kit, never with the published ones.
 
 ## API
 
@@ -21,9 +21,9 @@ The pieces, inputs and outputs are the published ones, and what follows also app
 | Members of the roots  | Have other names: see [From the menu to `popup`](#from-the-menu-to-popup)                                               |
 | Subclasses of a root  | Override `vetoesOpenFocus` and `vetoesCloseFocus` instead of `emitAutoFocusOnOpen()` and `emitAutoFocusOnClose()`       |
 | Types                 | There is no `ForMenuContext`, `ForMenuItemHandle` or `ForMenuCloseReason` for these menus                               |
-| Codes of the messages | Are `FORCDK-KIT-MENU-…`, `FORCDK-KIT-DROPDOWN-MENU-…` and `FORCDK-KIT-CONTEXT-MENU-…`                                   |
+| Codes of the messages | Are `FORCDK-KIT-MENU-…`, `FORCDK-KIT-DROPDOWN-MENU-…`, `FORCDK-KIT-CONTEXT-MENU-…` and `FORCDK-KIT-MENUBAR-…`           |
 
-There is no menubar on the kit yet. The published one does not work with these pieces.
+The published menubar does not work with these pieces. Use the [one of the kit](../kit-menubar/README.md).
 
 It also behaves differently here:
 

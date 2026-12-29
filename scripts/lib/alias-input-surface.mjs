@@ -63,6 +63,8 @@ export const ALIAS_INPUT_SURFACE = {
   'kit-dropdown-menu/ForDropdownMenuTrigger': ['_idInput'],
   'kit-menu/ForMenu': ['_dirInput'],
   'kit-menu/ForMenuSub': ['_dirInput'],
+  'kit-menubar/ForMenubar': ['_dirInput'],
+  'kit-menubar/ForMenubarTrigger': ['_idInput'],
   'kit-radio-group/ForRadio': ['_idInput'],
   'kit-radio-group/ForRadioGroup': ['_dirInput'],
   'kit-select/ForSelect': ['_dirInput'],

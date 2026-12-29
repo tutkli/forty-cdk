@@ -8,6 +8,7 @@ import {
 } from 'forty-cdk/kit-combobox';
 import { ForDropdownMenu, ForDropdownMenuTrigger } from 'forty-cdk/kit-dropdown-menu';
 import { ForMenuContent, ForMenuItem } from 'forty-cdk/kit-menu';
+import { FOR_MENUBAR_CONTEXT, ForMenubar, ForMenubarTrigger } from 'forty-cdk/kit-menubar';
 import { FOR_RADIO_GROUP_CONTEXT, ForRadio, ForRadioGroup } from 'forty-cdk/kit-radio-group';
 import {
   FOR_SELECT_CONTEXT,
@@ -85,9 +86,19 @@ class ByLetter extends ForSelect {
   override readonly compareWith = input((a: string, b: string) => a[0] === b[0]);
 }
 
+@Directive({
+  selector: '[columnBar]',
+  providers: [{ provide: FOR_MENUBAR_CONTEXT, useExisting: ColumnBar }],
+})
+class ColumnBar extends ForMenubar {
+  override readonly orientation = input<'horizontal' | 'vertical'>('vertical');
+  override readonly loop = input(false, { transform: booleanAttribute });
+}
+
 @Component({
   imports: [
     ByLetter,
+    ColumnBar,
     ColumnTabs,
     ForCombobox,
     ForComboboxContent,
@@ -95,6 +106,7 @@ class ByLetter extends ForSelect {
     ForDropdownMenu,
     ForDropdownMenuTrigger,
     ForMenuContent,
+    ForMenubarTrigger,
     ForRadio,
     ForSelect,
     ForSelectContent,
@@ -123,6 +135,12 @@ class ByLetter extends ForSelect {
         <div forCombobox [open]="true" [(value)]="picked">
           <input forComboboxInput />
           <div forComboboxContent><div offSuggestion value="a" id="off">A</div></div>
+        </div>
+      }
+      @case ('menubar') {
+        <div columnBar id="root">
+          <button forMenubarTrigger value="a" id="first">A</button>
+          <button forMenubarTrigger value="b" id="last">B</button>
         </div>
       }
       @case ('menu') {
@@ -194,6 +212,7 @@ describe('kit primitives: a subclass that declares an input again', () => {
   it.each([
     ['radio', 'ArrowRight', 'horizontal'],
     ['tabs', 'ArrowDown', 'vertical'],
+    ['menubar', 'ArrowDown', 'vertical'],
   ])('moves on its axis and stops at the end: %s', async (shown, key, orientation) => {
     const { part } = await render(shown);
     expect(part('root').getAttribute('aria-orientation')).toBe(orientation);

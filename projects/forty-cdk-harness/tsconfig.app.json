@@ -67,6 +67,7 @@
       "forty-cdk/kit-menu": ["../forty-cdk/kit-menu/src/public-api.ts"],
       "forty-cdk/kit-dropdown-menu": ["../forty-cdk/kit-dropdown-menu/src/public-api.ts"],
       "forty-cdk/kit-context-menu": ["../forty-cdk/kit-context-menu/src/public-api.ts"],
+      "forty-cdk/kit-menubar": ["../forty-cdk/kit-menubar/src/public-api.ts"],
       "forty-cdk/kit-select": ["../forty-cdk/kit-select/src/public-api.ts"],
       "forty-cdk/kit-tabs": ["../forty-cdk/kit-tabs/src/public-api.ts"],
       "forty-cdk/kit-radio-group": ["../forty-cdk/kit-radio-group/src/public-api.ts"],

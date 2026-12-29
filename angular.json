@@ -91,6 +91,7 @@
               "../kit-menu/src/**/*.spec.ts",
               "../kit-dropdown-menu/src/**/*.spec.ts",
               "../kit-context-menu/src/**/*.spec.ts",
+              "../kit-menubar/src/**/*.spec.ts",
               "../kit-select/src/**/*.spec.ts",
               "../kit-tabs/src/**/*.spec.ts",
               "../kit-radio-group/src/**/*.spec.ts",

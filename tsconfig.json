@@ -216,6 +216,10 @@
         "./dist/forty-cdk/kit-context-menu",
         "./projects/forty-cdk/kit-context-menu/src/public-api.ts"
       ],
+      "forty-cdk/kit-menubar": [
+        "./dist/forty-cdk/kit-menubar",
+        "./projects/forty-cdk/kit-menubar/src/public-api.ts"
+      ],
       "forty-cdk/kit-select": [
         "./dist/forty-cdk/kit-select",
         "./projects/forty-cdk/kit-select/src/public-api.ts"

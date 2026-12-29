@@ -203,7 +203,7 @@ A movement is any function of type `Move`: it takes the key and the place the us
 
 ## What changes from the published primitives
 
-Eight primitives are also available rebuilt on the kit, with the same names and selectors. They work beside the published ones in one app, as long as each family comes from a single place: do not mix pieces of `forty-cdk/select` with pieces of `forty-cdk/kit-select`.
+Nine primitives are also available rebuilt on the kit, with the same names and selectors. They work beside the published ones in one app, as long as each family comes from a single place: do not mix pieces of `forty-cdk/select` with pieces of `forty-cdk/kit-select`.
 
 ### The surface stays where you write it
 

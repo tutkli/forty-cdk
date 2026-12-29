@@ -58,6 +58,10 @@ import {
   ForMenuSubTrigger as KitMenuSubTrigger,
 } from 'forty-cdk/kit-menu';
 import {
+  FOR_MENUBAR_CONTEXT as KIT_MENUBAR_CONTEXT,
+  ForMenubarTrigger as KitMenubarTrigger,
+} from 'forty-cdk/kit-menubar';
+import {
   FOR_RADIO_GROUP_CONTEXT as KIT_RADIO_GROUP_CONTEXT,
   ForRadio as KitRadio,
 } from 'forty-cdk/kit-radio-group';
@@ -408,6 +412,15 @@ class ImpostorKitDropdownMenuHost {}
 class ImpostorKitContextMenuHost {}
 
 @Component({
+  host: { 'data-fixture': 'impostor-kit-menubar-host' },
+  imports: [KitMenubarTrigger],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_MENUBAR_CONTEXT, useValue: {} }],
+  template: `<button forMenubarTrigger value="file"></button>`,
+})
+class ImpostorKitMenubarHost {}
+
+@Component({
   host: { 'data-fixture': 'impostor-kit-select-host' },
   imports: [KitSelectValue],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -752,7 +765,7 @@ const KIT_GUARDED: readonly GuardedRoot[] = [
     source: 'kit-menu/src/menu-context.ts',
     calls: 1,
     token: 'FOR_MENU_CONTEXT',
-    root: '[forMenu], [forDropdownMenu], [forContextMenu], or [forMenuSub]',
+    root: '[forMenu], [forDropdownMenu], [forContextMenu], [forMenubar], or [forMenuSub]',
     piece: 'ForMenuSubTrigger',
     host: ImpostorKitMenuHost,
   },
@@ -765,6 +778,15 @@ const KIT_GUARDED: readonly GuardedRoot[] = [
     root: '[forDropdownMenu], [forContextMenu], or another [forMenuSub]',
     piece: 'ForMenuSub',
     host: ImpostorKitMenuSubHost,
+  },
+  {
+    entryPoint: 'kit-menubar',
+    source: 'kit-menubar/src/menubar-context.ts',
+    calls: 1,
+    token: 'FOR_MENUBAR_CONTEXT',
+    root: '[forMenubar]',
+    piece: 'ForMenubarTrigger',
+    host: ImpostorKitMenubarHost,
   },
   {
     entryPoint: 'kit-radio-group',
