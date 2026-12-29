@@ -69,12 +69,13 @@ function publicNames(): Map<string, Set<string>> {
 function helperTokens(): Map<string, string[]> {
   const helpers = new Map<string, string[]>();
   for (const [path, code] of LIBRARY_CODE) {
-    if (INTERNAL_TIER.has(entryPointOf(path))) {
+    const entry = entryPointOf(path);
+    if (INTERNAL_TIER.has(entry)) {
       continue;
     }
     for (const match of code.matchAll(HELPER_DECLARATION)) {
       helpers.set(
-        match[1]!,
+        `${entry}/${match[1]!}`,
         [...match[2]!.matchAll(PROVIDED_TOKEN)].map((token) => token[1]!),
       );
     }
@@ -100,7 +101,7 @@ function rootsWithPrivateTokens(): Root[] {
       const providers = body.slice(start).trim();
       const tokens = [...providers.matchAll(PROVIDED_TOKEN)].map((token) => token[1]!);
       for (const call of providers.matchAll(HELPER_CALL)) {
-        tokens.push(...(helpers.get(call[1]!) ?? []));
+        tokens.push(...(helpers.get(`${entry}/${call[1]!}`) ?? []));
       }
       const privateTokens = [...new Set(tokens.filter((token) => !exported.has(token)))];
       if (privateTokens.length > 0) {

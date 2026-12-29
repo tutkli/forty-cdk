@@ -52,6 +52,13 @@ import {
   ForSelectValue,
 } from 'forty-cdk/kit-select';
 import { ForTabs, ForTabsContent, ForTabsList, ForTabsTrigger } from 'forty-cdk/kit-tabs';
+import { ForToggleGroup, ForToggleGroupItem } from 'forty-cdk/kit-toggle-group';
+import {
+  ForToolbar,
+  ForToolbarButton,
+  ForToolbarLink,
+  ForToolbarSeparator,
+} from 'forty-cdk/kit-toolbar';
 import {
   ForTree,
   ForTreeGroup,
@@ -312,6 +319,41 @@ export class KitContextMenuOpenFixture {}
   `,
 })
 export class KitMenubarOpenFixture {}
+
+@Component({
+  imports: [
+    ForToolbar,
+    ForToolbarButton,
+    ForToolbarLink,
+    ForToolbarSeparator,
+    ForToggleGroup,
+    ForToggleGroupItem,
+  ],
+  host: { 'data-fixture': 'kit-toolbar' },
+  template: `
+    <div forToolbar ariaLabel="Kit formatting">
+      <button forToolbarButton>Undo</button>
+      <span forToolbarSeparator></span>
+      <div forToggleGroup ariaLabel="Kit style" [value]="['bold']">
+        <button forToggleGroupItem value="bold">Bold</button>
+      </div>
+      <a forToolbarLink href="/help">Help</a>
+    </div>
+  `,
+})
+export class KitToolbarFixture {}
+
+@Component({
+  imports: [ForToggleGroup, ForToggleGroupItem],
+  host: { 'data-fixture': 'kit-toggle-group' },
+  template: `
+    <div forToggleGroup ariaLabel="Kit alignment" [value]="['center']">
+      <button forToggleGroupItem value="left">Left</button>
+      <button forToggleGroupItem value="center">Center</button>
+    </div>
+  `,
+})
+export class KitToggleGroupFixture {}
 
 @Component({
   imports: [

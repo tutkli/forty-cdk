@@ -5005,6 +5005,46 @@ exports[`document structure > projects/forty-cdk/kit-tabs/README.md declares the
 ]
 `;
 
+exports[`document structure > projects/forty-cdk/kit-toggle-group/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 4,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-toolbar/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 4,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
 exports[`document structure > projects/forty-cdk/kit-tree/README.md declares the sections and table shapes it declared before 1`] = `
 [
   {

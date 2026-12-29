@@ -75,6 +75,14 @@ import {
   ForTabsList as KitTabsList,
 } from 'forty-cdk/kit-tabs';
 import {
+  FOR_TOGGLE_GROUP_CONTEXT as KIT_TOGGLE_GROUP_CONTEXT,
+  ForToggleGroupItem as KitToggleGroupItem,
+} from 'forty-cdk/kit-toggle-group';
+import {
+  FOR_TOOLBAR_CONTEXT as KIT_TOOLBAR_CONTEXT,
+  ForToolbarButton as KitToolbarButton,
+} from 'forty-cdk/kit-toolbar';
+import {
   FOR_TREE_CONTEXT as KIT_TREE_CONTEXT,
   FOR_TREE_ITEM_CONTEXT as KIT_TREE_ITEM_CONTEXT,
   ForTreeItem as KitTreeItem,
@@ -466,6 +474,24 @@ class ImpostorKitComboboxTriggerHost {}
 class ImpostorKitTabsHost {}
 
 @Component({
+  host: { 'data-fixture': 'impostor-kit-toggle-group-host' },
+  imports: [KitToggleGroupItem],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_TOGGLE_GROUP_CONTEXT, useValue: {} }],
+  template: `<button forToggleGroupItem value="a"></button>`,
+})
+class ImpostorKitToggleGroupHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-toolbar-host' },
+  imports: [KitToolbarButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_TOOLBAR_CONTEXT, useValue: {} }],
+  template: `<button forToolbarButton></button>`,
+})
+class ImpostorKitToolbarHost {}
+
+@Component({
   host: { 'data-fixture': 'impostor-kit-radio-group-host' },
   imports: [KitRadio],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -805,6 +831,24 @@ const KIT_GUARDED: readonly GuardedRoot[] = [
     root: '[forSelect]',
     piece: 'ForSelectValue',
     host: ImpostorKitSelectHost,
+  },
+  {
+    entryPoint: 'kit-toggle-group',
+    source: 'kit-toggle-group/src/toggle-group-context.ts',
+    calls: 1,
+    token: 'FOR_TOGGLE_GROUP_CONTEXT',
+    root: '[forToggleGroup]',
+    piece: 'ForToggleGroupItem',
+    host: ImpostorKitToggleGroupHost,
+  },
+  {
+    entryPoint: 'kit-toolbar',
+    source: 'kit-toolbar/src/toolbar-context.ts',
+    calls: 1,
+    token: 'FOR_TOOLBAR_CONTEXT',
+    root: '[forToolbar]',
+    piece: 'ForToolbarButton',
+    host: ImpostorKitToolbarHost,
   },
   {
     entryPoint: 'kit-tabs',

@@ -92,6 +92,8 @@ import {
   KitRadioGroupFixture,
   KitSelectOpenFixture,
   KitTabsFixture,
+  KitToggleGroupFixture,
+  KitToolbarFixture,
   KitTreeFixture,
 } from './kit';
 import {
@@ -461,6 +463,34 @@ export const KIT_SSR_FIXTURES: readonly SsrFixture[] = [
         attributes: { role: 'menu', popover: 'manual' },
         pairs: { 'aria-labelledby': '[forMenubarTrigger][value="edit"]' },
         within: '[forMenubar]',
+      },
+    ],
+  },
+  {
+    component: KitToolbarFixture,
+    tabStop: '[forToolbarButton], [forToggleGroupItem], [forToolbarLink]',
+    markup: [
+      {
+        select: '[forToolbar]',
+        attributes: {
+          role: 'toolbar',
+          'aria-label': 'Kit formatting',
+          'aria-orientation': 'horizontal',
+        },
+      },
+      { select: '[forToolbarButton]', attributes: { type: 'button', tabindex: '0' } },
+      { select: '[forToolbarSeparator]', attributes: { 'aria-orientation': 'vertical' } },
+      { select: '[forToggleGroupItem]', attributes: { 'aria-pressed': 'true', tabindex: '-1' } },
+    ],
+  },
+  {
+    component: KitToggleGroupFixture,
+    tabStop: '[forToggleGroupItem]',
+    markup: [
+      { select: '[forToggleGroup]', attributes: { role: 'group', 'aria-label': 'Kit alignment' } },
+      {
+        select: '[forToggleGroupItem][value="center"]',
+        attributes: { 'aria-pressed': 'true', tabindex: '0' },
       },
     ],
   },
