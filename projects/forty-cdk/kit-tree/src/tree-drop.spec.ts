@@ -100,6 +100,14 @@ describe('gapAtPoint', () => {
     expect(gapAtPoint(rows, { from, to: { x: 100, y: 999 } }, 1, 'ltr').gap).toBe(5);
   });
 
+  it('stays among the mounted rows', () => {
+    const rows = rowsOf('a', 'b', 'c', 'd', 'e').map((row, index) =>
+      index === 0 || index === 4 ? { ...row, rect: null } : row,
+    );
+    const gapAt = (y: number) => gapAtPoint(rows, { from, to: { x: 100, y } }, 1, 'ltr').gap;
+    expect([-50, 2 * HEIGHT + 4, 999].map(gapAt)).toEqual([1, 2, 4]);
+  });
+
   it('goes one level deeper for each indent, from half of one', () => {
     const rows = rowsOf('a', ' a1', 'b');
     const levelAt = (x: number) => gapAtPoint(rows, { from, to: { x, y: 0 } }, 2, 'ltr').level;

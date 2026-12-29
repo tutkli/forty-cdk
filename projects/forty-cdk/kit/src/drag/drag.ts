@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterNextRender,
   computed,
   DestroyRef,
   DOCUMENT,
@@ -12,8 +13,10 @@ import {
 
 import {
   arbitrateLiftPress,
+  type AutoScroller,
   cancelDefault,
   consumeUnmappedLiftedKey,
+  createAutoScroller,
   createDragPreview,
   createKeyboardDragMediator,
   createPointerDragSession,
@@ -27,10 +30,12 @@ import {
   isUnset,
   LiveAnnouncer,
   PreviewController,
+  resolveActiveElement,
   resolveLiftedDragControl,
 } from 'forty-cdk/core';
 import { FOR_DRAG_DROP_DEFAULTS } from 'forty-cdk/defaults';
 
+import type { Highlight } from '../focus/highlight';
 import { encloses } from '../host/around';
 import { host } from '../host/host';
 import type { Items } from '../items/items';
@@ -48,15 +53,15 @@ export interface DragPoint {
 }
 
 /**
- * A mounted item that the lifted one can be dropped beside.
+ * An item that the lifted one can be dropped beside.
  *
  * @experimental It can change in any version.
  */
 export interface DragRow<T> {
   /** The value of the item. */
   readonly value: T;
-  /** Where its element is in the window now. */
-  readonly rect: DOMRect;
+  /** Where its element is in the window now, or `null` while it is not mounted. */
+  readonly rect: DOMRect | null;
 }
 
 /**
@@ -151,6 +156,13 @@ export interface DragOptions<T, P> {
    * Default: the one of the item.
    */
   readonly landsAt?: (item: T, target: P) => number;
+  /**
+   * Index of the item to bring into view when the keyboard moves the lifted one to `target`. Without
+   * it, the keyboard does not scroll the list.
+   */
+  readonly shows?: (target: P) => number;
+  /** The highlight of the list, so that what scrolls under the pointer does not take it. */
+  readonly highlight?: Highlight;
 }
 
 /**
@@ -173,9 +185,10 @@ export interface DragHandle {
   readonly handleTouchAction: Signal<'none' | null>;
 }
 
-interface Pressed {
+/** The item a drag can start with. */
+interface Liftable {
   readonly index: number;
-  readonly element: HTMLElement;
+  readonly element: HTMLElement | null;
 }
 
 class ListDrag<T, P> implements Drag<T, P> {
@@ -190,9 +203,13 @@ class ListDrag<T, P> implements Drag<T, P> {
   readonly isOn = computed(() => (this.options.when?.() ?? true) && !this.list.disabled());
 
   #byKeyboard = false;
-  #lifted: HTMLElement | null = null;
+  #element: HTMLElement | null = null;
   #pressed: HTMLElement | null = null;
   #from: DragPoint = { x: 0, y: 0 };
+  #to: DragPoint = { x: 0, y: 0 };
+  #scroller: AutoScroller | null = null;
+  #scrolls: AbortController | null = null;
+  #aimsAgain = false;
   #name = '';
   #preview: PreviewController | null = null;
   #pendingFocus: FocusWhenMountedRef | null = null;
@@ -207,6 +224,14 @@ class ListDrag<T, P> implements Drag<T, P> {
     }
     const { element } = host();
     const destroyRef = inject(DestroyRef);
+    this.#element = element;
+    this.#scroller = createAutoScroller({
+      host: element,
+      win: this.#document.defaultView,
+      edgeSize: this.#dragDefaults.autoScrollEdgeSize,
+      maxSpeed: this.#dragDefaults.autoScrollMaxSpeed,
+      onFrame: () => undefined,
+    });
     createKeyboardDragMediator({
       host: element,
       document: this.#document,
@@ -236,12 +261,13 @@ class ListDrag<T, P> implements Drag<T, P> {
   }
 
   #onIdleKeydown(event: KeyboardEvent): void {
-    if (this.#lifted || !isDragLiftKey(event, this.#dragDefaults.liftKey) || !this.isOn()) {
+    if (this.#current() || !isDragLiftKey(event, this.#dragDefaults.liftKey) || !this.isOn()) {
       return;
     }
-    const pressed = this.#liftable(this.list.keyedAt(event));
-    if (pressed && this.#lift(pressed)) {
+    const liftable = this.#liftable(this.list.keyedAt(event));
+    if (liftable && this.#lift(liftable)) {
       this.#byKeyboard = true;
+      this.#view.reveal(liftable.index);
       cancelDefault(event);
       event.stopPropagation();
     }
@@ -257,11 +283,14 @@ class ListDrag<T, P> implements Drag<T, P> {
     cancelDefault(event);
     event.stopPropagation();
     if (control === 'cancel') {
+      const { item } = this.#current()!;
       this.#cancel();
+      this.#return(this.list.indexOf(item));
     } else if (control === 'commit') {
       this.#drop({ type: 'stay' });
     } else {
       const { target, accepted } = this.#current()!;
+      this.#view.reveal(this.options.shows?.(target) ?? -1);
       const { move, refuse } = this.#announce;
       this.#announcer.announce(accepted ? move(this.#name, target) : refuse(this.#name), 'polite');
     }
@@ -269,9 +298,11 @@ class ListDrag<T, P> implements Drag<T, P> {
 
   #canStart(event: PointerEvent): boolean {
     const index = this.list.indexAt(event);
+    const lifted = this.#current();
+    const liftedAt = lifted ? this.list.indexOf(lifted.item) : -1;
     const isFree = arbitrateLiftPress({
       keyboardLifted: this.#byKeyboard,
-      liftedHost: this.#lifted,
+      liftedHost: this.list.hostAt(liftedAt)?.element ?? null,
       pressedHost: this.list.hostAt(index)?.element ?? null,
       cancelKeyboardLift: () => this.#cancel(),
     });
@@ -293,52 +324,81 @@ class ListDrag<T, P> implements Drag<T, P> {
       return false;
     }
     this.#from = start;
-    return this.#lift({ index, element }, start);
+    if (!this.#lift({ index, element })) {
+      return false;
+    }
+    this.#preview = new PreviewController({
+      source: element,
+      point: start,
+      preview: this.#copyOf(element),
+      doc: this.#document,
+      boundary: null,
+      lockAxis: () => null,
+    });
+    this.#scrolls = new AbortController();
+    const { signal } = this.#scrolls;
+    for (const root of new Set([this.#document, element.getRootNode()])) {
+      root.addEventListener('scroll', () => this.#aimAfterRender(), {
+        capture: true,
+        passive: true,
+        signal,
+      });
+    }
+    this.#aimAfterRender();
+    return true;
   }
 
   #onPointerMove(event: PointerEvent): void {
     const gesture = this.#pointAt(event);
+    this.#to = gesture.to;
     this.#aim(gesture);
     this.#preview?.moveTo(gesture.to);
+    this.#scroller?.update(gesture.to);
+  }
+
+  /** Aims again at where the pointer is, once what a scroll moves or mounts is rendered. */
+  #aimAfterRender(): void {
+    if (this.#aimsAgain) {
+      return;
+    }
+    this.#aimsAgain = true;
+    afterNextRender(
+      () => {
+        this.#aimsAgain = false;
+        if (this.#preview) {
+          this.#aim({ type: 'point', from: this.#from, to: this.#to });
+        }
+      },
+      { injector: this.#injector },
+    );
   }
 
   #pointAt({ clientX: x, clientY: y }: PointerEvent): DragGesture & { readonly type: 'point' } {
     return { type: 'point', from: this.#from, to: { x, y } };
   }
 
-  /** The item at `index`, when it is mounted and can be dragged. */
-  #liftable(index: number): Pressed | null {
+  /** The item at `index`, when it can be dragged. */
+  #liftable(index: number): Liftable | null {
     const entry = this.list.entries()[index];
-    const element = this.list.hostAt(index)?.element;
     if (!entry || entry.disabled || isUnset(entry.value)) {
       return null;
     }
     const isAllowed = this.options.canLift?.(entry.value as T) ?? true;
-    return isAllowed && element ? { index, element } : null;
+    return isAllowed ? { index, element: this.list.hostAt(index)?.element ?? null } : null;
   }
 
-  #lift({ index, element }: Pressed, point?: DragPoint): boolean {
-    const item = this.list.entries()[index]!.value as T;
+  #lift({ index, element }: Liftable): boolean {
+    const entry = this.list.entries()[index]!;
+    const item = entry.value as T;
     const { name, onEnd, onLift } = this.options;
     this.#pendingFocus?.cancel();
     this.#pendingFocus = null;
-    this.#name = name?.(item) ?? dragAnnouncementLabel(element);
+    this.#name = name?.(item) ?? (element ? dragAnnouncementLabel(element) : entry.text());
     onLift?.(item);
     const at = this.#rows(item, index).length;
     if (!this.#aim({ type: 'lift', at }, item)) {
       onEnd?.(item);
       return false;
-    }
-    this.#lifted = element;
-    if (point) {
-      this.#preview = new PreviewController({
-        source: element,
-        point,
-        preview: this.#copyOf(element),
-        doc: this.#document,
-        boundary: null,
-        lockAxis: () => null,
-      });
     }
     this.#announcer.announce(this.#announce.lift(this.#name), 'assertive');
     return true;
@@ -367,10 +427,11 @@ class ListDrag<T, P> implements Drag<T, P> {
       .entries()
       .slice(0, end)
       .flatMap(({ value }, index) => {
-        const element = this.list.hostAt(index)?.element;
-        return !element || isUnset(value) || !isRow(value as T, item)
-          ? []
-          : [{ value: value as T, rect: element.getBoundingClientRect() }];
+        if (isUnset(value) || !isRow(value as T, item)) {
+          return [];
+        }
+        const rect = this.list.hostAt(index)?.element.getBoundingClientRect() ?? null;
+        return [{ value: value as T, rect }];
       });
   }
 
@@ -390,8 +451,7 @@ class ListDrag<T, P> implements Drag<T, P> {
   #drop(gesture: DragGesture): void {
     this.#aim(gesture);
     const dragged = this.#current();
-    const element = this.#lifted;
-    if (!dragged || !element) {
+    if (!dragged) {
       return;
     }
     const { item, target, accepted } = dragged;
@@ -399,7 +459,7 @@ class ListDrag<T, P> implements Drag<T, P> {
     const name = this.#name;
     onEnd?.(item);
     if (accepted) {
-      this.#follow(element, item, target);
+      this.#follow(item, target);
     }
     this.#clear();
     if (accepted) {
@@ -409,8 +469,43 @@ class ListDrag<T, P> implements Drag<T, P> {
     this.#announcer.announce(accepted ? drop(name, target) : refuse(name), 'assertive');
   }
 
-  #follow(from: HTMLElement, item: T, target: P): void {
+  /** The list, or its highlight, which also keeps the pointer from what scrolls under it. */
+  get #view(): Pick<Items<T>, 'goTo' | 'reveal'> {
+    return this.options.highlight ?? this.list;
+  }
+
+  /** Whether the element itself has focus, for whichever item the user is on. */
+  #holdsFocus(): boolean {
+    return resolveActiveElement(this.#document) === this.#element;
+  }
+
+  /** Takes the user to the item at `index`, unless focus is on an item. */
+  #return(index: number): void {
+    if (index >= 0) {
+      this.#view[this.#holdsFocus() ? 'goTo' : 'reveal'](index);
+    }
+  }
+
+  #follow(item: T, target: P): void {
     const { landsAt = (dropped) => this.list.indexOf(dropped) } = this.options;
+    const index = this.list.indexOf(item);
+    if (this.#holdsFocus()) {
+      if (this.#byKeyboard || this.list.at() === index) {
+        afterNextRender(
+          () => {
+            if (this.#holdsFocus() && !this.#current()) {
+              this.#return(landsAt(item, target));
+            }
+          },
+          { injector: this.#injector },
+        );
+      }
+      return;
+    }
+    const from = this.list.hostAt(index)?.element;
+    if (!from) {
+      return;
+    }
     this.#pendingFocus = focusWhenMounted({
       injector: this.#injector,
       document: this.#document,
@@ -435,7 +530,9 @@ class ListDrag<T, P> implements Drag<T, P> {
 
   #clear(): void {
     this.#byKeyboard = false;
-    this.#lifted = null;
+    this.#scroller?.stop();
+    this.#scrolls?.abort();
+    this.#scrolls = null;
     this.#pressed = null;
     this.#name = '';
     this.#preview?.destroy();
@@ -450,9 +547,11 @@ class ListDrag<T, P> implements Drag<T, P> {
  * The lift key, `Shift+Enter` unless `provideForDragDropDefaults()` says otherwise, takes the item the
  * user is on. Then `Space` and `Enter` drop it, `Escape` and `Tab` cancel, and the other keys go to
  * `aim` and not to the items. With the pointer, an item is dragged from any point of it, or only from
- * its handles when it has some, and a copy of it follows the pointer.
+ * its handles when it has some, a copy of it follows the pointer, and what contains the list scrolls
+ * when the pointer is near an edge.
  *
- * Apply it to the element that contains the items. It works on mounted items only.
+ * Apply it to the element that contains the items. Any of them can be unmounted, also the lifted one.
+ * For the keyboard, focus must then be on that element, as with `virtualFocus`.
  *
  * @experimental It can change in any version.
  */

@@ -16,6 +16,8 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 
 import {
+  type AutoScroller,
+  createAutoScroller,
   clampDragIndex,
   Collection,
   type DragAnnouncedItem,
@@ -43,7 +45,6 @@ import {
   injectRovingFocusRestore,
   stepDragTarget,
 } from 'forty-cdk/core';
-import { createAutoScroller, type AutoScroller } from './auto-scroll';
 import { clipRegion, findClippingAncestors, type ClippingAncestor } from './clip-region';
 import { buildDragSlots, indexOfSlot } from './drag-positions';
 import {

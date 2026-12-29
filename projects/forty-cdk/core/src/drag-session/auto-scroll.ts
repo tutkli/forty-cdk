@@ -1,4 +1,5 @@
-import { composedParentElement, type DragRect } from 'forty-cdk/core';
+import { composedParentElement } from '../composed-tree/composed-tree';
+import type { DragRect } from './drag-geometry';
 
 /** A 2-D scroll velocity vector produced by `computeScrollVelocity`. */
 export interface AutoScrollVelocity {
@@ -168,6 +169,9 @@ function viewportTarget(win: Window): ScrollTarget {
  *
  * Returns a no-op controller when `config.win` is falsy or lacks
  * `requestAnimationFrame` (SSR / environments without a window).
+ *
+ * Internal core tier — exported from `forty-cdk/core` for the library's own entry points, with
+ * no semver guarantee.
  */
 export function createAutoScroller(config: AutoScrollerConfig): AutoScroller {
   const maybeWin = config.win;

@@ -22,13 +22,13 @@ The pieces, inputs and outputs are the published ones. These differ:
 | `[offsetOf]`                                | How many nodes come before the first loaded one, with the same argument. It replaces `[posInSet]`                                           |
 | `[firstLevel]`                              | The level of the first nodes, for a tree that shows a branch of a larger one. It replaces `[level]`                                         |
 | `[isItemDisabled]`, `[isItemSelectable]`    | What `[disabled]` and `[selectable]` say of a node, for the values of `[items]`                                                             |
-| `[itemToLabel]`                             | What typing looks for in a value of `[items]`. The label and the `[textValue]` of a node do not count then                                  |
+| `[itemToLabel]`                             | What typing looks for in a value of `[items]`, and its name when it is dragged. The label and the `[textValue]` of a node do not count then |
 | `(scrollToIndex)`                           | On `[forTree]`. The node at this index of `visible()` has to be shown, and it is not mounted                                                |
 | `checkState()`                              | Returns `true`, `false` or `'mixed'`                                                                                                        |
 | The members of the root and of a node       | Have other names: see [Members](#members)                                                                                                   |
 | `FOR_TREE_CONTEXT`, `FOR_TREE_ITEM_CONTEXT` | Hold the root and the node themselves                                                                                                       |
 | `FOR_TREE_CONTAINER_CONTEXT`                | Does not exist. A node finds its parent by injection, and a subclass of the root provides only `FOR_TREE_CONTEXT`                           |
-| `[forTreeNodeDrag]`                         | Does not work with `[items]`: see [Dragging nodes](#dragging-nodes)                                                                         |
+| `[forTreeNodeDrag]`                         | Also works with `[items]`, and scrolls near an edge: see [Dragging nodes](#dragging-nodes)                                                  |
 | `FOR_TREE_NODE_DRAG_CONTEXT`                | Holds the `ForTreeNodeDrag` itself. There is no `ForTreeNodeDragContext` type                                                               |
 | Types                                       | There is no `ForTreeContainerContext`, `ForTreeItemContext`, `ForTreeItemHandle` or `ForTreeVisibleNode`. A node is a `ForTreeNode`         |
 | Codes of the messages                       | Are `FORCDK-KIT-TREE-…`                                                                                                                     |
@@ -68,7 +68,10 @@ It also behaves differently here:
 
 `[forTreeNodeDrag]`, `[forTreeNodeDragHandle]` and `moveTreeNode()` have the inputs, outputs, keys, attributes and `dragAnnounce…` defaults of the [published ones](../tree/README.md#drag--drop).
 
-- **A tree with `[items]` cannot be dragged.** Only part of its nodes is mounted, so the place of a drop is not known. In development, the first try warns with `FORCDK-KIT-TREE-008`.
+- **What contains the tree scrolls while you drag.** With the pointer, when it is near an edge: `autoScrollEdgeSize` and `autoScrollMaxSpeed` of `provideForDragDropDefaults()` say how near and how fast. With the keyboard, to show where the node goes.
+- **A tree with `[items]` can be dragged too.** The lifted node can be unmounted, and the keyboard goes past the mounted ones with `(scrollToIndex)`. Nothing else is needed.
+- **With pages, the indexes of `(nodeDrop)` count only the loaded nodes**, as `moveTreeNode()` needs. If you save them, add what `[offsetOf]` returns for that parent. Announcements already count every node, with `[offsetOf]` and `[totalOf]`.
+- **Moving sideways changes the level.** Each level is as wide as the difference between the elements of the nodes, or 24 pixels when they all start at the same place, as when you indent with padding.
 - **The pointer reaches every place inside an open node.** In the published one, the upper half of what an open node shows counts as the node itself.
 - **A `[forTreeNodeDragHandle]` must be inside a node.** Outside of one it fails with `FORCDK-KIT-TREE-003`.
 

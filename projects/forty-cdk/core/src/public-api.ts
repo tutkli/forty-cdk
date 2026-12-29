@@ -148,6 +148,7 @@ export {
   resolveTextInput,
   resolveTextRecord,
 } from './defaults/localizable-text';
+export { type AutoScroller, createAutoScroller } from './drag-session/auto-scroll';
 export {
   clampPreviewPosition,
   type PreviewPoint,

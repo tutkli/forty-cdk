@@ -204,7 +204,7 @@ export class ForTree<T = string> {
   readonly isItemDisabled = input<(value: T) => boolean>(() => false);
   /** Whether one of {@link items}, or a value that `descendantsOf` returns, can be selected. */
   readonly isItemSelectable = input<(value: T) => boolean>(() => true);
-  /** What typing looks for in one of {@link items}. */
+  /** What typing looks for in one of {@link items}, and what is announced of it when it is dragged. */
   readonly itemToLabel = input<(value: T) => string>(String);
   /**
    * How many nodes hang from one, or are at the first level for `null`, when only part of them is

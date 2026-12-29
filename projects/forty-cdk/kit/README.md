@@ -179,7 +179,9 @@ A movement is any function of type `Move`: it takes the key and the place the us
 | `drag()`       | Lets the user move the items of a list with the pointer or with the keyboard. It takes care of the keys to lift, drop and cancel, the copy under the pointer, the announcements and the focus after a drop |
 | `dragHandle()` | Makes the element a handle. The pointer then drags its item only from it                                                                                                                                   |
 
-You write `aim`, which says where an item goes with each gesture. It receives the mounted items with their boxes and returns a place of the shape you need: an index in a list, or a parent and an index in a tree. The list never changes on its own: do it in `onDrop`. Only mounted items take part.
+You write `aim`, which says where an item goes with each gesture. It receives the items with their boxes and returns a place of the shape you need: an index in a list, or a parent and an index in a tree. The list never changes on its own: do it in `onDrop`.
+
+What contains the list scrolls when the pointer is near an edge. When only part of the items is mounted, the others have `null` as their `rect`, and `shows` says which item to bring into view when the keyboard moves the lifted one. Focus must then stay on the element, as with `virtualFocus()`.
 
 Here a place is the index the item will have:
 
@@ -192,7 +194,7 @@ protected readonly dragged = drag<string, number>(this.list, {
       case 'lift':
         return gesture.at;
       case 'point': {
-        const below = rows.findIndex(({ rect }) => gesture.to.y < rect.top + rect.height / 2);
+        const below = rows.findIndex(({ rect }) => rect && gesture.to.y < rect.top + rect.height / 2);
         return below < 0 ? rows.length : below;
       }
       case 'key': {
