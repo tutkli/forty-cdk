@@ -6,7 +6,8 @@ import {
   type VetoableNativeEvent,
 } from 'forty-cdk/core';
 
-import { MenuRoot, type MenuOwner } from './menu-root';
+import { MenuRoot } from './menu-root';
+import { changesWork, type MenuOwner } from './menu-work';
 
 /**
  * A menu with an open state of its own, which the application can bind and veto.
@@ -44,8 +45,8 @@ export abstract class StandaloneMenu extends MenuRoot implements MenuOwner {
   /** Asks whether closing leaves focus alone. */
   readonly vetoesCloseFocus = injectVetoableEmitter(this.autoFocusOnClose);
 
-  /** What the application can keep it from doing. */
-  get owner(): MenuOwner {
-    return this;
+  constructor() {
+    super();
+    changesWork(this, { owner: () => this });
   }
 }

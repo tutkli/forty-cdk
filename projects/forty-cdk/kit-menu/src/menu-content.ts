@@ -4,6 +4,7 @@ import {
   injectPointerMove,
   isHistoryChord,
   isHoverCapablePointer,
+  isUnset,
   pressFocusesDescendant,
   preventPointerFocus,
 } from 'forty-cdk/core';
@@ -22,8 +23,8 @@ import {
   typeahead,
 } from 'forty-cdk/kit';
 import { injectMenu } from './menu-context';
-import type { MenuPiece, MenuRoot } from './menu-root';
-import { ForMenuSub } from './menu-sub';
+import type { MenuRoot } from './menu-root';
+import { workOf } from './menu-work';
 
 function topOf(menu: MenuRoot): MenuRoot {
   return menu.parent ? topOf(menu.parent) : menu;
@@ -41,11 +42,10 @@ function topOf(menu: MenuRoot): MenuRoot {
   host: { tabindex: '-1' },
 })
 export class ForMenuContent {
-  private readonly self = host();
-  private readonly menu: MenuRoot = injectMenu('ForMenuContent');
-
   constructor() {
-    const { menu, self } = this;
+    const self = host();
+    const menu = injectMenu('ForMenuContent');
+    const work = workOf(menu);
     const { options, popup } = menu;
     role('menu', {
       label: menu.ariaLabel,
@@ -66,7 +66,7 @@ export class ForMenuContent {
         popup.hide('back', event);
         return true;
       }
-      return topOf(menu).across(event, !!menu.parent);
+      return workOf(topOf(menu)).across(event, !!menu.parent);
     });
     surface(popup, {
       place: beside({
@@ -81,17 +81,15 @@ export class ForMenuContent {
         hideWhenDetached: menu.hideWhenDetached,
         clipUntilPositioned: menu.clipUntilPositioned,
       }),
-      focus: () => menu.initialFocus(),
-      restore: (elsewhere) => !elsewhere && menu.restoresFocus(),
+      focus: () => work.initialFocus(),
+      restore: (elsewhere) => !elsewhere && work.restoresFocus(),
       tabOut: () => true,
-      inside: () => menu.inside(),
+      inside: () => work.inside(),
     });
-    menu.claim();
-    if (menu instanceof ForMenuSub) {
-      menu.hover.surface();
-    }
+    work.claim();
+    work.hover?.surface();
 
-    self.on('focus', () => menu.light(true));
+    self.on('focus', () => work.light(true));
     rovingFocus(options, linear({ axis: () => 'vertical', loop: menu.loop }), {
       dir: menu.dir,
     });
@@ -100,13 +98,12 @@ export class ForMenuContent {
       onMatch: options.goTo,
     });
     self.on('keydown', (event) => {
-      const at = options.keyedAt(event);
-      const entry = options.entries()[at];
-      const piece = entry?.value as Partial<MenuPiece> | undefined;
-      if (event.key !== ' ' || entry?.disabled || !piece?.checkable) {
+      const entry = options.entries()[options.keyedAt(event)];
+      const piece = !entry || entry.disabled || isUnset(entry.value) ? null : entry.value;
+      if (event.key !== ' ' || !piece?.checkable) {
         return false;
       }
-      menu.press(at, true);
+      piece.press(true);
       return true;
     });
     activate(options, (piece) => piece.press(false));
@@ -116,12 +113,12 @@ export class ForMenuContent {
       const part = options.hostAt(index);
       if (part && isHoverCapablePointer(event) && !options.entries()[index]!.disabled) {
         part.element.focus({ preventScroll: true });
-        menu.light(true);
+        work.light(true);
       }
     });
     self.on('pointerleave', (event) => {
       if (isHoverCapablePointer(event)) {
-        menu.light(false);
+        work.light(false);
       }
     });
     preventPointerFocus((event) => {

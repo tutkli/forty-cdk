@@ -9,6 +9,7 @@ export { ForComboboxContent } from './combobox-content';
 export {
   FOR_COMBOBOX_CONTEXT,
   type ForComboboxAutocomplete,
+  type ForComboboxCloseReason,
   type ForComboboxContext,
   type ForComboboxInitialFocus,
   type ForComboboxOpenHighlight,

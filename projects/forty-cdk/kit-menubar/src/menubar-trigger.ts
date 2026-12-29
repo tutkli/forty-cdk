@@ -26,8 +26,23 @@ import {
 import { FOR_MENUBAR_DEFAULTS } from 'forty-cdk/defaults';
 
 import { host, item, ReplayedEvents, role, trigger, writable } from 'forty-cdk/kit';
-import { MenuRoot } from 'forty-cdk/kit-menu';
+import { changesWork, MenuRoot, workOf } from 'forty-cdk/kit-menu';
 import { injectMenubar } from './menubar-context';
+
+/** What the bar asks of a trigger. */
+interface TriggerKeys {
+  /** Takes the open menu there, with focus on the trigger. */
+  follow(event?: Event): void;
+  /** Opens its menu with a key pressed on the trigger. Returns whether the key opens. */
+  pressWith(event: KeyboardEvent): boolean;
+}
+
+const KEYS = new WeakMap<ForMenubarTrigger, TriggerKeys>();
+
+/** What the bar asks of `trigger`. */
+export function keysOfTrigger(trigger: ForMenubarTrigger): TriggerKeys {
+  return KEYS.get(trigger)!;
+}
 
 /**
  * One button of a `[forMenubar]`, and the menu it opens: the `[forMenuContent]` mounted while the
@@ -81,8 +96,6 @@ export class ForMenubarTrigger extends MenuRoot {
       }
     },
   );
-  /** What the application can keep the menu from doing, which it says on the bar. */
-  readonly owner = this.bar;
   /** Reading direction, the one of the bar. */
   readonly dir = this.bar.dir;
   /** Whether the arrows wrap around at the ends, in the bar and in the menu. */
@@ -97,6 +110,26 @@ export class ForMenubarTrigger extends MenuRoot {
   constructor() {
     super();
     const self = this.#self;
+    const { restoresFocus } = workOf(this);
+    changesWork(this, {
+      owner: () => this.bar,
+      restoresFocus: () => this.bar.value() === null && restoresFocus(),
+      claim: () => {
+        const other = this.bar.active();
+        if (other && other !== this) {
+          workOf(other).collapse();
+        }
+      },
+      inside: () => {
+        const { triggers } = this.bar;
+        return triggers.entries().flatMap((_, at) => triggers.hostAt(at)?.element ?? []);
+      },
+      across: (event, nested) => this.#across(event, nested),
+    });
+    KEYS.set(this, {
+      follow: (event) => this.#follow(event),
+      pressWith: (event) => this.#pressWith(event),
+    });
     assertInputBound(this.value, 'kit-menubar', '[forMenubarTrigger]', 'value');
     role('menuitem', {});
     item(this.bar.triggers, {
@@ -126,20 +159,18 @@ export class ForMenubarTrigger extends MenuRoot {
     self.on('pointerenter', (event) => {
       const other = this.bar.active();
       if (isHoverCapablePointer(event) && other && other !== this && !this.disabled()) {
-        this.follow(event);
+        this.#follow(event);
       }
     });
     preventPointerFocus(() => this.disabled());
   }
 
-  /** Takes the open menu here, with focus on the trigger. */
-  follow(event?: Event): void {
+  #follow(event?: Event): void {
     this.#self.element.focus();
     this.enter(null, true, { event, trigger: this.#self });
   }
 
-  /** Opens it with a key pressed on the trigger. Returns whether the key opens. */
-  pressWith(event: KeyboardEvent): boolean {
+  #pressWith(event: KeyboardEvent): boolean {
     const { openFirstKey, openLastKey } = this.#axis();
     const first = ['Enter', ' ', openFirstKey].includes(event.key);
     const chord = ['ArrowLeft', 'ArrowRight'].includes(event.key) && isHistoryChord(event);
@@ -150,22 +181,7 @@ export class ForMenubarTrigger extends MenuRoot {
     return true;
   }
 
-  /** Makes this the only open menu of the bar. */
-  override claim(): void {
-    const other = this.bar.active();
-    if (other !== this) {
-      other?.collapse();
-    }
-  }
-
-  /** The elements where a press does not close it, besides its surface: every trigger of the bar. */
-  override inside(): readonly HTMLElement[] {
-    const { triggers } = this.bar;
-    return triggers.entries().flatMap((_, at) => triggers.hostAt(at)?.element ?? []);
-  }
-
-  /** Goes to the menu beside this one, or closes this one when the bar is vertical. */
-  override across(event: KeyboardEvent, nested: boolean): boolean {
+  #across(event: KeyboardEvent, nested: boolean): boolean {
     const does = this.#axis().inMenu[event.key as 'ArrowLeft' | 'ArrowRight'];
     if (!does || (does === 'close' && nested)) {
       return false;
@@ -176,10 +192,5 @@ export class ForMenubarTrigger extends MenuRoot {
       this.bar.openBeside(does, event);
     }
     return true;
-  }
-
-  /** Whether focus goes back to the trigger. Not when the menu of another trigger opens. */
-  override restoresFocus(): boolean {
-    return this.bar.value() === null && super.restoresFocus();
   }
 }

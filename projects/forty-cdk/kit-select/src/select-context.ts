@@ -2,6 +2,7 @@ import { computed, inject, InjectionToken, type Signal } from '@angular/core';
 
 import { assertRootContext, orphanContextError, unresolvedRootError } from 'forty-cdk/core';
 
+import type { PopupReason } from 'forty-cdk/kit';
 import type { ForSelect } from './select';
 
 /**
@@ -26,6 +27,16 @@ export type ForSelectInitialFocus = 'first' | 'last' | 'selected';
  * @experimental It can change in any version.
  */
 export const FOR_SELECT_CONTEXT = new InjectionToken<ForSelectContext>('FOR_SELECT_CONTEXT');
+
+/**
+ * Why a select closed, as `popup.closedBy()` says it. Besides the reasons of every popup:
+ *
+ * - `'select'`: an option was chosen.
+ * - `'programmatic'`: your code closed it with this reason. The library never gives it.
+ *
+ * @experimental It can change in any version.
+ */
+export type ForSelectCloseReason = Exclude<PopupReason, 'hover'> | 'select' | 'programmatic';
 
 /** The Select around the element being constructed. */
 export function injectSelect<T = unknown>(piece: string): ForSelect<T> {

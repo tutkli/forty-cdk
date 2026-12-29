@@ -2,6 +2,7 @@ import { computed, inject, InjectionToken, type Signal } from '@angular/core';
 
 import { assertRootContext, orphanContextError, unresolvedRootError } from 'forty-cdk/core';
 
+import type { PopupReason } from 'forty-cdk/kit';
 import type { ForCombobox } from './combobox';
 
 export type { ForComboboxOpenHighlight } from 'forty-cdk/defaults';
@@ -35,6 +36,16 @@ export type ForComboboxAutocomplete = 'none' | 'list' | 'inline' | 'both';
  * @experimental It can change in any version.
  */
 export type ForComboboxInitialFocus = 'first' | 'last' | 'selected';
+
+/**
+ * Why a combobox closed, as `popup.closedBy()` says it. Besides the reasons of every popup:
+ *
+ * - `'select'`: an option was chosen.
+ * - `'programmatic'`: `closeOverlay()` or `toggle()` closed it.
+ *
+ * @experimental It can change in any version.
+ */
+export type ForComboboxCloseReason = Exclude<PopupReason, 'hover'> | 'select' | 'programmatic';
 
 /** The Combobox around the element being constructed. */
 export function injectCombobox<T = unknown>(piece: string): ForCombobox<T> {

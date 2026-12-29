@@ -1,12 +1,26 @@
 import { computed, untracked, type WritableSignal } from '@angular/core';
 
 /**
- * The reasons the kit closes a popup for. Any other string is yours, such as `'select'`.
+ * The reasons the kit closes a popup for:
+ *
+ * - `'press'`: its trigger was pressed.
+ * - `'escape'`: `Escape` was pressed.
+ * - `'tab'`: `Tab` left it.
+ * - `'pointerDownOutside'`: a press started outside.
+ * - `'focusOutside'`: focus went outside.
+ * - `'hover'`: the pointer left it, when hovering opens it.
  *
  * @experimental It can change in any version.
  */
-export type Reason =
-  'press' | 'escape' | 'tab' | 'pointerDownOutside' | 'focusOutside' | 'hover' | (string & {});
+export type PopupReason =
+  'press' | 'escape' | 'tab' | 'pointerDownOutside' | 'focusOutside' | 'hover';
+
+/**
+ * Why a popup closes: one of the reasons of the kit, or any other string of yours.
+ *
+ * @experimental It can change in any version.
+ */
+export type Reason = PopupReason | (string & {});
 
 /**
  * Why a state is changing, and the event behind it.

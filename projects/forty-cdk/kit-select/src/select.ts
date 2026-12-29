@@ -47,7 +47,11 @@ import {
   selectionOf,
   type Total,
 } from 'forty-cdk/kit';
-import { FOR_SELECT_CONTEXT, type ForSelectInitialFocus } from './select-context';
+import {
+  FOR_SELECT_CONTEXT,
+  type ForSelectCloseReason,
+  type ForSelectInitialFocus,
+} from './select-context';
 
 /**
  * Root of the Select primitive, which implements the
@@ -159,7 +163,7 @@ export class ForSelect<T = string>
   /** The option it opens on, until it has opened. */
   readonly opensOn = signal<ForSelectInitialFocus>('selected');
   /** The relation between the triggers and the surface. */
-  readonly popup = popup(
+  readonly popup = popup<ForSelectCloseReason>(
     gate(
       late(() => this.open),
       (next) => (next ? !this.effectiveDisabled() : this.#mayClose(cause())),
