@@ -83,4 +83,20 @@ test.describe('dragging the nodes of a Tree of the kit', () => {
     await page.mouse.up();
     await expect(el(page, 'last-event')).toBeEmpty();
   });
+
+  test('scrolls the page near its edge, for the pointer and for the keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 500, height: 150 });
+    await gotoFixture(page, 'kit-tree-drag', { open: 'documents,projects,music' });
+    const { x } = await lift(page, 'resume');
+    await page.mouse.move(x, 145);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(20);
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await el(page, 'item-resume').focus();
+    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.press('End');
+    await expect(el(page, 'item-notes')).toBeInViewport();
+  });
 });

@@ -6,7 +6,8 @@ import type { ForTreeNode } from './tree-context';
 /** What a tree shows of one node, with its box in the window. */
 export interface TreeRow<T> {
   readonly value: ForTreeNode<T>;
-  readonly rect: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
+  /** `null` while the node is not mounted. */
+  readonly rect: Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'> | null;
 }
 
 /** A place among the rows. */
@@ -79,8 +80,8 @@ export function gapOnKey(
 }
 
 /**
- * The place under the pointer for a node of `level`: before the first row whose middle is below it,
- * and one level deeper or shallower for each indent it moved sideways from where it was pressed.
+ * The place under the pointer for a node of `level`: before the first mounted row whose middle is
+ * below it, or else after the last one, and one level deeper or shallower for each indent it moved sideways from where it was pressed.
  */
 export function gapAtPoint<T>(
   rows: readonly TreeRow<T>[],
@@ -88,10 +89,12 @@ export function gapAtPoint<T>(
   level: number,
   dir: WritingDirection,
 ): TreeGap {
-  const below = rows.findIndex(({ rect }, index) => to.y < (rect.top + endOf(rows, index)) / 2);
+  const below = rows.findIndex(
+    ({ rect }, index) => rect && to.y < (rect.top + endOf(rows, index)) / 2,
+  );
   const moved = dir === 'rtl' ? from.x - to.x : to.x - from.x;
   return {
-    gap: below < 0 ? rows.length : below,
+    gap: below < 0 ? rows.reduce((last, { rect }, index) => (rect ? index + 1 : last), 0) : below,
     level: level + Math.round(moved / indentOf(rows, dir)),
   };
 }
@@ -100,13 +103,17 @@ export function gapAtPoint<T>(
 function endOf<T>(rows: readonly TreeRow<T>[], index: number): number {
   const { value, rect } = rows[index]!;
   const next = rows[index + 1];
-  return next?.value.parent === value ? Math.min(rect.bottom, next.rect.top) : rect.bottom;
+  const bottom = rect?.bottom ?? 0;
+  return next?.rect && next.value.parent === value ? Math.min(bottom, next.rect.top) : bottom;
 }
 
 /** How much further in each level starts, as the median between the levels there are. */
 function indentOf<T>(rows: readonly TreeRow<T>[], dir: WritingDirection): number {
   const starts = new Map<number, number>();
   for (const { value, rect } of rows) {
+    if (!rect) {
+      continue;
+    }
     const level = value.level();
     const start = dir === 'rtl' ? -rect.right : rect.left;
     starts.set(level, Math.min(start, starts.get(level) ?? Infinity));

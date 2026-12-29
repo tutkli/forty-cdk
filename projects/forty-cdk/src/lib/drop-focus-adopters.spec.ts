@@ -64,6 +64,32 @@ function keyboardDropOwners(): string[] {
     .sort();
 }
 
+function renderHooks(source: string): string[] {
+  return source
+    .split(/\bafter(?:Next|Every)Render\(/)
+    .slice(1)
+    .map((rest) => rest.slice(0, rest.indexOf('injector: this.#injector')));
+}
+
+/**
+ * Owners that register render hooks of their own for something other than moving DOM focus, each
+ * with the condition that keeps that true.
+ */
+const RENDER_HOOK_EXCLUSIONS: Readonly<Record<string, (source: string) => boolean>> = {
+  'kit/src/drag/drag.ts': (source) => {
+    const hooks = renderHooks(source);
+    return (
+      hooks.length === 2 &&
+      hooks.every(
+        (hook) =>
+          !/\.focus\(/.test(hook) &&
+          (/this\.#aim\(\{ type: 'point'/.test(hook) ||
+            /if \(this\.#holdsFocus\(\) && [^\n]*\{\s*this\.#return\(/.test(hook)),
+      )
+    );
+  },
+};
+
 describe('keyboard drop focus adoption (meta-guard)', () => {
   it('finds the library sources through the glob', () => {
     expect(LIBRARY_CODE.size).toBeGreaterThan(100);
@@ -85,10 +111,19 @@ describe('keyboard drop focus adoption (meta-guard)', () => {
   });
 
   it('has no owner registering a render hook of its own beside the helper', () => {
-    const own = keyboardDropOwners().filter((path) =>
-      /\bafter(Next|Every)Render\(/.test(LIBRARY_CODE.get(path)!),
+    const own = keyboardDropOwners().filter(
+      (path) =>
+        !(path in RENDER_HOOK_EXCLUSIONS) &&
+        /\bafter(Next|Every)Render\(/.test(LIBRARY_CODE.get(path)!),
     );
     expect(own).toEqual([]);
+  });
+
+  it('keeps every render hook exclusion true to the condition that justifies it', () => {
+    const stale = Object.entries(RENDER_HOOK_EXCLUSIONS).filter(
+      ([path, holds]) => !keyboardDropOwners().includes(path) || !holds(LIBRARY_CODE.get(path)!),
+    );
+    expect(stale.map(([path]) => path)).toEqual([]);
   });
 
   it('finds one announced cancel path per owner', () => {

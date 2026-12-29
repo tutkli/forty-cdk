@@ -2059,12 +2059,17 @@ describe('ForTreeNodeDrag — native drag', () => {
       #tree="forTree"
       forTree
       forTreeNodeDrag
-      [(value)]="picked"
-      [items]="rows"
-      (nodeDrop)="dropped.set($event)"
+      [(expanded)]="open"
+      [items]="roots()"
+      [childrenOf]="childrenOf"
+      [itemToLabel]="labelOf"
+      [totalOf]="totalOf"
+      [offsetOf]="offsetOf"
+      (scrollToIndex)="scrolled.push($event)"
+      (nodeDrop)="onDrop($event)"
       aria-label="Files"
     >
-      @for (node of tree.visible().slice(0, 3); track node.value()) {
+      @for (node of tree.visible().slice(from(), from() + 3); track node.value()) {
         <li forTreeItem [value]="$any(node.value())" [attr.data-testid]="node.value()">
           <span forTreeNodeDragHandle [attr.data-testid]="$any(node.value()) + '-handle'">⠿</span>
           <div forTreeItemLabel>{{ node.value() }}</div>
@@ -2075,54 +2080,147 @@ describe('ForTreeNodeDrag — native drag', () => {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class ItemsDragHost {
-  readonly picked = signal<readonly string[]>([]);
-  readonly rows = Array.from({ length: 300 }, (_, index) => `row-${index}`);
+  readonly from = signal(0);
+  readonly open = signal<readonly string[]>(['a']);
+  readonly children = signal<Record<string, readonly string[]>>({ a: ['a1', 'a2'], b: ['b1'] });
+  readonly roots = signal<readonly string[]>([
+    'a',
+    'b',
+    ...Array.from({ length: 300 }, (_, index) => `row-${index}`),
+  ]);
   readonly dropped = signal<ForTreeDragDropEvent | null>(null);
+  readonly scrolled: number[] = [];
+  readonly childrenOf = (value: string) => this.children()[value];
+  readonly labelOf = (value: string) => value.toUpperCase();
+  total: (parent: string | null) => number | 'unknown' | undefined = () => undefined;
+  readonly totalOf = (parent: string | null) => this.total(parent);
+  readonly offsetOf = (parent: string | null) => (parent === 'a' ? 10 : 0);
+
+  onDrop(event: ForTreeDragDropEvent): void {
+    this.dropped.set(event);
+    const without = (all: readonly string[]) => all.filter((value) => value !== event.node);
+    const withIt = (all: readonly string[]) => {
+      const others = without(all);
+      return [
+        ...others.slice(0, event.currentIndex),
+        event.node,
+        ...others.slice(event.currentIndex),
+      ];
+    };
+    const parent = event.newParent;
+    this.roots.update(parent === null ? withIt : without);
+    this.children.update((all) =>
+      Object.fromEntries(
+        Object.entries(all).map(([value, under]) => [
+          value,
+          value === parent ? withIt(under) : without(under),
+        ]),
+      ),
+    );
+  }
 }
 
-describe('ForTreeNodeDrag — a tree with [items] starts no drag', () => {
-  let warned: string[];
-
-  beforeEach(() => {
-    warned = [];
-    vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
-      warned.push(args.map(String).join(' '));
-    });
+describe('ForTreeNodeDrag — a tree with [items]', () => {
+  afterEach(() => {
+    document.querySelectorAll('[aria-live]').forEach((el) => el.remove());
   });
 
-  it('by pointer, and warns once', async () => {
-    const { instance, query, flush: f } = renderHost(ItemsDragHost);
-    await f();
-    const handle = query<HTMLElement>('[data-testid="row-1-handle"]')!;
-    expect(handle.style.touchAction).toBe('');
-
-    for (let press = 0; press < 2; press++) {
-      firePointer(handle, 'pointerdown', 100, 100);
-      firePointer(document, 'pointermove', 100, 140);
-      await f();
-      expect(query<HTMLElement>('[forTree]')!.hasAttribute('data-dragging')).toBe(false);
-      firePointer(document, 'pointerup', 100, 140);
-      await f();
-    }
-
-    expect(instance.dropped()).toBeNull();
-    expect(warned).toHaveLength(1);
-    expect(warned[0]).toContain('[forty-cdk/kit-tree] FORCDK-KIT-TREE-008');
-  });
-
-  it('by keyboard, and leaves the lift key to the tree', async () => {
+  async function mountItems() {
     const { instance, query, flush: f } = renderHost(ItemsDragHost);
     await f();
     const tree = query<HTMLElement>('[forTree]')!;
     tree.focus();
     await f();
+    return {
+      instance,
+      query,
+      tree,
+      flush: f,
+      keys: async (...keys: readonly string[]) => {
+        for (const key of keys) {
+          dispatchKey(tree, key === 'lift' ? 'Enter' : key, { shiftKey: key === 'lift' });
+          await f();
+        }
+      },
+    };
+  }
 
-    dispatchKey(tree, 'Enter', { shiftKey: true });
+  const heard = (politeness: string): string =>
+    document.querySelector(`[aria-live="${politeness}"]`)?.textContent ?? '';
+
+  it('drops past the mounted nodes with the keyboard, and stays on the node', async () => {
+    const { instance, tree, keys, flush: f, query } = await mountItems();
+    await keys('ArrowDown', 'lift', 'End', 'ArrowLeft');
+    expect(instance.scrolled.at(-1)).toBe(303);
+    await keys(' ');
+    expect(instance.dropped()).toEqual({
+      node: 'a1',
+      previousParent: 'a',
+      newParent: null,
+      previousIndex: 0,
+      currentIndex: 302,
+    });
+    expect(instance.scrolled.at(-1)).toBe(303);
+    instance.from.set(301);
     await f();
+    expect(tree.getAttribute('aria-activedescendant')).toBe(query('[data-testid="a1"]')!.id);
+    expect(document.activeElement).toBe(tree);
+  });
 
-    expect(tree.hasAttribute('data-dragging')).toBe(false);
-    expect(instance.picked()).toEqual(['row-0']);
-    expect(warned).toHaveLength(1);
+  it('goes to the new parent when it is closed', async () => {
+    const { instance, tree, keys, query, flush: f } = await mountItems();
+    instance.open.set([]);
+    await f();
+    await keys('ArrowDown', 'ArrowDown', 'lift', 'ArrowRight', ' ');
+    expect(instance.dropped()).toMatchObject({ node: 'row-0', newParent: 'b', currentIndex: 0 });
+    expect(tree.getAttribute('aria-activedescendant')).toBe(query('[data-testid="b"]')!.id);
+  });
+
+  it('marks the anchor once it is mounted', async () => {
+    const { instance, keys, query, flush: f } = await mountItems();
+    await keys('lift', 'End');
+    expect(query('[data-drop-position]')).toBeNull();
+    instance.from.set(299);
+    await f();
+    expect(query('[data-testid="row-299"]')!.getAttribute('data-drop-position')).toBe('after');
+  });
+
+  it('emits the index among the loaded nodes, and says the one among all', async () => {
+    const { instance, keys } = await mountItems();
+    await keys('ArrowDown', 'lift', 'ArrowDown');
+    expect(heard('polite')).toBe('A1: under A, position 12 of 12.');
+
+    instance.total = (parent) => (parent === 'a' ? 50 : undefined);
+    await keys('ArrowUp');
+    expect(heard('polite')).toBe('A1: under A, position 11 of 50.');
+
+    instance.total = () => 'unknown';
+    await keys('ArrowDown', ' ');
+    expect(heard('assertive')).toBe('Dropped A1 under A, position 12.');
+    expect(instance.dropped()).toMatchObject({ previousIndex: 0, currentIndex: 1 });
+  });
+
+  it('counts a node that comes from another parent in the total', async () => {
+    const { instance, keys } = await mountItems();
+    instance.total = (parent) => (parent === 'a' ? 50 : undefined);
+    await keys('ArrowDown', 'ArrowDown', 'ArrowDown', 'lift', 'ArrowUp');
+    expect(heard('polite')).toBe('B: under A, position 12 of 51.');
+  });
+
+  it('is dragged with the pointer from its handle', async () => {
+    const { instance, query, tree, flush: f } = await mountItems();
+    const handle = query<HTMLElement>('[data-testid="a1-handle"]')!;
+    expect(handle.style.touchAction).toBe('none');
+    firePointer(handle, 'pointerdown', 100, 100);
+    firePointer(document, 'pointermove', 100, 140);
+    await f();
+    expect(tree.hasAttribute('data-dragging')).toBe(true);
+    instance.from.set(100);
+    await f();
+    expect(query('[data-testid="a1"]')).toBeNull();
+    firePointer(document, 'pointerup', 100, 140);
+    await f();
+    expect(instance.dropped()).toMatchObject({ node: 'a1', newParent: 'row-98' });
   });
 });
 

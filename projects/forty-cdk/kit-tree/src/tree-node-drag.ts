@@ -9,7 +9,7 @@ import {
   type Signal,
 } from '@angular/core';
 
-import { dragAnnouncementLabel, fortyWarn, isUnset } from 'forty-cdk/core';
+import { dragAnnouncementLabel, isUnset } from 'forty-cdk/core';
 import { FOR_TREE_DEFAULTS } from 'forty-cdk/defaults';
 
 import { type Drag, drag, type DragGesture, type DragRow } from 'forty-cdk/kit';
@@ -30,9 +30,12 @@ export interface ForTreeDragDropEvent<T = string> {
   readonly previousParent: T | null;
   /** The value of the node it hangs from now, or `null` at the first level. */
   readonly newParent: T | null;
-  /** Its index among what hung from its previous parent. */
+  /** Its index among what hung from its previous parent. With `items`, among the loaded ones. */
   readonly previousIndex: number;
-  /** Its index among what hangs from its new parent, once taken from where it was. */
+  /**
+   * Its index among what hangs from its new parent, once taken from where it was. With `items`, among
+   * the loaded ones.
+   */
   readonly currentIndex: number;
 }
 
@@ -57,7 +60,9 @@ interface NodeDrop<T> extends TreeDrop<T> {
   /** The node the line goes beside, or `null` when the lifted one is alone. */
   readonly anchor: ForTreeNode<T> | null;
   readonly position: 'before' | 'after';
-  /** How many nodes will hang from the parent, or `null` when it is closed and nobody knows. */
+  /** Its place among all that will hang from the parent, loaded or not, from 1. */
+  readonly place: number;
+  /** How many nodes will hang from the parent, or `null` when nobody knows. */
   readonly total: number | null;
 }
 
@@ -75,8 +80,7 @@ const groupsIn = (element: HTMLElement): HTMLElement[] =>
  * Lets the user move the nodes of a Tree to another place or under another node, with the pointer or
  * with the keyboard. Apply it on the element of `[forTree]`.
  *
- * It does not work with `items`: only part of those nodes is mounted. The tree never changes your data:
- * do it in `(nodeDrop)`, for example with `moveTreeNode()`.
+ * The tree never changes your data: do it in `(nodeDrop)`, for example with `moveTreeNode()`.
  *
  * When the values are not strings, bind a `[canDrop]` typed with them, even if it accepts everything.
  * It is what gives `(nodeDrop)` its type.
@@ -113,7 +117,6 @@ export class ForTreeNodeDrag<T = string> {
 
   private readonly dragged = drag<ForTreeNode<T>, NodeDrop<T>>(this.#tree.nodes, {
     when: () => !this.disabled(),
-    canLift: () => this.#isWhole(),
     isRow: (node, lifted) => this.#isShown(node, lifted),
     aim: (rows, gesture, node, target) => this.#aim(rows, gesture, node, target),
     accepts: (node, target) => this.canDrop()?.(this.#eventOf(node, target)) ?? true,
@@ -130,12 +133,14 @@ export class ForTreeNodeDrag<T = string> {
       const at = this.#indexOf(node);
       return at < 0 && parent ? this.#indexOf(parent) : at;
     },
+    shows: ({ anchor }) => (anchor ? this.#indexOf(anchor) : -1),
+    highlight: this.#tree.highlight,
     announce: {
       lift: (name) => this.#defaults.dragAnnounceLift(name),
-      move: (name, { parent, index, total }) =>
-        this.#defaults.dragAnnounceMove(name, parent && this.#nameOf(parent), index + 1, total),
-      drop: (name, { parent, index, total }) =>
-        this.#defaults.dragAnnounceDrop(name, parent && this.#nameOf(parent), index + 1, total),
+      move: (name, { parent, place, total }) =>
+        this.#defaults.dragAnnounceMove(name, parent && this.#nameOf(parent), place, total),
+      drop: (name, { parent, place, total }) =>
+        this.#defaults.dragAnnounceDrop(name, parent && this.#nameOf(parent), place, total),
       cancel: (name) => this.#defaults.dragAnnounceCancel(name),
       refuse: (name) => this.#defaults.dragAnnounceInvalid(name),
     },
@@ -163,10 +168,9 @@ export class ForTreeNodeDrag<T = string> {
     },
   );
 
-  #previousParent: T | null = null;
+  #previousParent: ForTreeNode<T> | null = null;
   #previousIndex = 0;
   #wasExpanded = false;
-  #warned = false;
 
   constructor() {
     const anchor = computed(() => {
@@ -191,7 +195,7 @@ export class ForTreeNodeDrag<T = string> {
   #lift(node: ForTreeNode<T>): void {
     const visible = this.#tree.visible();
     const before = visible.slice(0, visible.indexOf(node));
-    this.#previousParent = valueOf(node.parent);
+    this.#previousParent = node.parent;
     this.#previousIndex = before.filter(({ parent }) => parent === node.parent).length;
     this.#wasExpanded = this.#tree.isExpanded(node.value());
     this.#tree.setExpanded(node.value(), false);
@@ -208,14 +212,29 @@ export class ForTreeNodeDrag<T = string> {
       return null;
     }
     const drop = dropAt(rows, wanted, this.#tree.firstLevel());
-    const { gap, parent, siblings } = drop;
-    const isClosed = parent?.expandable() && !this.#tree.isExpanded(parent.value());
+    const { gap, parent, index } = drop;
     return {
       ...drop,
       anchor: (rows[gap] ?? rows.at(-1))?.value ?? null,
       position: gap < rows.length ? 'before' : 'after',
-      total: isClosed ? null : siblings + 1,
+      place: this.#tree.offsetOf()(valueOf(parent)) + index + 1,
+      total: this.#totalOf(drop),
     };
+  }
+
+  #totalOf({ parent, siblings }: TreeDrop<T>): number | null {
+    const value = valueOf(parent);
+    const total = this.#tree.totalOf()(value);
+    if (total === 'unknown') {
+      return null;
+    }
+    if (total !== undefined) {
+      const previous = this.#previousParent;
+      const stays = parent && previous ? this.#isSame(parent, previous) : parent === previous;
+      return stays ? total : total + 1;
+    }
+    const isClosed = parent?.expandable() && !this.#tree.isExpanded(parent.value());
+    return isClosed ? null : this.#tree.offsetOf()(value) + siblings + 1;
   }
 
   #gapOf(
@@ -238,7 +257,7 @@ export class ForTreeNodeDrag<T = string> {
   #eventOf(node: ForTreeNode<T>, { parent, index }: TreeDrop<T>): ForTreeDragDropEvent<T> {
     return {
       node: node.value() as T,
-      previousParent: this.#previousParent,
+      previousParent: valueOf(this.#previousParent),
       newParent: valueOf(parent),
       previousIndex: this.#previousIndex,
       currentIndex: index,
@@ -270,24 +289,13 @@ export class ForTreeNodeDrag<T = string> {
   }
 
   #nameOf(node: ForTreeNode<T>): string {
+    const [value] = this.#tree.virtual() ? valuesOf([node]) : [];
+    if (value !== undefined) {
+      return this.#tree.itemToLabel()(value);
+    }
     const label = node instanceof ForTreeItem ? node.label() : null;
     const element = label ?? this.#tree.nodes.hostAt(this.#indexOf(node))?.element;
     const text = node instanceof ForTreeItem ? node.textValue() : '';
     return element ? dragAnnouncementLabel(element, text) : text;
-  }
-
-  #isWhole(): boolean {
-    const isWhole = !this.#tree.virtual();
-    if (!isWhole && !this.#warned) {
-      this.#warned = true;
-      fortyWarn({
-        code: 'FORCDK-KIT-TREE-008',
-        message: '[forTreeNodeDrag] is applied to a tree with [items], so no node can be dragged.',
-        cause:
-          'Only part of the nodes of [items] is mounted, so the place of a drop cannot be known.',
-        fix: 'Remove [forTreeNodeDrag], or render every node inside its parent, without [items].',
-      });
-    }
-    return isWhole;
   }
 }
