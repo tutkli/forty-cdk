@@ -35,14 +35,14 @@ export function injectMenu(piece: string): MenuRoot {
     throw orphanContextError({
       code: 'FORCDK-KIT-MENU-001',
       piece,
-      root: '[forMenu], [forDropdownMenu], [forContextMenu], or [forMenuSub]',
+      root: '[forMenu], [forDropdownMenu], [forContextMenu], [forMenubar], or [forMenuSub]',
       token: 'FOR_MENU_CONTEXT',
     });
   }
   assertRootContext({
     entryPoint: 'kit-menu',
     token: 'FOR_MENU_CONTEXT',
-    root: '[forMenu], [forDropdownMenu], [forContextMenu], or [forMenuSub]',
+    root: '[forMenu], [forDropdownMenu], [forContextMenu], [forMenubar], or [forMenuSub]',
     piece,
     probe: () => menu.popup.show,
   });

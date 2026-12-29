@@ -12,6 +12,7 @@ export const PARALLEL_TOKENS = {
   FOR_CONTEXT_MENU_CONTEXT: ['context-menu', 'kit-context-menu'],
   FOR_MENU_CONTEXT: ['core-anchored', 'kit-menu'],
   FOR_MENU_CHECKBOX_ITEM: ['kit-menu', 'menu'],
+  FOR_MENUBAR_CONTEXT: ['kit-menubar', 'menubar'],
   FOR_MENU_GROUP_CONTEXT: ['kit-menu', 'menu'],
   FOR_MENU_RADIO_GROUP_CONTEXT: ['kit-menu', 'menu'],
   FOR_MENU_RADIO_ITEM: ['kit-menu', 'menu'],
