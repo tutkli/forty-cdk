@@ -180,6 +180,8 @@ A movement is any function of type `Move`: it takes the key and the place the us
 
 ### Dragging
 
+This is for a piece of your own. To reorder a list, or move items between lists, use the directives of [Drag & Drop](../drag-drop/README.md).
+
 | Export         | What it does                                                                                                                                                                                               |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `drag()`       | Lets the user move the items of a list with the pointer or with the keyboard. It takes care of the keys to lift, drop and cancel, the copy under the pointer, the announcements and the focus after a drop |
@@ -250,6 +252,7 @@ protected readonly dragged = drag<string, number>(this.list, {
 - **A control beside the items keeps its keys.** In a text field of yours inside a list or a surface, typing and the arrows are for the field. `Tab` goes to the next control, and closes the surface when there is none.
 - **An outside press closes one surface and the ones it was opened from.** Another surface that is open on its own waits for the next press. `Escape` is for the surface opened last.
 - **Read your inputs inside functions.** They have no value yet while the directive is constructed, and that is why the options are functions or signals.
+- **Announce what the user cannot see.** When something changes away from where they are, such as the number of results, inject `LiveAnnouncer` from [`forty-cdk/visually-hidden`](../visually-hidden/README.md). `drag()` already announces its own changes.
 - **The surface mounts when you say.** Render it inside `@if (open())`, and keep `open` in a signal of the root.
 - **Test it in a browser too.** jsdom has no popovers: [`installPopoverPolyfill()`](../testing/README.md#browser-apis-jsdom-lacks) makes your unit specs work, and focus, layers and position need a real browser.
 

@@ -11,6 +11,8 @@ Headless, accessible drag-and-drop for sortable lists and cross-list transfers, 
 For repositioning an arbitrary element (no list, no reorder), such as dragging a
 whole dialog around by its header, see [`[forFreeDrag]`](#free-drag).
 
+To add dragging to a primitive you build yourself, see [`drag()`](../kit/README.md#dragging) in the kit, which is experimental.
+
 ## Anatomy
 
 ```html
