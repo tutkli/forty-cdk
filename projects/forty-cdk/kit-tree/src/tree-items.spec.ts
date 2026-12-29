@@ -142,6 +142,49 @@ describe('ForTree with [items]', () => {
     expect(names()).toEqual(['zeta']);
   });
 
+  it('stays on the node it was entered at when the selected one is loaded', async () => {
+    const { focus, press, active, instance, settle } = await setup((host) => {
+      host.expanded.set([C]);
+      host.folders.set([A, B, C]);
+      host.value.set([ZETA]);
+    });
+    await focus();
+    instance.folders.set(FOLDERS);
+    await settle();
+    expect(active()).toBe('a');
+    expect(instance.scrolled).toEqual([]);
+    await press('ArrowDown');
+    expect(active()).toBe('b');
+  });
+
+  it('shows the selected node when the first ones are loaded with focus on the tree', async () => {
+    const { focus, active, instance, settle } = await setup((host) => {
+      host.expanded.set([C]);
+      host.folders.set([]);
+      host.value.set([ZETA]);
+    });
+    await focus();
+    expect(active()).toBeNull();
+    instance.folders.set(FOLDERS);
+    await settle();
+    expect(active()).toBe('zeta');
+    expect(instance.scrolled).toEqual([23]);
+  });
+
+  it('does not show a node that is loaded after focus leaves the tree', async () => {
+    const { focus, tree, active, instance, settle } = await setup((host) => {
+      host.expanded.set([C]);
+      host.folders.set([]);
+      host.value.set([ZETA]);
+    });
+    await focus();
+    tree.blur();
+    instance.folders.set(FOLDERS);
+    await settle();
+    expect(active()).toBeNull();
+    expect(instance.scrolled).toEqual([]);
+  });
+
   it('stays where it is scrolled when a node is pressed', async () => {
     const { node, settle, active, instance } = await setup((host) => {
       host.expanded.set([C]);
