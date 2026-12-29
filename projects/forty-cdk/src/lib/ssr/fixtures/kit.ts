@@ -67,6 +67,8 @@ import {
   ForTreeItemCheckboxIndicator,
   ForTreeItemLabel,
   ForTreeItemToggle,
+  ForTreeNodeDrag,
+  ForTreeNodeDragHandle,
 } from 'forty-cdk/kit-tree';
 
 @Component({
@@ -364,13 +366,16 @@ export class KitToggleGroupFixture {}
     ForTreeItemCheckboxIndicator,
     ForTreeItemLabel,
     ForTreeItemToggle,
+    ForTreeNodeDrag,
+    ForTreeNodeDragHandle,
   ],
   host: { 'data-fixture': 'kit-tree' },
   template: `
-    <ul forTree ariaLabel="Kit folders" [expanded]="['src']">
+    <ul forTree forTreeNodeDrag ariaLabel="Kit folders" [expanded]="['src']">
       <li forTreeItem value="src">
         <div forTreeItemLabel>
           <span forTreeItemToggle></span>
+          <span forTreeNodeDragHandle aria-hidden="true"></span>
           <span forTreeItemCheckbox><span forTreeItemCheckboxIndicator>x</span></span>
           src
         </div>

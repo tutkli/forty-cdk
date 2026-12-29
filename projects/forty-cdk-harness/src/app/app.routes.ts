@@ -533,4 +533,9 @@ export const routes: Routes = [
     path: 'kit-tree',
     loadComponent: () => import('./fixtures/kit-tree.fixture').then((m) => m.KitTreeFixture),
   },
+  {
+    path: 'kit-tree-drag',
+    loadComponent: () =>
+      import('./fixtures/kit-tree-drag.fixture').then((m) => m.KitTreeDragFixture),
+  },
 ];

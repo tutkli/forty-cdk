@@ -85,8 +85,10 @@ import {
 import {
   FOR_TREE_CONTEXT as KIT_TREE_CONTEXT,
   FOR_TREE_ITEM_CONTEXT as KIT_TREE_ITEM_CONTEXT,
+  FOR_TREE_NODE_DRAG_CONTEXT as KIT_TREE_NODE_DRAG_CONTEXT,
   ForTreeItem as KitTreeItem,
   ForTreeItemToggle as KitTreeItemToggle,
+  ForTreeNodeDragHandle as KitTreeNodeDragHandle,
 } from 'forty-cdk/kit-tree';
 import type { WritingDirection } from 'forty-cdk/shared';
 import { FOR_STEPPER_CONTEXT, ForStepperProgress } from 'forty-cdk/stepper';
@@ -518,6 +520,15 @@ class ImpostorKitTreeHost {}
 })
 class ImpostorKitTreeItemHost {}
 
+@Component({
+  host: { 'data-fixture': 'impostor-kit-tree-node-drag-host' },
+  imports: [KitTreeNodeDragHandle],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_TREE_NODE_DRAG_CONTEXT, useValue: { drag: {} } }],
+  template: `<span forTreeNodeDragHandle></span>`,
+})
+class ImpostorKitTreeNodeDragHost {}
+
 const GUARDED: readonly GuardedRoot[] = [
   {
     entryPoint: 'accordion',
@@ -862,7 +873,7 @@ const KIT_GUARDED: readonly GuardedRoot[] = [
   {
     entryPoint: 'kit-tree',
     source: 'kit-tree/src/tree-context.ts',
-    calls: 2,
+    calls: 3,
     token: 'FOR_TREE_CONTEXT',
     root: '[forTree]',
     piece: 'ForTreeItem',
@@ -1228,6 +1239,17 @@ describe('split-root context guard', () => {
         token: 'FOR_TREE_ITEM_CONTEXT',
         root: '[forTreeItem]',
         piece: 'ForTreeItemToggle',
+      }),
+    );
+  });
+
+  it('fails a handle of a kit tree node when the drag is not the one of the tree', () => {
+    expect(() => renderHost(ImpostorKitTreeNodeDragHost)).toThrow(
+      expectedFailure({
+        ...entryFor('kit-tree'),
+        token: 'FOR_TREE_NODE_DRAG_CONTEXT',
+        root: '[forTreeNodeDrag]',
+        piece: 'ForTreeNodeDragHandle',
       }),
     );
   });

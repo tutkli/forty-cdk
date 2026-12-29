@@ -175,8 +175,9 @@ describe('keyboard lift arbitration (meta-guard)', () => {
     expect(declaringPath(KEY_CONSUMER)).toMatch(/^core\/src\/drag-session\//);
   });
 
-  it('derives the four coordinators as the owners that arbitrate a live keyboard lift', () => {
+  it('derives the coordinators and the kit as the owners that arbitrate a live keyboard lift', () => {
     expect(arbitratedOwners()).toEqual([
+      'kit/src/drag/drag.ts',
       'listbox/src/listbox-reorder.ts',
       'table/src/table-row-reorder.ts',
       'tree/src/tree-node-drag.ts',

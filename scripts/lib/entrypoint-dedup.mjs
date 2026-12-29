@@ -25,6 +25,7 @@ export const PARALLEL_TOKENS = {
   FOR_TOOLBAR_CONTEXT: ['kit-toolbar', 'toolbar'],
   FOR_TREE_CONTEXT: ['kit-tree', 'tree'],
   FOR_TREE_ITEM_CONTEXT: ['kit-tree', 'tree'],
+  FOR_TREE_NODE_DRAG_CONTEXT: ['kit-tree', 'tree'],
 };
 
 /** Whether `files`, the bundles that define `name`, are exactly the pair recorded for it. */
