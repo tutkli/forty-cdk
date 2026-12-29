@@ -58,6 +58,7 @@ import type { ForComboboxAction } from './combobox-action';
 import {
   FOR_COMBOBOX_CONTEXT,
   type ForComboboxAutocomplete,
+  type ForComboboxCloseReason,
   type ForComboboxInitialFocus,
 } from './combobox-context';
 
@@ -187,7 +188,7 @@ export class ForCombobox<T = string>
   readonly #inside = signal<readonly HTMLElement[]>([]);
 
   /** The relation between the input or the button and the surface. */
-  readonly popup = popup(
+  readonly popup = popup<ForComboboxCloseReason>(
     gate(
       late(() => this.open),
       (next) => (next ? !this.effectiveDisabled() : this.#mayClose()),

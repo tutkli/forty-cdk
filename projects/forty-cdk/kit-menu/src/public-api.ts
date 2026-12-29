@@ -22,11 +22,12 @@ export {
 } from 'forty-cdk/defaults';
 export { findMenu, FOR_MENU_CONTEXT } from './menu-context';
 export {
+  type ForMenuCloseReason,
   type MenuOpening,
-  type MenuOwner,
   type MenuPiece,
   type MenuPlacement,
   MenuRoot,
   placesMenu,
 } from './menu-root';
+export { changesWork, type MenuOwner, type MenuWork, workOf } from './menu-work';
 export { StandaloneMenu } from './standalone-menu';

@@ -25,7 +25,7 @@ import {
 } from 'forty-cdk/kit';
 import { FOR_MENU_CONTEXT, type MenuRoot } from 'forty-cdk/kit-menu';
 import { FOR_MENUBAR_CONTEXT, type ForMenubarContext } from './menubar-context';
-import type { ForMenubarTrigger } from './menubar-trigger';
+import { type ForMenubarTrigger, keysOfTrigger } from './menubar-trigger';
 
 /**
  * A bar of triggers, each with its menu, which implements the
@@ -116,7 +116,7 @@ export class ForMenubar implements ForMenubarContext {
     typeahead(() => triggers, { from: (event) => triggers.keyedAt(event), onMatch: goTo });
     self.on('keydown', (event) => {
       const trigger = this.#menus()[triggers.keyedAt(event)];
-      return trigger?.pressWith(event) ?? false;
+      return !!trigger && keysOfTrigger(trigger).pressWith(event);
     });
     warnIfOpenWithoutContent({
       primitive: 'kit-menubar',
@@ -154,7 +154,7 @@ export class ForMenubar implements ForMenubarContext {
     const active = this.active();
     const next = this.#menus()[at]!;
     if (active && active !== next) {
-      next.follow();
+      keysOfTrigger(next).follow();
     }
     this.triggers.goTo(at);
   }

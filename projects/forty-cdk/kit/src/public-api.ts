@@ -45,7 +45,15 @@ export {
 } from './focus/range';
 export { removeOnKeys, type RemoveOptions } from './focus/remove';
 export { typeahead, type TypeaheadOptions } from './focus/typeahead';
-export { type Cause, cause, gate, late, type Reason, writable } from './popup/cause';
+export {
+  type Cause,
+  cause,
+  gate,
+  late,
+  type PopupReason,
+  type Reason,
+  writable,
+} from './popup/cause';
 export {
   drag,
   type Drag,

@@ -4669,6 +4669,12 @@ exports[`document structure > projects/forty-cdk/kit/README.md declares the sect
   },
   {
     "headings": [],
+    "slug": "browsers",
+    "tables": [],
+    "title": "Browsers",
+  },
+  {
+    "headings": [],
     "slug": "examples",
     "tables": [],
     "title": "Examples",
@@ -4880,6 +4886,14 @@ exports[`document structure > projects/forty-cdk/kit-menu/README.md declares the
       },
       {
         "depth": 3,
+        "slug": "why-it-closed",
+      },
+      {
+        "depth": 3,
+        "slug": "your-own-items-and-triggers",
+      },
+      {
+        "depth": 3,
         "slug": "focus-after-choosing",
       },
     ],
@@ -4900,6 +4914,14 @@ exports[`document structure > projects/forty-cdk/kit-menu/README.md declares the
         ],
         "role": "plain",
         "rows": 9,
+      },
+      {
+        "columns": [
+          "Reason",
+          "When",
+        ],
+        "role": "plain",
+        "rows": 10,
       },
     ],
     "title": "API",

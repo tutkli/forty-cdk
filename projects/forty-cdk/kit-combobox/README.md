@@ -26,7 +26,7 @@ The pieces, inputs and outputs are the published ones. These differ:
 | `ForComboboxChip`                                 | Answers the arrows, `Backspace` and `Delete` only inside `[forComboboxChips]`                                                                                  |
 | `FOR_COMBOBOX_CONTEXT`                            | Holds the root itself, with `popup` and the lists of the pieces instead of the registration methods                                                            |
 | `FOR_COMBOBOX_HOST_DIRECTIVE_INPUTS`, `…_OUTPUTS` | Include the names of `[items]`. There are no `FOR_COMBOBOX_VIRTUALIZED_…` lists                                                                                |
-| Types                                             | There is no `ForComboboxCloseReason`, `ForComboboxOptionHandle`, `ForComboboxChipHandle` or `ForComboboxActionHandle`                                          |
+| Types                                             | There is no `ForComboboxOptionHandle`, `ForComboboxChipHandle` or `ForComboboxActionHandle`. `ForComboboxCloseReason` comes from here, and has `'press'` too   |
 | Codes of the messages                             | Are `FORCDK-KIT-COMBOBOX-…`                                                                                                                                    |
 
 It also behaves differently here:
@@ -39,18 +39,18 @@ It also behaves differently here:
 
 ### Members of the root
 
-| Published                                              | Here                                                                                  |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `registerAnchor(element)`, `unregisterAnchor(element)` | `popup.anchor.register(element)`, `popup.anchor.unregister(element)`                  |
-| `closeOverlay(reason)`                                 | `closeOverlay()`, or `popup.hide(reason)` to say why                                  |
-| `trigger()`                                            | `button()?.element`                                                                   |
-| `content()`, `contentId()`                             | `popup.surface()?.element`, `popup.surface()?.id`, only while the options are mounted |
-| `list()`, `listId()`                                   | `list()?.element`, `list()?.id`                                                       |
-| `hasList()`                                            | `list() !== null`                                                                     |
-| `listboxId()`                                          | `listbox()?.id`                                                                       |
-| `options()`, `chips()`                                 | `options.entries()`, `chips.entries()`                                                |
-| `actions()`, `hasEnabledActions()`                     | `ring.entries()`, which has the field too, and `hasActions()`                         |
-| `activeId()`                                           | `highlight.host()?.id`                                                                |
+| Published                                              | Here                                                                                       |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `registerAnchor(element)`, `unregisterAnchor(element)` | `popup.anchor.register(element)`, `popup.anchor.unregister(element)`                       |
+| `closeOverlay(reason)`                                 | `closeOverlay()`, or `popup.hide(reason)` to say why, with one of `ForComboboxCloseReason` |
+| `trigger()`                                            | `button()?.element`                                                                        |
+| `content()`, `contentId()`                             | `popup.surface()?.element`, `popup.surface()?.id`, only while the options are mounted      |
+| `list()`, `listId()`                                   | `list()?.element`, `list()?.id`                                                            |
+| `hasList()`                                            | `list() !== null`                                                                          |
+| `listboxId()`                                          | `listbox()?.id`                                                                            |
+| `options()`, `chips()`                                 | `options.entries()`, `chips.entries()`                                                     |
+| `actions()`, `hasEnabledActions()`                     | `ring.entries()`, which has the field too, and `hasActions()`                              |
+| `activeId()`                                           | `highlight.host()?.id`                                                                     |
 
 ### Lists with `[items]`
 

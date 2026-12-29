@@ -26,7 +26,7 @@ The pieces, inputs and outputs are the published ones. These differ:
 | `ForSelectOption`                               | Has no `id` member. Read it from the element                                                                                                                       |
 | `FOR_SELECT_CONTEXT`                            | Holds the root itself, with `popup` and the list `options`. Writing its `value` skips `readonly` and `disabled`: call `activate()` or `selectAll()`                |
 | `FOR_SELECT_HOST_DIRECTIVE_INPUTS`, `…_OUTPUTS` | Include the names of `[items]`. There are no `FOR_SELECT_VIRTUALIZED_…` lists                                                                                      |
-| Types                                           | There is no `ForSelectCloseReason` or `ForSelectOverlayFacade`                                                                                                     |
+| Types                                           | There is no `ForSelectOverlayFacade`. `ForSelectCloseReason` comes from here, and has `'press'` too                                                                |
 | Codes of the messages                           | Are `FORCDK-KIT-SELECT-…`                                                                                                                                          |
 
 It also behaves differently here:
@@ -37,16 +37,16 @@ It also behaves differently here:
 
 ### From `overlay` to `popup`
 
-| Published                           | Here                                                                                                |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `overlay.openOverlay(on)`           | `openOverlay(on)`                                                                                   |
-| `overlay.closeOverlay(reason)`      | `popup.hide(reason)`                                                                                |
-| `overlay.toggle(on)`                | `open() ? popup.hide('press') : openOverlay(on)`                                                    |
-| `overlay.lastCloseReason()`         | `popup.closedBy()`. It is `null` when the application closed it, and `'press'` when the trigger did |
-| `overlay.triggerId()`               | `popup.trigger()?.id`                                                                               |
-| `overlay.contentId()`               | `popup.surface()?.id`, only while the list is mounted                                               |
-| `overlay.registerAnchor(element)`   | `popup.anchor.register(element)`                                                                    |
-| `overlay.unregisterAnchor(element)` | `popup.anchor.unregister(element)`                                                                  |
+| Published                           | Here                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `overlay.openOverlay(on)`           | `openOverlay(on)`                                                                                            |
+| `overlay.closeOverlay(reason)`      | `popup.hide(reason)`                                                                                         |
+| `overlay.toggle(on)`                | `open() ? popup.hide('press') : openOverlay(on)`                                                             |
+| `overlay.lastCloseReason()`         | `popup.closedBy()`. It is `null` when the application closed it, and otherwise one of `ForSelectCloseReason` |
+| `overlay.triggerId()`               | `popup.trigger()?.id`                                                                                        |
+| `overlay.contentId()`               | `popup.surface()?.id`, only while the list is mounted                                                        |
+| `overlay.registerAnchor(element)`   | `popup.anchor.register(element)`                                                                             |
+| `overlay.unregisterAnchor(element)` | `popup.anchor.unregister(element)`                                                                           |
 
 ### Lists with `[items]`
 

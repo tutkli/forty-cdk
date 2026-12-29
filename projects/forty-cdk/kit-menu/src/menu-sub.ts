@@ -18,6 +18,7 @@ import { FOR_MENU_DEFAULTS } from 'forty-cdk/defaults';
 import { hover } from 'forty-cdk/kit';
 import { FOR_MENU_CONTEXT, findMenu } from './menu-context';
 import type { MenuRoot } from './menu-root';
+import { changesWork, workOf } from './menu-work';
 import { StandaloneMenu } from './standalone-menu';
 
 /**
@@ -55,16 +56,16 @@ export class ForMenuSub extends StandaloneMenu implements OnDestroy {
   readonly _dirInput = input<WritingDirection | null>(null, { alias: 'dir' });
   /** The resolved reading direction. */
   readonly dir = computed(() => this._dirInput() ?? this.parent.dir());
-  /** How the mouse opens and closes it. */
-  readonly hover = hover(this.popup, {
-    openDelay: () => this.#defaults.subMenuOpenDelay,
-    closeDelay: () => this.#defaults.subMenuCloseDelay,
-    grace: () => this.#defaults.subMenuPointerGraceDuration,
-    group: this.parent.hovers,
-  });
-
   constructor() {
     super();
+    changesWork(this, {
+      hover: hover(this.popup, {
+        openDelay: () => this.#defaults.subMenuOpenDelay,
+        closeDelay: () => this.#defaults.subMenuCloseDelay,
+        grace: () => this.#defaults.subMenuPointerGraceDuration,
+        group: workOf(this.parent).hovers,
+      }),
+    });
     warnIfOpenWithoutContent({
       primitive: 'kit-menu',
       piece: '[forMenuSubContent]',

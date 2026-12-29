@@ -87,11 +87,11 @@ export interface PopupAnchor {
 }
 
 /**
- * An open state, the elements that open it and the surface it shows.
+ * An open state, the elements that open it and the surface it shows. `R` is what it closes for.
  *
  * @experimental It can change in any version.
  */
-export interface Popup {
+export interface Popup<R extends Reason = Reason> {
   /** Whether it is open. */
   readonly open: Signal<boolean>;
   /** The elements that open and control it, in the order they were created. Areas are not here. */
@@ -109,7 +109,7 @@ export interface Popup {
   /** What the surface is placed against: the point, the anchor, the field or the trigger. */
   readonly reference: Signal<PopupPoint | null>;
   /** Why it closed last, or `null` when the application closed it. */
-  readonly closedBy: Signal<Reason | null>;
+  readonly closedBy: Signal<R | null>;
   /** The event that opened it last, or `null` when the application did. */
   readonly openedBy: Signal<Event | null>;
   /** How many times the user opened it, so closing it and opening it at once is not missed. */
@@ -120,7 +120,7 @@ export interface Popup {
    * Closes it. The first reason stays, as when the application moves focus out and it closes twice.
    * With `tab`, the browser takes focus on without stopping in the surface.
    */
-  hide(reason: Reason, event?: Event): void;
+  hide(reason: R, event?: Event): void;
   /** Takes focus to where it opened from, if that is still in the page, or to its trigger. */
   focusBack(): void;
 }
@@ -142,10 +142,15 @@ export interface PopupNames {
 /**
  * Relates triggers and a surface through `open`. Call it in an injection context.
  *
+ * To know every reason it closes for, name them: `popup<PopupReason | 'select'>(…)`.
+ *
  * @experimental It can change in any version.
  */
-export function popup(open: WritableSignal<boolean>, names: PopupNames): Popup {
-  const closedBy = linkedSignal<boolean, Reason | null>({
+export function popup<R extends Reason = Reason>(
+  open: WritableSignal<boolean>,
+  names: PopupNames,
+): Popup<R> {
+  const closedBy = linkedSignal<boolean, R | null>({
     source: open,
     computation: (isOpen, last) => (isOpen ? null : (last?.value ?? null)),
   });
@@ -158,7 +163,7 @@ export function popup(open: WritableSignal<boolean>, names: PopupNames): Popup {
     registered().flatMap(({ part, controls }) => (controls ? part : [])),
   );
   const field = injectFieldAnchor();
-  const self: Popup = {
+  const self: Popup<R> = {
     open,
     triggers,
     trigger: computed(() => {

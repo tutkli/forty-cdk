@@ -1,7 +1,7 @@
 import { computed, Directive, InjectionToken, input } from '@angular/core';
 
 import { role } from 'forty-cdk/kit';
-import { MenuItemBase } from './menu-item-base';
+import { checksWith, MenuItemBase } from './menu-item-base';
 import { injectMenuRadioGroupContext } from './menu-radio-group-context';
 
 /**
@@ -28,15 +28,10 @@ export class ForMenuRadioItem extends MenuItemBase {
   readonly value = input.required<string>();
   /** Whether it is the chosen one. */
   readonly checked = computed(() => this.#group.isSelected(this.value()));
-  /** Whether `Space` checks it without closing the menu. */
-  readonly checkable = true;
 
   constructor() {
     super('ForMenuRadioItem');
+    checksWith(this, () => this.#group.select(this.value()));
     role('menuitemradio', { checked: () => this.checked() });
-  }
-
-  protected override check(): void {
-    this.#group.select(this.value());
   }
 }

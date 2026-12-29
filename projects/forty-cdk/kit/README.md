@@ -19,6 +19,12 @@ The blocks to build your own accessible primitives with: ARIA roles, lists with 
 
 You still choose the pattern. Start from the [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/): it says which roles, states and keys your piece owes, and the kit does not check that you picked the right ones.
 
+## Browsers
+
+The surfaces of the kit need the [native popover](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API): Chrome and Edge 114, Safari 17 and Firefox 125, or later. This covers everything made with `surface()`, and so the menus, the select and the combobox of the kit.
+
+There is no fallback and no warning. In an older browser the surface opens, but it is painted among the elements around it, so one of them can clip it or cover it. If you support one, use the published primitives, which do not need the popover.
+
 ## Examples
 
 A button that opens a [listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/) to pick one value. Four directives make the piece, and the component at the end uses it.
@@ -229,6 +235,8 @@ protected readonly dragged = drag<string, number>(this.list, {
 | `hover()`, `contextArea()`        | Open it by resting the pointer, or with a right click, a long press and `Shift+F10`                            |
 | `gate()`, `cause()`, `mayClose()` | Refuse a change of `open`, know why it is changing, and emit the cancelable outputs that go with it            |
 | `dismisses()`                     | Closes the popup on `Escape` from an element that works it from outside the surface                            |
+
+`popup.closedBy()` says why it closed. `PopupReason` has the reasons of the kit, and any other string is yours. To have all of them checked, name them: `popup<PopupReason | 'select'>(…)`. The menus, the select and the combobox export theirs as `ForMenuCloseReason`, `ForSelectCloseReason` and `ForComboboxCloseReason`.
 
 ## Rules for a piece
 

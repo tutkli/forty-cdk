@@ -16,10 +16,8 @@ export const FOR_MENU_CONTEXT = new InjectionToken<MenuRoot | (() => MenuRoot | 
 );
 
 /**
- * The menu around the element being constructed, or `null`.
- *
- * Internal kit tier — exported from `forty-cdk/kit-menu` for the library's own entry points, with no
- * semver guarantee.
+ * The menu around the element being constructed, or `null`. An item or a trigger of your own finds
+ * its menu with it.
  *
  * @experimental It can change in any version.
  */

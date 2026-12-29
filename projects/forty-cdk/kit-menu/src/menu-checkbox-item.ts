@@ -1,7 +1,7 @@
 import { Directive, InjectionToken, model } from '@angular/core';
 
 import { role } from 'forty-cdk/kit';
-import { MenuItemBase } from './menu-item-base';
+import { checksWith, MenuItemBase } from './menu-item-base';
 
 /**
  * The checkbox item a piece such as `[forMenuItemIndicator]` belongs to.
@@ -26,15 +26,10 @@ export const FOR_MENU_CHECKBOX_ITEM = new InjectionToken<ForMenuCheckboxItem>(
 export class ForMenuCheckboxItem extends MenuItemBase {
   /** Whether it is on. */
   readonly checked = model<boolean>(false);
-  /** Whether `Space` checks it without closing the menu. */
-  readonly checkable = true;
 
   constructor() {
     super('ForMenuCheckboxItem');
+    checksWith(this, () => this.checked.update((checked) => !checked));
     role('menuitemcheckbox', { checked: () => this.checked() });
-  }
-
-  protected override check(): void {
-    this.checked.update((checked) => !checked);
   }
 }

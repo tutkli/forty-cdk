@@ -6,6 +6,7 @@ import { host, item, role, trigger } from 'forty-cdk/kit';
 import { injectMenu } from './menu-context';
 import type { MenuPiece } from './menu-root';
 import { ForMenuSub } from './menu-sub';
+import { workOf } from './menu-work';
 
 /**
  * The item of a menu that opens a submenu.
@@ -20,10 +21,9 @@ import { ForMenuSub } from './menu-sub';
     '[attr.data-highlighted]': 'highlighted() ? "" : null',
   },
 })
-export class ForMenuSubTrigger implements MenuPiece {
+export class ForMenuSubTrigger {
   readonly #self = host();
   readonly #sub = injectSub();
-  #byPointer = false;
 
   /** Whether it cannot open the submenu. */
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -37,39 +37,40 @@ export class ForMenuSubTrigger implements MenuPiece {
   constructor() {
     const self = this.#self;
     const sub = this.#sub;
+    const hover = workOf(sub).hover!;
+    let byPointer = false;
+    const enter = (dim: boolean): void => {
+      hover.cancel();
+      sub.enter('first', dim);
+    };
+    const piece: MenuPiece = {
+      press: () => {
+        enter(byPointer);
+        byPointer = false;
+      },
+    };
     role('menuitem', {});
     item(sub.parent.options, {
-      value: () => this,
+      value: () => piece,
       disabled: () => this.effectiveDisabled(),
       text: () => this.textValue() || accessibleTextContent(self.element),
     });
     trigger(() => sub.popup, { has: 'menu' });
-    sub.hover.trigger(() => !this.effectiveDisabled());
+    hover.trigger(() => !this.effectiveDisabled());
     self.on('pointerdown', () => {
-      this.#byPointer = true;
+      byPointer = true;
     });
     self.on('keydown', (event) => {
-      this.#byPointer = false;
+      byPointer = false;
       const into = sub.dir() === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
       if (event.key !== into || isHistoryChord(event)) {
         return false;
       }
       if (!this.effectiveDisabled()) {
-        this.#enter(false);
+        enter(false);
       }
       return true;
     });
-  }
-
-  /** Opens the submenu. */
-  press(): void {
-    this.#enter(this.#byPointer);
-    this.#byPointer = false;
-  }
-
-  #enter(byPointer: boolean): void {
-    this.#sub.hover.cancel();
-    this.#sub.enter('first', byPointer);
   }
 }
 
