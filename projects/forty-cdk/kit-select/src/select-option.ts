@@ -70,11 +70,11 @@ export class ForSelectOption<T = string> {
 
   constructor() {
     assertInputBound(this.value, 'kit-select', '[forSelectOption]', 'value');
-    const { items, options } = this.#select;
+    const { options } = this.#select;
     role('option', {
       selected: () => this.selected(),
-      posinset: () => (items() && options.indexOf(this.value()) + 1) || null,
-      setsize: () => (items() ? options.entries().length : null),
+      posinset: () => this.#select.positionOf(this.value())?.at ?? null,
+      setsize: () => this.#select.positionOf(this.value())?.of ?? null,
     });
     item(options, {
       value: () => this.value(),

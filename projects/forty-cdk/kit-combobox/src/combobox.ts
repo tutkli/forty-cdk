@@ -52,6 +52,7 @@ import {
   late,
   mayClose,
   popup,
+  type Total,
 } from 'forty-cdk/kit';
 import type { ForComboboxAction } from './combobox-action';
 import {
@@ -104,6 +105,11 @@ export class ForCombobox<T = string>
    * with another value, such as "Add new…", stays mounted before or after them.
    */
   readonly items = input<readonly T[] | undefined>(undefined);
+  /**
+   * How many options match when {@link items} has only the pages loaded so far: `'unknown'` if nobody
+   * knows yet. Default: the ones in {@link items}.
+   */
+  readonly total = input<Total | undefined>(undefined);
   /** Whether one of {@link items} cannot be selected. */
   readonly isItemDisabled = input<(item: T) => boolean>(() => false);
   /** The option at this index of {@link items} has to be shown, and it is not mounted. */
@@ -220,6 +226,12 @@ export class ForCombobox<T = string>
       return entry ? entry.value : unsetInput<T>();
     },
   });
+  /** How many options match: {@link total} when it is a number, else the ones there are. */
+  readonly results = computed(() => {
+    const loaded = this.items();
+    const total = this.total();
+    return loaded && typeof total === 'number' ? total : (loaded ?? this.options.entries()).length;
+  });
   /** The chips, each with the value it stands for. */
   readonly chips: Items<T> = items<T>({
     disabled: () => this.effectiveDisabled(),
@@ -289,6 +301,26 @@ export class ForCombobox<T = string>
   /** Whether `value` is selected. */
   isSelected(value: T): boolean {
     return this.#isSelected()(value);
+  }
+
+  /**
+   * Where the option of a value is among all of them, loaded or not. `null` without {@link items},
+   * or for a value that is not in the list.
+   */
+  positionOf(value: T | Unset): { readonly at: number; readonly of: Total } | null {
+    const loaded = this.items();
+    const index = this.options.indexOf(value);
+    if (!loaded || index < 0) {
+      return null;
+    }
+    const count = this.options.entries().length;
+    const total = this.total() ?? loaded.length;
+    if (total === 'unknown') {
+      return { at: index + 1, of: total };
+    }
+    const missing = total - loaded.length;
+    const isAfter = loaded.length > 0 && index >= this.options.indexOf(loaded[0]) + loaded.length;
+    return { at: index + 1 + (isAfter ? missing : 0), of: count + missing };
   }
 
   /**

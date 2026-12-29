@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 
+import type { Total } from 'forty-cdk/kit';
 import { pressKey } from 'forty-cdk/testing';
 
 import { afterEachOverlayCleanup, renderHost, stubPopover } from '../../src/test-utils';
@@ -58,7 +59,7 @@ class Host {
 @Component({
   imports: [ForSelect, ForSelectTrigger, ForSelectContent, ForSelectOption],
   template: `
-    <div forSelect [items]="items()" [(value)]="value" [(open)]="open">
+    <div forSelect [items]="items()" [total]="total()" [(value)]="value" [(open)]="open">
       <button forSelectTrigger>Open</button>
       @if (open()) {
         <div forSelectContent>
@@ -66,6 +67,7 @@ class Host {
           @for (item of listed; track $index) {
             <div forSelectOption [id]="'item-' + $index" [value]="item">{{ item ?? 'None' }}</div>
           }
+          <div forSelectOption id="more" value="more" [disabled]="true">More</div>
         </div>
       }
     </div>
@@ -74,6 +76,7 @@ class Host {
 class ExtraHost {
   readonly listed: readonly (string | null)[] = ['a', null, 'b'];
   readonly items = signal<readonly (string | null)[] | undefined>(this.listed);
+  readonly total = signal<Total | undefined>(undefined);
   readonly addDisabled = signal(false);
   readonly value = signal<readonly (string | null)[]>([]);
   readonly open = signal(false);
@@ -188,6 +191,23 @@ describe('ForSelect with an option outside [items], and one whose value is null'
     await flush();
     get('#item-1').click();
     expect(instance.value()).toEqual([null]);
+  });
+
+  it('announces [total] when only some pages are loaded', async () => {
+    const { flush, get, instance } = await open((host) => host.total.set(900));
+    const places = (): string[] =>
+      ['#add', '#item-0', '#item-2', '#more'].map((option) =>
+        ['posinset', 'setsize'].map((name) => get(option).getAttribute(`aria-${name}`)).join('/'),
+      );
+    expect(places()).toEqual(['1/902', '2/902', '4/902', '902/902']);
+
+    instance.total.set('unknown');
+    await flush();
+    expect(places()).toEqual(['1/-1', '2/-1', '4/-1', '5/-1']);
+
+    instance.total.set(undefined);
+    await flush();
+    expect(places()).toEqual(['1/5', '2/5', '4/5', '5/5']);
   });
 
   it('disables the one outside with its own [disabled]', async () => {

@@ -62,6 +62,7 @@ export const FOR_SELECT_HOST_DIRECTIVE_INPUTS = [
   'side',
   'sideOffset',
   'sticky',
+  'total',
   'touched',
 ] as const;
 

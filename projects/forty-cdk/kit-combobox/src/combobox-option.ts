@@ -75,11 +75,11 @@ export class ForComboboxOption<T = string> {
 
   constructor() {
     assertInputBound(this.value, 'kit-combobox', '[forComboboxOption]', 'value');
-    const { items, multiple, options, itemToStringLabel } = this.#combobox;
+    const { multiple, options, itemToStringLabel } = this.#combobox;
     role('option', {
       selected: () => (multiple() ? this.selected() : this.highlighted()),
-      posinset: () => (items() && options.indexOf(this.value()) + 1) || null,
-      setsize: () => (items() ? options.entries().length : null),
+      posinset: () => this.#combobox.positionOf(this.value())?.at ?? null,
+      setsize: () => this.#combobox.positionOf(this.value())?.of ?? null,
     });
     item(options, {
       value: () => this.value(),

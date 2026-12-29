@@ -45,6 +45,7 @@ import {
   mayClose,
   popup,
   selectionOf,
+  type Total,
 } from 'forty-cdk/kit';
 import { FOR_SELECT_CONTEXT, type ForSelectInitialFocus } from './select-context';
 
@@ -92,6 +93,11 @@ export class ForSelect<T = string>
    * focus then stays on `[forSelectContent]`. Whether there are any is read when it opens.
    */
   readonly items = input<readonly T[] | undefined>(undefined);
+  /**
+   * How many options there are when {@link items} has only the pages loaded so far: `'unknown'` if
+   * nobody knows yet. Default: the ones in {@link items}.
+   */
+  readonly total = input<Total | undefined>(undefined);
   /** Whether one of {@link items} cannot be selected. */
   readonly isItemDisabled = input<(item: T) => boolean>(() => false);
   /** What typing looks for in one of {@link items}. Default: its label. */
@@ -222,6 +228,26 @@ export class ForSelect<T = string>
   /** Whether `value` is selected. */
   isSelected(value: T): boolean {
     return this.#isSelected()(value);
+  }
+
+  /**
+   * Where the option of a value is among all of them, loaded or not. `null` without {@link items},
+   * or for a value that is not in the list.
+   */
+  positionOf(value: T | Unset): { readonly at: number; readonly of: Total } | null {
+    const loaded = this.items();
+    const index = this.options.indexOf(value);
+    if (!loaded || index < 0) {
+      return null;
+    }
+    const count = this.options.entries().length;
+    const total = this.total() ?? loaded.length;
+    if (total === 'unknown') {
+      return { at: index + 1, of: total };
+    }
+    const missing = total - loaded.length;
+    const isAfter = loaded.length > 0 && index >= this.options.indexOf(loaded[0]) + loaded.length;
+    return { at: index + 1 + (isAfter ? missing : 0), of: count + missing };
   }
 
   /** Selects an option as if the user pressed it. */
