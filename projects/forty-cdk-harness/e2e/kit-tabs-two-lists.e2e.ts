@@ -27,6 +27,7 @@ test.describe('Tabs of the kit with one list hidden at each width', () => {
     await el(page, 'wide-c').click();
     await page.setViewportSize({ width: 400, height: 600 });
     await expect(el(page, 'narrow-c')).toBeVisible();
+    await expect(el(page, 'narrow-c')).toHaveAttribute('tabindex', '0');
     await el(page, 'before').focus();
     await page.keyboard.press('Tab');
     await expectFocused(el(page, 'narrow-c'));
