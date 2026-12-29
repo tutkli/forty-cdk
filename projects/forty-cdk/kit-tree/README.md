@@ -63,7 +63,7 @@ It also behaves differently here:
 - **`[disabled]`, `[selectable]` and `[textValue]` of a node are not read.** In development, a warning says so when they contradict what the tree has.
 - **Ranges, `Ctrl+A`, `*`, typing and `[selectionFollowsFocus]` reach the nodes that are not mounted.** The `selectionFollowsFocus` of `provideForTreeDefaults()` counts too, so an app that turns it on changes the value of these trees with the arrows. The published one leaves virtualized trees out of the default.
 - **The values must be in memory.** `End` goes to the last loaded node. A tree that only knows how many rows there are cannot jump to one that is not loaded, as `[totalCount]` allows.
-- **A selected value that is not loaded is kept**, and focus enters the tree at the first enabled node. Load its page first if the user has to start there.
+- **A selected value that is not loaded is kept**, and focus enters the tree at the first enabled node. The user stays there when the value is loaded. Load its page first if the user has to start at it.
 - **Leave no gaps in `[items]` or in what `[childrenOf]` returns.** Only the loaded values go there, one after another. See [what happens with a gap](../kit/README.md#virtualized-lists-take-items). To jump to nodes that are not loaded, use the [published Tree](../tree/README.md#virtualization).
 
 ### Dragging nodes

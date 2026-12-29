@@ -1,4 +1,5 @@
 import {
+  afterEveryRender,
   booleanAttribute,
   computed,
   Directive,
@@ -139,7 +140,7 @@ class ListedNode<T> implements ForTreeNode<T> {
     '[attr.data-disabled]': 'disabled() ? "" : null',
     '[attr.dir]': 'reflectedDir()',
     '(focusin)': 'enter($event.target)',
-    '(focusout)': 'inside.set(false)',
+    '(focusout)': 'leave()',
   },
   providers: [{ provide: FOR_TREE_CONTEXT, useExisting: ForTree }],
 })
@@ -237,6 +238,7 @@ export class ForTree<T = string> {
     this.#compareWith,
   );
   protected readonly inside = signal(false);
+  #awaitsNodes = false;
 
   /** The nodes, in depth-first order. */
   readonly nodes: Items<ForTreeNode<T>> = items<ForTreeNode<T>>({
@@ -390,6 +392,11 @@ export class ForTree<T = string> {
     const moving = { dir: this.dir, onMove: moved, goTo: highlight.goTo };
     rovingFocus(nodes, move, { ...moving, when: () => !virtual() });
     virtualFocus(nodes, move, { ...moving, when: virtual });
+    afterEveryRender(() => {
+      if (this.#awaitsNodes) {
+        this.#settle();
+      }
+    });
     pointerHighlight(nodes, highlight);
     pointerFocus(nodes, highlight, virtual);
     activate(nodes, (node, event) => this.#press(node, event), {
@@ -487,7 +494,22 @@ export class ForTree<T = string> {
   protected enter(target: EventTarget | null): void {
     this.inside.set(true);
     if (this.virtual() && target === this.self.element) {
-      this.#show(this.nodes.at());
+      this.#settle();
+    }
+  }
+
+  protected leave(): void {
+    this.inside.set(false);
+    this.#awaitsNodes = false;
+  }
+
+  /** Keeps the user on the node they enter at, or on the first one they could once there is any. */
+  #settle(): void {
+    const at = this.nodes.at();
+    this.#awaitsNodes = at < 0;
+    if (at >= 0) {
+      this.#show(at);
+      this.nodes.focused(at);
     }
   }
 
