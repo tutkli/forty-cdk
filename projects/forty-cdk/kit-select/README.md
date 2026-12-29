@@ -13,20 +13,21 @@ foldInto: kit#primitives-on-the-kit
 
 The pieces, inputs and outputs are the published ones. These differ:
 
-| Where                                           | Difference                                                                                                                                          |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ForSelectContent`                              | Stays where you write it. Mounted while the select is closed, it is hidden                                                                          |
-| `[items]`                                       | Every value, to mount only some options. It replaces `[forSelectVirtualized]` with its inputs, and `[posInSet]`                                     |
-| `[isItemDisabled]`                              | Whether a value of `[items]` is disabled. The `[disabled]` of its option does not count then                                                        |
-| `[itemToTextValue]`                             | What typing looks for in a value of `[items]`. The `[textValue]` of an option does not count then                                                   |
-| `(scrollToIndex)`                               | On `[forSelect]`. The option at this index has to be shown, and it is not mounted                                                                   |
-| `openOverlay()`                                 | On `[forSelect]`. Takes `'first'`, `'last'` or `'selected'`, the default. It was `overlay.openOverlay()`                                            |
-| `overlay`                                       | Is `popup`, with other names: see [From `overlay` to `popup`](#from-overlay-to-popup)                                                               |
-| `ForSelectOption`                               | Has no `id` member. Read it from the element                                                                                                        |
-| `FOR_SELECT_CONTEXT`                            | Holds the root itself, with `popup` and the list `options`. Writing its `value` skips `readonly` and `disabled`: call `activate()` or `selectAll()` |
-| `FOR_SELECT_HOST_DIRECTIVE_INPUTS`, `…_OUTPUTS` | Include the names of `[items]`. There are no `FOR_SELECT_VIRTUALIZED_…` lists                                                                       |
-| Types                                           | There is no `ForSelectCloseReason` or `ForSelectOverlayFacade`                                                                                      |
-| Codes of the messages                           | Are `FORCDK-KIT-SELECT-…`                                                                                                                           |
+| Where                                           | Difference                                                                                                                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ForSelectContent`                              | Stays where you write it. Mounted while the select is closed, it is hidden                                                                                         |
+| `[items]`                                       | Every value, to mount only some options. It replaces `[forSelectVirtualized]` with its inputs, and `[posInSet]`                                                    |
+| `[total]`                                       | How many options there are, when `[items]` has only the pages loaded so far. `'unknown'` is valid. It replaces `[totalCount]`: see [Load by pages](#load-by-pages) |
+| `[isItemDisabled]`                              | Whether a value of `[items]` is disabled. The `[disabled]` of its option does not count then                                                                       |
+| `[itemToTextValue]`                             | What typing looks for in a value of `[items]`. The `[textValue]` of an option does not count then                                                                  |
+| `(scrollToIndex)`                               | On `[forSelect]`. The option at this index has to be shown, and it is not mounted                                                                                  |
+| `openOverlay()`                                 | On `[forSelect]`. Takes `'first'`, `'last'` or `'selected'`, the default. It was `overlay.openOverlay()`                                                           |
+| `overlay`                                       | Is `popup`, with other names: see [From `overlay` to `popup`](#from-overlay-to-popup)                                                                              |
+| `ForSelectOption`                               | Has no `id` member. Read it from the element                                                                                                                       |
+| `FOR_SELECT_CONTEXT`                            | Holds the root itself, with `popup` and the list `options`. Writing its `value` skips `readonly` and `disabled`: call `activate()` or `selectAll()`                |
+| `FOR_SELECT_HOST_DIRECTIVE_INPUTS`, `…_OUTPUTS` | Include the names of `[items]`. There are no `FOR_SELECT_VIRTUALIZED_…` lists                                                                                      |
+| Types                                           | There is no `ForSelectCloseReason` or `ForSelectOverlayFacade`                                                                                                     |
+| Codes of the messages                           | Are `FORCDK-KIT-SELECT-…`                                                                                                                                          |
 
 It also behaves differently here:
 
@@ -55,7 +56,26 @@ It also behaves differently here:
 - **`[selectionFollowsFocus]` works here too**, and so does the one in `provideForSelectDefaults()`: an app that turns it on for every select changes the value of these lists with the arrows. The published one leaves virtualized lists out of the default and throws in development when you bind it.
 - **Range selection, `Ctrl+A` and `selectAll()` reach every enabled value**, mounted or not. `[forSelectVirtualized]` does not allow ranges.
 - **An option whose value is not in `[items]`**, such as "Add new…", stays mounted before or after all the others. The arrows reach it, and its own `[disabled]` counts.
-- **The values must be in memory.** With a list loaded by pages, the total announced is the number of loaded values, `End` goes to the last loaded one, and with `[loop]` the arrow down goes from it to the first.
+- **The keyboard reaches only the values in memory.** To add them as the user scrolls, see [Load by pages](#load-by-pages).
+
+### Load by pages
+
+Add each page to `[items]` as it arrives, and say in `[total]` how many options there are:
+
+```html
+<div
+  forSelect
+  [items]="cities()"
+  [total]="total()"
+  [loop]="cities().length === total()"
+  (scrollToIndex)="rows.scrollToIndex($event)"
+></div>
+```
+
+- **`[total]` changes what is announced.** Screen readers hear "3 of 900" and not "3 of 50". Pass `'unknown'` when the server does not say how many there are.
+- **It does not change where the keyboard goes.** `End` goes to the last loaded option.
+- **Turn `[loop]` off until the last page is loaded**, as above. It is on by default, so `ArrowDown` on the last loaded option goes back to the first one while the next page has not arrived.
+- **Ask for the next page before the user reaches the end**, when the last options come into view. `(scrollToIndex)` only emits for the loaded ones.
 
 ### Virtualize the options
 

@@ -13,20 +13,21 @@ foldInto: kit#primitives-on-the-kit
 
 The pieces, inputs and outputs are the published ones. These differ:
 
-| Where                                             | Difference                                                                                                                                              |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ForComboboxContent`                              | Stays where you write it. It takes its direction from the nearest `dir`, and writes none                                                                |
-| `[items]`                                         | Every value the filter lets through, to mount only some options. It replaces `[forComboboxVirtualized]` with its inputs, and `[posInSet]`               |
-| `[isItemDisabled]`                                | Whether a value of `[items]` is disabled. The `[disabled]` of its option does not count then                                                            |
-| `(scrollToIndex)`                                 | On `[forCombobox]`. The option at this index of `[items]` has to be shown, and it is not mounted                                                        |
-| `activate()`                                      | Takes the value of an option, not its handle, and does not check whether the option is disabled                                                         |
-| `overlay` and the members of the root             | Have other names: see [Members of the root](#members-of-the-root)                                                                                       |
-| `ForComboboxOption`                               | Its `id()` is a method that reads the element, not a signal. It needs a `[forComboboxContent]` or a `[forComboboxList]` around it to answer the pointer |
-| `ForComboboxChip`                                 | Answers the arrows, `Backspace` and `Delete` only inside `[forComboboxChips]`                                                                           |
-| `FOR_COMBOBOX_CONTEXT`                            | Holds the root itself, with `popup` and the lists of the pieces instead of the registration methods                                                     |
-| `FOR_COMBOBOX_HOST_DIRECTIVE_INPUTS`, `…_OUTPUTS` | Include the names of `[items]`. There are no `FOR_COMBOBOX_VIRTUALIZED_…` lists                                                                         |
-| Types                                             | There is no `ForComboboxCloseReason`, `ForComboboxOptionHandle`, `ForComboboxChipHandle` or `ForComboboxActionHandle`                                   |
-| Codes of the messages                             | Are `FORCDK-KIT-COMBOBOX-…`                                                                                                                             |
+| Where                                             | Difference                                                                                                                                                     |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ForComboboxContent`                              | Stays where you write it. It takes its direction from the nearest `dir`, and writes none                                                                       |
+| `[items]`                                         | Every value the filter lets through, to mount only some options. It replaces `[forComboboxVirtualized]` with its inputs, and `[posInSet]`                      |
+| `[total]`                                         | How many options match, when `[items]` has only the pages loaded so far. `'unknown'` is valid. It replaces `[totalCount]`: see [Load by pages](#load-by-pages) |
+| `[isItemDisabled]`                                | Whether a value of `[items]` is disabled. The `[disabled]` of its option does not count then                                                                   |
+| `(scrollToIndex)`                                 | On `[forCombobox]`. The option at this index of `[items]` has to be shown, and it is not mounted                                                               |
+| `activate()`                                      | Takes the value of an option, not its handle, and does not check whether the option is disabled                                                                |
+| `overlay` and the members of the root             | Have other names: see [Members of the root](#members-of-the-root)                                                                                              |
+| `ForComboboxOption`                               | Its `id()` is a method that reads the element, not a signal. It needs a `[forComboboxContent]` or a `[forComboboxList]` around it to answer the pointer        |
+| `ForComboboxChip`                                 | Answers the arrows, `Backspace` and `Delete` only inside `[forComboboxChips]`                                                                                  |
+| `FOR_COMBOBOX_CONTEXT`                            | Holds the root itself, with `popup` and the lists of the pieces instead of the registration methods                                                            |
+| `FOR_COMBOBOX_HOST_DIRECTIVE_INPUTS`, `…_OUTPUTS` | Include the names of `[items]`. There are no `FOR_COMBOBOX_VIRTUALIZED_…` lists                                                                                |
+| Types                                             | There is no `ForComboboxCloseReason`, `ForComboboxOptionHandle`, `ForComboboxChipHandle` or `ForComboboxActionHandle`                                          |
+| Codes of the messages                             | Are `FORCDK-KIT-COMBOBOX-…`                                                                                                                                    |
 
 It also behaves differently here:
 
@@ -58,6 +59,25 @@ It also behaves differently here:
 - **Each value appears once in `[items]`.** A repeated one is taken for the first.
 - **The highlighted option stays highlighted when it is scrolled away**, and `Enter` selects it. The published one highlights another.
 - **With `openHighlight="selected"`, the list opens at the selected value, also when it is far away**, if that value is in `[items]`. `(scrollToIndex)` can emit as the list opens.
-- **The values must be in memory.** With a list loaded by pages, the total announced is the number of loaded values, `End` goes to the last loaded one, and with `[loop]` the arrow down goes from it to the first.
+- **The keyboard reaches only the values in memory.** To add them as the user scrolls, see [Load by pages](#load-by-pages).
 
 To virtualize the options, follow [the example of Select](../kit-select/README.md#virtualize-the-options) with the pieces of the combobox.
+
+### Load by pages
+
+Add each page to `[items]` as it arrives, and say in `[total]` how many options there are:
+
+```html
+<div
+  forCombobox
+  [items]="cities()"
+  [total]="total()"
+  [loop]="cities().length === total()"
+  (scrollToIndex)="rows.scrollToIndex($event)"
+></div>
+```
+
+- **`[total]` changes what is announced.** Screen readers hear "3 of 900" and not "3 of 50". `count()` of `[forComboboxStatus]` gives the same total, and `[forComboboxEmpty]` stays hidden while it is above `0`. With `'unknown'`, for when the server does not say how many there are, both count the loaded ones.
+- **It does not change where the keyboard goes.** `End` goes to the last loaded option.
+- **Turn `[loop]` off until the last page is loaded**, as above. It is on by default, so `ArrowDown` on the last loaded option goes back to the first one while the next page has not arrived.
+- **Ask for the next page before the user reaches the end**, when the last options come into view. `(scrollToIndex)` only emits for the loaded ones.

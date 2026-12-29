@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 
+import type { Total } from 'forty-cdk/kit';
 import { pressKey } from 'forty-cdk/testing';
 
 import {
@@ -111,6 +112,7 @@ const ROWS = Array.from({ length: 100 }, (_, i) => ({ id: `id${i}`, name: `Row $
       #combobox="forCombobox"
       [autocompleteMode]="mode()"
       [items]="ids()"
+      [total]="total()"
       [isItemDisabled]="isDisabled"
       [multiple]="multiple()"
       [(value)]="value"
@@ -146,6 +148,7 @@ const ROWS = Array.from({ length: 100 }, (_, i) => ({ id: `id${i}`, name: `Row $
 class IdsHost {
   readonly mode = signal<'list' | 'both'>('list');
   readonly rows = signal(ROWS);
+  readonly total = signal<Total | undefined>(undefined);
   readonly start = signal(0);
   readonly pinned = signal(false);
   readonly addDisabled = signal(false);
@@ -456,6 +459,45 @@ describe('ForCombobox with [items]', () => {
     await press('ArrowDown');
     expect(active()).toBe('id20');
     expect(host.asked.at(-1)).toBe(20);
+  });
+
+  describe('with only some pages loaded', () => {
+    const placeOf = (option: HTMLElement): string =>
+      `${option.getAttribute('aria-posinset')}/${option.getAttribute('aria-setsize')}`;
+
+    it('announces [total] on every option and in the status', async () => {
+      const { get, host, settle } = await setupIds((all) => {
+        all.pinned.set(true);
+        all.total.set(900);
+      });
+      const places = (): string[] =>
+        ['#add', '#id0', '#id4', '#more'].map((at) => placeOf(get(at)));
+      expect(places()).toEqual(['1/902', '2/902', '6/902', '902/902']);
+      expect(get('[forComboboxStatus]').textContent).toBe('900');
+
+      host.total.set(undefined);
+      await settle();
+      expect(places()).toEqual(['1/102', '2/102', '6/102', '102/102']);
+      expect(get('[forComboboxStatus]').textContent).toBe('100');
+    });
+
+    it('announces an unknown total, and counts the loaded ones in the status', async () => {
+      const { get } = await setupIds((all) => all.total.set('unknown'));
+      expect(placeOf(get('#id1'))).toBe('2/-1');
+      expect(get('[forComboboxStatus]').textContent).toBe('100');
+    });
+
+    it('does not say there are no results while the first page loads', async () => {
+      const { get, host, settle } = await setupIds((all) => {
+        all.rows.set([]);
+        all.total.set(900);
+      });
+      expect(get('[forComboboxEmpty]').hidden).toBe(true);
+
+      host.total.set(0);
+      await settle();
+      expect(get('[forComboboxEmpty]').hidden).toBe(false);
+    });
   });
 
   it('reveals the highlighted option once, not each time it is mounted again', () =>

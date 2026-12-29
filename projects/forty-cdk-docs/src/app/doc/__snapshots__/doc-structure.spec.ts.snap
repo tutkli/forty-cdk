@@ -4789,6 +4789,10 @@ exports[`document structure > projects/forty-cdk/kit-combobox/README.md declares
         "depth": 3,
         "slug": "lists-with-items",
       },
+      {
+        "depth": 3,
+        "slug": "load-by-pages",
+      },
     ],
     "slug": "api",
     "tables": [
@@ -4798,7 +4802,7 @@ exports[`document structure > projects/forty-cdk/kit-combobox/README.md declares
           "Difference",
         ],
         "role": "plain",
-        "rows": 12,
+        "rows": 13,
       },
       {
         "columns": [
@@ -4958,6 +4962,10 @@ exports[`document structure > projects/forty-cdk/kit-select/README.md declares t
       },
       {
         "depth": 3,
+        "slug": "load-by-pages",
+      },
+      {
+        "depth": 3,
         "slug": "virtualize-the-options",
       },
     ],
@@ -4969,7 +4977,7 @@ exports[`document structure > projects/forty-cdk/kit-select/README.md declares t
           "Difference",
         ],
         "role": "plain",
-        "rows": 12,
+        "rows": 13,
       },
       {
         "columns": [
