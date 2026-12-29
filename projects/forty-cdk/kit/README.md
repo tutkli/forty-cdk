@@ -172,6 +172,48 @@ Call every function while a directive or component is constructed, unless its de
 
 A movement is any function of type `Move`: it takes the key and the place the user is at, and returns the index to go to, `null` when there is nowhere to go or `undefined` when the key is not its own. Write one for a layout that `linear()` does not cover, such as a grid.
 
+### Dragging
+
+| Export         | What it does                                                                                                                                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `drag()`       | Lets the user move the items of a list with the pointer or with the keyboard. It takes care of the keys to lift, drop and cancel, the copy under the pointer, the announcements and the focus after a drop |
+| `dragHandle()` | Makes the element a handle. The pointer then drags its item only from it                                                                                                                                   |
+
+You write `aim`, which says where an item goes with each gesture. It receives the mounted items with their boxes and returns a place of the shape you need: an index in a list, or a parent and an index in a tree. The list never changes on its own: do it in `onDrop`. Only mounted items take part.
+
+Here a place is the index the item will have:
+
+<!-- snippet: fragment -->
+
+```ts
+protected readonly dragged = drag<string, number>(this.list, {
+  aim: (rows, gesture, item, index) => {
+    switch (gesture.type) {
+      case 'lift':
+        return gesture.at;
+      case 'point': {
+        const below = rows.findIndex(({ rect }) => gesture.to.y < rect.top + rect.height / 2);
+        return below < 0 ? rows.length : below;
+      }
+      case 'key': {
+        const step = { ArrowUp: -1, ArrowDown: 1 }[gesture.event.key];
+        return step ? Math.max(0, Math.min(rows.length, (index ?? 0) + step)) : null;
+      }
+      case 'stay':
+        return index;
+    }
+  },
+  onDrop: (item, index) => this.moved.emit({ item, index }),
+  announce: {
+    lift: (name) => `${name} lifted`,
+    move: (name, index) => `${name}: position ${index + 1}`,
+    drop: (name, index) => `${name} dropped at position ${index + 1}`,
+    cancel: (name) => `${name} is back in its place`,
+    refuse: (name) => `${name} cannot go there`,
+  },
+});
+```
+
 ### Popups
 
 | Export                            | What it does                                                                                                   |

@@ -499,6 +499,7 @@ export const KIT_SSR_FIXTURES: readonly SsrFixture[] = [
     tabStop: '[forTreeItem]',
     markup: [
       { select: '[forTree]', attributes: { role: 'tree', 'aria-label': 'Kit folders' } },
+      { select: '[forTreeNodeDragHandle]', attributes: { style: 'touch-action: none;' } },
       {
         select: '[forTreeItem]',
         attributes: {

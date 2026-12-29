@@ -921,6 +921,8 @@ const NOT_A_HANDLER: Readonly<Record<string, string>> = {
     'never prevents a horizontal arrow, so the caret moves natively',
   'kit-combobox/src/combobox-input.ts':
     'never prevents a horizontal arrow, so the caret moves natively',
+  'kit-tree/src/tree-drop.ts':
+    'maps the arrow keys kit/src/drag/drag.ts passes on once isHistoryChord said no',
 };
 
 function horizontalArrowSources(sources: ReadonlyMap<string, string> = LIBRARY_CODE): string[] {

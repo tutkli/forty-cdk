@@ -7,7 +7,7 @@ const LIFT_ANNOUNCEMENT = /\.(?:reorder|drag)?[aA]nnounceLift\(/;
 const POSITIONAL_BUILDER_CALL = /\.(?:reorder)?[aA]nnounce(?:Lift|Move|Drop|Cancel)\(/;
 const HAND_CLAMP = /Math\.max\(\s*0\s*,\s*Math\.min\(/;
 const FUNCTION_DECLARATION = /function\s+(\w+)\s*\([^)]*\)[^{]*\{([\s\S]*?)\n\}/g;
-const TREE_DRAG = 'tree/src/tree-node-drag.ts';
+const TREE_DRAGS = ['kit-tree/src/tree-node-drag.ts', 'tree/src/tree-node-drag.ts'];
 const TREE_DEFAULTS = 'defaults/src/tree-defaults.ts';
 
 function announcers(): string[] {
@@ -23,7 +23,7 @@ function announcers(): string[] {
 }
 
 function positionalAnnouncers(): string[] {
-  return announcers().filter((path) => path !== TREE_DRAG);
+  return announcers().filter((path) => !TREE_DRAGS.includes(path));
 }
 
 function labelFunctions(): string[] {
@@ -106,7 +106,10 @@ describe('drag announcement label and windowed coordinator seam (meta-guard)', (
   });
 
   it('keeps the tree out of the positional family only while its builders name a parent', () => {
-    expect(LIBRARY_CODE.get(TREE_DRAG)).not.toContain(`new ${ANNOUNCER_HELPER}(`);
+    expect(announcers()).toEqual(expect.arrayContaining(TREE_DRAGS));
+    for (const path of TREE_DRAGS) {
+      expect(LIBRARY_CODE.get(path)).not.toContain(`new ${ANNOUNCER_HELPER}(`);
+    }
     expect(LIBRARY_CODE.get(TREE_DEFAULTS)).toMatch(
       /dragAnnounceMove: \(\s*label: string,\s*parentLabel/,
     );

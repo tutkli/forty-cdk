@@ -4689,6 +4689,10 @@ exports[`document structure > projects/forty-cdk/kit/README.md declares the sect
       },
       {
         "depth": 3,
+        "slug": "dragging",
+      },
+      {
+        "depth": 3,
         "slug": "popups",
       },
     ],
@@ -4717,6 +4721,14 @@ exports[`document structure > projects/forty-cdk/kit/README.md declares the sect
         ],
         "role": "plain",
         "rows": 6,
+      },
+      {
+        "columns": [
+          "Export",
+          "What it does",
+        ],
+        "role": "plain",
+        "rows": 2,
       },
       {
         "columns": [
@@ -5067,6 +5079,10 @@ exports[`document structure > projects/forty-cdk/kit-tree/README.md declares the
       },
       {
         "depth": 3,
+        "slug": "dragging-nodes",
+      },
+      {
+        "depth": 3,
         "slug": "load-by-pages",
       },
     ],
@@ -5078,7 +5094,7 @@ exports[`document structure > projects/forty-cdk/kit-tree/README.md declares the
           "Difference",
         ],
         "role": "plain",
-        "rows": 16,
+        "rows": 17,
       },
       {
         "columns": [

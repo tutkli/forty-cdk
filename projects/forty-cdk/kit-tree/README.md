@@ -7,7 +7,7 @@ foldInto: kit#primitives-on-the-kit
 
 # Tree on the kit
 
-[Tree](../tree/README.md) rebuilt on the [kit](../kit/README.md), from `forty-cdk/kit-tree`. It is experimental and can change in any version. Dragging nodes is not available.
+[Tree](../tree/README.md) rebuilt on the [kit](../kit/README.md), from `forty-cdk/kit-tree`. It is experimental and can change in any version.
 
 ## API
 
@@ -28,7 +28,8 @@ The pieces, inputs and outputs are the published ones. These differ:
 | The members of the root and of a node       | Have other names: see [Members](#members)                                                                                                   |
 | `FOR_TREE_CONTEXT`, `FOR_TREE_ITEM_CONTEXT` | Hold the root and the node themselves                                                                                                       |
 | `FOR_TREE_CONTAINER_CONTEXT`                | Does not exist. A node finds its parent by injection, and a subclass of the root provides only `FOR_TREE_CONTEXT`                           |
-| `[forTreeNodeDrag]`, `moveTreeNode()`       | Do not exist, and the `dragAnnounce…` defaults do nothing                                                                                   |
+| `[forTreeNodeDrag]`                         | Does not work with `[items]`: see [Dragging nodes](#dragging-nodes)                                                                         |
+| `FOR_TREE_NODE_DRAG_CONTEXT`                | Holds the `ForTreeNodeDrag` itself. There is no `ForTreeNodeDragContext` type                                                               |
 | Types                                       | There is no `ForTreeContainerContext`, `ForTreeItemContext`, `ForTreeItemHandle` or `ForTreeVisibleNode`. A node is a `ForTreeNode`         |
 | Codes of the messages                       | Are `FORCDK-KIT-TREE-…`                                                                                                                     |
 
@@ -62,6 +63,14 @@ It also behaves differently here:
 - **`[disabled]`, `[selectable]` and `[textValue]` of a node are not read.** In development, a warning says so when they contradict what the tree has.
 - **Ranges, `Ctrl+A`, `*`, typing and `[selectionFollowsFocus]` reach the nodes that are not mounted.** The `selectionFollowsFocus` of `provideForTreeDefaults()` counts too, so an app that turns it on changes the value of these trees with the arrows. The published one leaves virtualized trees out of the default.
 - **The values must be in memory.** `End` goes to the last loaded node. A tree that only knows how many rows there are cannot jump to one that is not loaded, as `[totalCount]` allows.
+
+### Dragging nodes
+
+`[forTreeNodeDrag]`, `[forTreeNodeDragHandle]` and `moveTreeNode()` have the inputs, outputs, keys, attributes and `dragAnnounce…` defaults of the [published ones](../tree/README.md#drag--drop).
+
+- **A tree with `[items]` cannot be dragged.** Only part of its nodes is mounted, so the place of a drop is not known. In development, the first try warns with `FORCDK-KIT-TREE-008`.
+- **The pointer reaches every place inside an open node.** In the published one, the upper half of what an open node shows counts as the node itself.
+- **A `[forTreeNodeDragHandle]` must be inside a node.** Outside of one it fails with `FORCDK-KIT-TREE-003`.
 
 ### Load by pages
 

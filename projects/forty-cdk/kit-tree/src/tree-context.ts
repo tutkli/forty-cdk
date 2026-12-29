@@ -4,6 +4,7 @@ import { assertRootContext, orphanContextError, type Unset } from 'forty-cdk/cor
 
 import type { ForTree } from './tree';
 import type { ForTreeItem } from './tree-item';
+import type { ForTreeNodeDrag } from './tree-node-drag';
 
 /**
  * One node of a tree, mounted or not.
@@ -50,6 +51,38 @@ export const FOR_TREE_CONTEXT = new InjectionToken<ForTreeContext<unknown>>('FOR
 export const FOR_TREE_ITEM_CONTEXT = new InjectionToken<ForTreeItem<unknown>>(
   'FOR_TREE_ITEM_CONTEXT',
 );
+
+/**
+ * The drag of the nodes of the Tree a handle belongs to.
+ *
+ * Provide it with `useExisting`, naming `ForTreeNodeDrag` or a subclass of it.
+ *
+ * @experimental It can change in any version.
+ */
+export const FOR_TREE_NODE_DRAG_CONTEXT = new InjectionToken<ForTreeNodeDrag<unknown>>(
+  'FOR_TREE_NODE_DRAG_CONTEXT',
+);
+
+/** The drag of the Tree around the element being constructed. */
+export function injectTreeNodeDrag(piece: string): ForTreeNodeDrag<unknown> {
+  const drag = inject(FOR_TREE_NODE_DRAG_CONTEXT, { optional: true });
+  if (!drag) {
+    throw orphanContextError({
+      code: 'FORCDK-KIT-TREE-004',
+      piece,
+      root: '[forTreeNodeDrag]',
+      token: 'FOR_TREE_NODE_DRAG_CONTEXT',
+    });
+  }
+  assertRootContext({
+    entryPoint: 'kit-tree',
+    token: 'FOR_TREE_NODE_DRAG_CONTEXT',
+    root: '[forTreeNodeDrag]',
+    piece,
+    probe: () => drag.drag.current,
+  });
+  return drag;
+}
 
 /** The level of what hangs from `parent`, or of the first nodes of `tree` without one. */
 export function levelUnder<T>(parent: ForTreeNode<T> | null, tree: ForTree<T>): number {

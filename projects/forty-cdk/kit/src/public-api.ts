@@ -46,6 +46,18 @@ export {
 export { removeOnKeys, type RemoveOptions } from './focus/remove';
 export { typeahead, type TypeaheadOptions } from './focus/typeahead';
 export { type Cause, cause, gate, late, type Reason, writable } from './popup/cause';
+export {
+  drag,
+  type Drag,
+  type DragAnnouncements,
+  type Dragged,
+  type DragGesture,
+  dragHandle,
+  type DragHandle,
+  type DragOptions,
+  type DragPoint,
+  type DragRow,
+} from './drag/drag';
 export { mayClose, type VetoChannel, type Vetoes } from './popup/vetoes';
 export { hover, type Hover, type HoverGroup, type HoverOptions } from './popup/hover';
 export { isolate, type Isolation } from './popup/isolate';

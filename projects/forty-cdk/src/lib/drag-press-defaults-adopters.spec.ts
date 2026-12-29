@@ -9,6 +9,7 @@ const SESSION_ADOPTER_SPECS: Readonly<Record<string, string>> = {
   'core/src/swipe-dismiss/swipe-dismiss.ts': 'core/src/swipe-dismiss/swipe-dismiss.spec.ts',
   'drag-drop/src/draggable.ts': 'drag-drop/src/drag-drop.spec.ts',
   'drag-drop/src/free-drag.ts': 'drag-drop/src/free-drag.spec.ts',
+  'kit/src/drag/drag.ts': 'kit/src/drag/drag.spec.ts',
   'listbox/src/listbox-reorder.ts': 'listbox/src/listbox-reorder.spec.ts',
   'pane-resizer/src/pane-resizer.ts': 'pane-resizer/src/pane-resizer.spec.ts',
   'slider/src/slider.ts': 'slider/src/slider.spec.ts',
