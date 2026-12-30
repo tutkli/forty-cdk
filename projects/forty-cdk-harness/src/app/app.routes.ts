@@ -512,6 +512,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'kit-hover-card',
+    loadComponent: () =>
+      import('./fixtures/kit-hover-card.fixture').then((m) => m.KitHoverCardFixture),
+  },
+  {
+    path: 'kit-tooltip',
+    loadComponent: () => import('./fixtures/kit-tooltip.fixture').then((m) => m.KitTooltipFixture),
+  },
+  {
     path: 'kit-menubar',
     loadComponent: () => import('./fixtures/kit-menubar.fixture').then((m) => m.KitMenubarFixture),
   },

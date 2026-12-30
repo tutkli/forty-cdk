@@ -22,6 +22,8 @@ export interface OrderedLayer {
    * a press, if it did not know yet, and returns whether it closed because of it.
    */
   readonly closedBy?: (event: Event) => boolean;
+  /** The element it was opened from. */
+  readonly anchor?: Element | null;
 }
 
 /**
@@ -35,6 +37,7 @@ export interface OrderedLayer {
 @Injectable({ providedIn: 'root' })
 export class LayerOrder {
   readonly #layers: OrderedLayer[] = [];
+  readonly #leaving = new Set<(left: OrderedLayer) => void>();
   #quiet = 0;
 
   /** Whether what happens now is the doing of the library, and no overlay has to hear of it. */
@@ -57,6 +60,7 @@ export class LayerOrder {
       const index = this.#layers.indexOf(layer);
       if (index >= 0) {
         this.#layers.splice(index, 1);
+        this.#leaving.forEach((run) => run(layer));
       }
     };
   }
@@ -65,6 +69,27 @@ export class LayerOrder {
   above(layer: OrderedLayer): readonly OrderedLayer[] {
     const index = this.#layers.indexOf(layer);
     return index < 0 ? [] : this.#layers.slice(index + 1).reverse();
+  }
+
+  /** Whether an overlay opened from inside the one on `element` is still open over it. */
+  holds(element: Element): boolean {
+    const layer = this.#layers.find((other) => other.element === element);
+    return !!layer && this.above(layer).some((other) => openedFrom(layer, other));
+  }
+
+  /**
+   * Calls `run` each time an overlay opened from inside the one on `element` closes. Returns how to
+   * stop.
+   */
+  onRelease(element: Element, run: () => void): () => void {
+    const listener = (left: OrderedLayer): void => {
+      const layer = this.#layers.find((other) => other.element === element);
+      if (layer && openedFrom(layer, left)) {
+        run();
+      }
+    };
+    this.#leaving.add(listener);
+    return () => this.#leaving.delete(listener);
   }
 
   /** Whether a surface of the kit is open over `node`, and hears `Escape` before what `node` is in. */
@@ -82,6 +107,10 @@ export class LayerOrder {
       this.#quiet--;
     }
   }
+}
+
+function openedFrom(layer: OrderedLayer, { element, anchor }: OrderedLayer): boolean {
+  return layer.contains(element) || (!!anchor && layer.contains(anchor));
 }
 
 /** Matches a surface of the kit, which stays in its place in the document while it is open. */

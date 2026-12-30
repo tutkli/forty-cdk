@@ -224,6 +224,14 @@
         "./dist/forty-cdk/kit-popover",
         "./projects/forty-cdk/kit-popover/src/public-api.ts"
       ],
+      "forty-cdk/kit-tooltip": [
+        "./dist/forty-cdk/kit-tooltip",
+        "./projects/forty-cdk/kit-tooltip/src/public-api.ts"
+      ],
+      "forty-cdk/kit-hover-card": [
+        "./dist/forty-cdk/kit-hover-card",
+        "./projects/forty-cdk/kit-hover-card/src/public-api.ts"
+      ],
       "forty-cdk/kit-toolbar": [
         "./dist/forty-cdk/kit-toolbar",
         "./projects/forty-cdk/kit-toolbar/src/public-api.ts"

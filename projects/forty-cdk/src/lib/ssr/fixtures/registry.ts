@@ -87,6 +87,7 @@ import {
   KitComboboxPickerOpenFixture,
   KitContextMenuOpenFixture,
   KitDropdownMenuOpenFixture,
+  KitHoverCardOpenFixture,
   KitMenuCheckableOpenFixture,
   KitMenubarOpenFixture,
   KitPopoverOpenFixture,
@@ -95,6 +96,7 @@ import {
   KitTabsFixture,
   KitToggleGroupFixture,
   KitToolbarFixture,
+  KitTooltipOpenFixture,
   KitTreeFixture,
 } from './kit';
 import {
@@ -486,6 +488,36 @@ export const KIT_SSR_FIXTURES: readonly SsrFixture[] = [
         within: '[forPopover]',
       },
       { select: '[forPopoverArrow]', attributes: { 'aria-hidden': 'true' } },
+    ],
+  },
+  {
+    component: KitTooltipOpenFixture,
+    open: true,
+    markup: [
+      {
+        select: '[forTooltipTrigger]',
+        attributes: { 'data-state': 'open' },
+        pairs: { 'aria-describedby': '[forTooltipContent]' },
+      },
+      {
+        select: '[forTooltipContent]',
+        attributes: { role: 'tooltip', popover: 'manual', 'data-state': 'open' },
+        within: '[forTooltip]',
+      },
+      { select: '[forTooltipArrow]', attributes: { 'aria-hidden': 'true' } },
+    ],
+  },
+  {
+    component: KitHoverCardOpenFixture,
+    open: true,
+    markup: [
+      { select: '[forHoverCardTrigger]', attributes: { 'data-state': 'open' } },
+      {
+        select: '[forHoverCardContent]',
+        attributes: { popover: 'manual', 'data-state': 'open' },
+        within: '[forHoverCard]',
+      },
+      { select: '[forHoverCardArrow]', attributes: { 'aria-hidden': 'true' } },
     ],
   },
   {

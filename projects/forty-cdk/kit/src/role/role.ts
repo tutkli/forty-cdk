@@ -115,6 +115,8 @@ export interface RoleStates {
     readonly labelledby?: () => string | null;
     readonly describedby?: () => string | null;
   };
+  /** A description of the element that points at it. */
+  tooltip: Pick<CommonStates, 'label'>;
   /** Elements that belong together. */
   group: CommonStates & { readonly invalid?: () => boolean; readonly busy?: () => boolean };
 }

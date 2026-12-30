@@ -68,6 +68,7 @@ export {
 } from './drag/drag';
 export { mayClose, type VetoChannel, type Vetoes } from './popup/vetoes';
 export { hover, type Hover, type HoverGroup, type HoverOptions } from './popup/hover';
+export { peek, type Peek, type PeekOptions, peekTrigger } from './popup/peek';
 export { isolate, type Isolation } from './popup/isolate';
 export {
   type Arrow,

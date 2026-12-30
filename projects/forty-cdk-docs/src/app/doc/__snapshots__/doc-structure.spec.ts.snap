@@ -4742,7 +4742,7 @@ exports[`document structure > projects/forty-cdk/kit/README.md declares the sect
           "What it does",
         ],
         "role": "plain",
-        "rows": 10,
+        "rows": 11,
       },
     ],
     "title": "API",
@@ -4869,6 +4869,39 @@ exports[`document structure > projects/forty-cdk/kit-dropdown-menu/README.md dec
         ],
         "role": "plain",
         "rows": 2,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-hover-card/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [
+      {
+        "depth": 3,
+        "slug": "from-the-card-to-popup",
+      },
+    ],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 5,
+      },
+      {
+        "columns": [
+          "Published",
+          "Here",
+        ],
+        "role": "plain",
+        "rows": 6,
       },
     ],
     "title": "API",
@@ -5113,6 +5146,43 @@ exports[`document structure > projects/forty-cdk/kit-toolbar/README.md declares 
         ],
         "role": "plain",
         "rows": 4,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-tooltip/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [
+      {
+        "depth": 3,
+        "slug": "inside-a-button-a-label-or-a-menu-item",
+      },
+      {
+        "depth": 3,
+        "slug": "from-the-tooltip-to-popup",
+      },
+    ],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 5,
+      },
+      {
+        "columns": [
+          "Published",
+          "Here",
+        ],
+        "role": "plain",
+        "rows": 6,
       },
     ],
     "title": "API",

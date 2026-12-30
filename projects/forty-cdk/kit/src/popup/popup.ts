@@ -54,6 +54,8 @@ const LEAVING: ReadonlySet<Reason | null> = /* @__PURE__ */ new Set([
 
 /** The surfaces that are open. */
 const OPEN = /* @__PURE__ */ new Set<Element>();
+/** The popups that are giving focus back to their trigger. */
+const RETURNING = /* @__PURE__ */ new WeakSet<Popup>();
 /** The `Tab` presses that closed a surface and went on from its trigger. */
 const LEFT = /* @__PURE__ */ new WeakSet<Event>();
 
@@ -204,11 +206,21 @@ export function popup<R extends Reason = Reason>(
         }
       }
     },
-    focusBack: () => (origin?.isConnected ? origin : self.trigger()?.element)?.focus(),
+    focusBack: () => {
+      RETURNING.add(self);
+      try {
+        (origin?.isConnected ? origin : self.trigger()?.element)?.focus();
+      } finally {
+        RETURNING.delete(self);
+      }
+    },
   };
   const registered = inject(TRIGGERS).of(self);
   return self;
 }
+
+/** Whether the focus that is moving now is the one `target` gives back to its trigger. */
+export const isReturningFocus = (target: Popup): boolean => RETURNING.has(target);
 
 /**
  * What {@link opens} announces, and which keys it takes.
@@ -374,6 +386,11 @@ export interface SurfaceOptions {
    * not opened from it. One that was always takes it along. Default `false`.
    */
   readonly cascade?: () => boolean;
+  /**
+   * Whether a press or focus outside is not for it: it stays open, and the surface below hears it as
+   * if this one were not there. For a surface that closes in its own way, as with `peek()`.
+   */
+  readonly passive?: boolean;
 }
 
 /**
@@ -419,21 +436,27 @@ export function surface(target: Popup, options: SurfaceOptions): void {
   let closing: Event | null = null;
   const layer: OrderedLayer & OutsideSurface = {
     element,
+    get anchor() {
+      return target.trigger()?.element ?? null;
+    },
     opener: () => target.trigger()?.element ?? null,
     contains: (node) =>
       reaches(
         [
           element,
-          ...target.triggers().map((part) => part.element),
+          ...(options.passive ? [] : target.triggers().map((part) => part.element)),
           ...(options.isolate?.exempt() ?? []),
           ...(options.inside?.(node) ?? []),
         ],
         node,
       ),
-    owns: () => true,
+    owns: () => !options.passive,
     cascades: () => options.cascade?.() ?? false,
     isolated: options.isolate !== undefined,
     closedBy: (event) => {
+      if (options.passive) {
+        return false;
+      }
       outside.tell(event);
       return closing === event;
     },
@@ -477,7 +500,7 @@ export function surface(target: Popup, options: SurfaceOptions): void {
     target.focusBack();
     LEFT.add(event);
     const stops = event.shiftKey && !passes;
-    if (!stops) {
+    if (!stops && !options.passive) {
       outside.left(layer);
     }
     return stops;
@@ -510,7 +533,10 @@ export function surface(target: Popup, options: SurfaceOptions): void {
         page.addEventListener('keydown', onEscape);
         document.addEventListener('keydown', onEscape);
         OPEN.add(element);
-        undo.push(order.enter(layer), outside.listen(layer), () => OPEN.delete(element));
+        undo.push(order.enter(layer), () => OPEN.delete(element));
+        if (!options.passive) {
+          undo.push(outside.listen(layer));
+        }
         const release = options.isolate?.enter();
         if (release) {
           undo.push(release);

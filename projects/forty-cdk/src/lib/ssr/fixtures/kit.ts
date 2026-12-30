@@ -49,6 +49,18 @@ import {
   ForPopoverTitle,
   ForPopoverTrigger,
 } from 'forty-cdk/kit-popover';
+import {
+  ForHoverCard,
+  ForHoverCardArrow,
+  ForHoverCardContent,
+  ForHoverCardTrigger,
+} from 'forty-cdk/kit-hover-card';
+import {
+  ForTooltip,
+  ForTooltipArrow,
+  ForTooltipContent,
+  ForTooltipTrigger,
+} from 'forty-cdk/kit-tooltip';
 import { ForRadio, ForRadioGroup, ForRadioIndicator } from 'forty-cdk/kit-radio-group';
 import {
   ForSelect,
@@ -360,6 +372,30 @@ export class KitMenubarOpenFixture {}
   `,
 })
 export class KitPopoverOpenFixture {}
+
+@Component({
+  imports: [ForTooltip, ForTooltipArrow, ForTooltipContent, ForTooltipTrigger],
+  host: { 'data-fixture': 'kit-tooltip-open' },
+  template: `
+    <span forTooltip [open]="true">
+      <button forTooltipTrigger>Kit save</button>
+      <span forTooltipContent>Writes the file<span forTooltipArrow></span></span>
+    </span>
+  `,
+})
+export class KitTooltipOpenFixture {}
+
+@Component({
+  imports: [ForHoverCard, ForHoverCardArrow, ForHoverCardContent, ForHoverCardTrigger],
+  host: { 'data-fixture': 'kit-hover-card-open' },
+  template: `
+    <span forHoverCard [open]="true">
+      <a forHoverCardTrigger href="/ada">Kit Ada</a>
+      <span forHoverCardContent>Mathematician<span forHoverCardArrow></span></span>
+    </span>
+  `,
+})
+export class KitHoverCardOpenFixture {}
 
 @Component({
   imports: [
