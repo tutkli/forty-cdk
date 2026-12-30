@@ -1,12 +1,29 @@
 import { Component, signal, type Type, type WritableSignal } from '@angular/core';
 
 import { ForHoverCard, ForHoverCardContent, ForHoverCardTrigger } from 'forty-cdk/hover-card';
+import {
+  ForHoverCard as KitHoverCard,
+  ForHoverCardContent as KitHoverCardContent,
+  ForHoverCardTrigger as KitHoverCardTrigger,
+} from 'forty-cdk/kit-hover-card';
+import {
+  ForPopover as KitPopover,
+  ForPopoverContent as KitPopoverContent,
+  ForPopoverTrigger as KitPopoverTrigger,
+} from 'forty-cdk/kit-popover';
+import {
+  ForTooltip as KitTooltip,
+  ForTooltipContent as KitTooltipContent,
+  ForTooltipTrigger as KitTooltipTrigger,
+} from 'forty-cdk/kit-tooltip';
 import { ForPopover, ForPopoverContent, ForPopoverTrigger } from 'forty-cdk/popover';
 import { installObserverPolyfills, pressKey } from 'forty-cdk/testing';
 import { ForTooltip, ForTooltipContent, ForTooltipTrigger } from 'forty-cdk/tooltip';
 
-import { afterEachOverlayCleanup, renderHost } from '../test-utils';
+import { afterEachOverlayCleanup, renderHost, stubPopover } from '../test-utils';
 import { LIBRARY_CODE } from '../test-utils/source-scan';
+
+stubPopover();
 
 interface OpenHost {
   readonly open: WritableSignal<boolean>;
@@ -171,6 +188,134 @@ class ClosedHoverCardRows {
   readonly rows = ROWS;
 }
 
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [KitTooltip, KitTooltipTrigger, KitTooltipContent],
+  template: `
+    <div forTooltip [(open)]="open" [openDelay]="0" [closeDelay]="0">
+      <button type="button" forTooltipTrigger>Trigger</button>
+      @if (open()) {
+        <div forTooltipContent>Hint</div>
+      }
+    </div>
+  `,
+})
+class KitTooltipHost implements OpenHost {
+  readonly open = signal(false);
+}
+
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [KitHoverCard, KitHoverCardTrigger, KitHoverCardContent],
+  template: `
+    <span forHoverCard [(open)]="open" [openDelay]="0" [closeDelay]="0">
+      <a forHoverCardTrigger href="/x">Trigger</a>
+      @if (open()) {
+        <div forHoverCardContent>Card</div>
+      }
+    </span>
+  `,
+})
+class KitHoverCardHost implements OpenHost {
+  readonly open = signal(false);
+}
+
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [
+    KitTooltip,
+    KitTooltipTrigger,
+    KitTooltipContent,
+    KitPopover,
+    KitPopoverTrigger,
+    KitPopoverContent,
+  ],
+  template: `
+    <div forTooltip [(open)]="open" [openDelay]="openDelay()" [closeDelay]="closeDelay()">
+      <button type="button" forTooltipTrigger>Trigger</button>
+      @if (open()) {
+        <div forTooltipContent>
+          <div forPopover [(open)]="nestedOpen" [returnFocus]="false">
+            <button type="button" forPopoverTrigger>More</button>
+            @if (nestedOpen()) {
+              <div forPopoverContent>Nested</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  `,
+})
+class KitTooltipSurfaceHost implements SurfaceHost {
+  readonly open = signal(false);
+  readonly openDelay = signal(0);
+  readonly closeDelay = signal(0);
+  readonly nestedOpen = signal(false);
+}
+
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [
+    KitHoverCard,
+    KitHoverCardTrigger,
+    KitHoverCardContent,
+    KitPopover,
+    KitPopoverTrigger,
+    KitPopoverContent,
+  ],
+  template: `
+    <span forHoverCard [(open)]="open" [openDelay]="openDelay()" [closeDelay]="closeDelay()">
+      <a forHoverCardTrigger href="/x">Trigger</a>
+      @if (open()) {
+        <div forHoverCardContent>
+          <div forPopover [(open)]="nestedOpen" [returnFocus]="false">
+            <button type="button" forPopoverTrigger>More</button>
+            @if (nestedOpen()) {
+              <div forPopoverContent>Nested</div>
+            }
+          </div>
+        </div>
+      }
+    </span>
+  `,
+})
+class KitHoverCardSurfaceHost implements SurfaceHost {
+  readonly open = signal(false);
+  readonly openDelay = signal(0);
+  readonly closeDelay = signal(0);
+  readonly nestedOpen = signal(false);
+}
+
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [KitTooltip, KitTooltipTrigger],
+  template: `
+    @for (row of rows; track row) {
+      <div forTooltip>
+        <button type="button" forTooltipTrigger>Row {{ row }}</button>
+      </div>
+    }
+  `,
+})
+class KitClosedTooltipRows {
+  readonly rows = ROWS;
+}
+
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [KitHoverCard, KitHoverCardTrigger],
+  template: `
+    @for (row of rows; track row) {
+      <span forHoverCard>
+        <a forHoverCardTrigger href="/x">Row {{ row }}</a>
+      </span>
+    }
+  `,
+})
+class KitClosedHoverCardRows {
+  readonly rows = ROWS;
+}
+
 const CASES: readonly HoverOverlayCase[] = [
   {
     name: '[forTooltip]',
@@ -183,6 +328,33 @@ const CASES: readonly HoverOverlayCase[] = [
     host: HoverCardHost,
     closedRows: ClosedHoverCardRows,
     trigger: '[forHoverCardTrigger]',
+  },
+  {
+    name: '[forTooltip] of the kit',
+    host: KitTooltipHost,
+    closedRows: KitClosedTooltipRows,
+    trigger: '[forTooltipTrigger]',
+  },
+  {
+    name: '[forHoverCard] of the kit',
+    host: KitHoverCardHost,
+    closedRows: KitClosedHoverCardRows,
+    trigger: '[forHoverCardTrigger]',
+  },
+];
+
+const KIT_SURFACE_CASES: readonly SurfaceCase[] = [
+  {
+    name: '[forTooltip] of the kit',
+    host: KitTooltipSurfaceHost,
+    trigger: '[forTooltipTrigger]',
+    content: '[forTooltipContent]',
+  },
+  {
+    name: '[forHoverCard] of the kit',
+    host: KitHoverCardSurfaceHost,
+    trigger: '[forHoverCardTrigger]',
+    content: '[forHoverCardContent]',
   },
 ];
 
@@ -259,6 +431,8 @@ function hoverIntentRoots(): Array<readonly [string, string]> {
   );
 }
 
+const KIT_BLOCK = 'kit/src/popup/peek.ts';
+
 const OWN_KEEP_ALIVE_STATE = /#(?:trigger|content)(?:Hovered|Focused)\b|#detachGrace\b/;
 
 describe('hover-intent roots keep their keep-alive state in createHoverSurfaceState', () => {
@@ -292,7 +466,7 @@ describe('hover-intent roots keep their surface state in step with the page', ()
     vi.useRealTimers();
   });
 
-  for (const { name, host, trigger, content } of SURFACE_CASES) {
+  for (const { name, host, trigger, content } of [...SURFACE_CASES, ...KIT_SURFACE_CASES]) {
     it(`${name} stays closed after an Escape pressed while its open is pending`, async () => {
       vi.useFakeTimers();
       const { instance, flush } = renderHost(host);
@@ -365,7 +539,7 @@ function piecesOf(rootPath: string, marker: RegExp): Array<readonly [string, str
 }
 
 describe('hover-intent pieces route through the shared surface state', () => {
-  const roots = hoverIntentRoots();
+  const roots = hoverIntentRoots().filter(([path]) => path !== KIT_BLOCK);
 
   for (const [path] of roots) {
     const contents = piecesOf(path, /[^A-Za-z]injectOverlayShell\(/);

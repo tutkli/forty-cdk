@@ -337,7 +337,9 @@ export class DismissibleLayerStack {
    * one an outside interaction on that channel is dispatched to.
    */
   isTopmostForChannel(layer: DismissibleLayer, channel: DismissibleLayerChannel): boolean {
-    return this.#topmostForChannel(channel) === layer && this.#surfacesAbove(layer).length === 0;
+    return (
+      this.#topmostForChannel(channel) === layer && this.#surfacesAbove(layer, channel).length === 0
+    );
   }
 
   /**
@@ -373,9 +375,14 @@ export class DismissibleLayerStack {
     return false;
   }
 
-  /** The surfaces of the kit opened over `layer`. */
-  #surfacesAbove(layer: DismissibleLayer): readonly OrderedLayer[] {
-    return this.#order.above(layer).filter(({ closedBy }) => closedBy);
+  /** The surfaces of the kit opened over `layer`, or only the ones that hear `channel`. */
+  #surfacesAbove(
+    layer: DismissibleLayer,
+    channel?: DismissibleLayerChannel,
+  ): readonly OrderedLayer[] {
+    return this.#order
+      .above(layer)
+      .filter((other) => other.closedBy && (!channel || other.owns(channel)));
   }
 
   /**
@@ -384,7 +391,7 @@ export class DismissibleLayerStack {
    */
   #keptAbove(layer: DismissibleLayer, event: Event): boolean {
     const target = resolveEventTarget(event);
-    const surfaces = this.#surfacesAbove(layer);
+    const surfaces = this.#surfacesAbove(layer, 'pointer');
     if (surfaces.length === 0 || !target || this.containsFromLayer(layer, target)) {
       return false;
     }
@@ -394,7 +401,7 @@ export class DismissibleLayerStack {
 
   #onFocusOn(event: FocusEvent, target?: Node): void {
     const topmost = this.#topmostForChannel('focus');
-    if (topmost && this.#surfacesAbove(topmost).length === 0) {
+    if (topmost && this.#surfacesAbove(topmost, 'focus').length === 0) {
       topmost.handleFocusIn(event, target);
     }
   }

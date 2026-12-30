@@ -75,6 +75,14 @@ import {
   ForPopoverClose as KitPopoverClose,
 } from 'forty-cdk/kit-popover';
 import {
+  FOR_TOOLTIP_CONTEXT as KIT_TOOLTIP_CONTEXT,
+  ForTooltipArrow as KitTooltipArrow,
+} from 'forty-cdk/kit-tooltip';
+import {
+  FOR_HOVER_CARD_CONTEXT as KIT_HOVER_CARD_CONTEXT,
+  ForHoverCardArrow as KitHoverCardArrow,
+} from 'forty-cdk/kit-hover-card';
+import {
   FOR_TABS_CONTEXT as KIT_TABS_CONTEXT,
   ForTabsList as KitTabsList,
 } from 'forty-cdk/kit-tabs';
@@ -498,6 +506,24 @@ class ImpostorKitToggleGroupHost {}
 class ImpostorKitPopoverHost {}
 
 @Component({
+  host: { 'data-fixture': 'impostor-kit-tooltip-host' },
+  imports: [KitTooltipArrow],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_TOOLTIP_CONTEXT, useValue: {} }],
+  template: `<span forTooltipArrow></span>`,
+})
+class ImpostorKitTooltipHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-hover-card-host' },
+  imports: [KitHoverCardArrow],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_HOVER_CARD_CONTEXT, useValue: {} }],
+  template: `<span forHoverCardArrow></span>`,
+})
+class ImpostorKitHoverCardHost {}
+
+@Component({
   host: { 'data-fixture': 'impostor-kit-toolbar-host' },
   imports: [KitToolbarButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -864,6 +890,24 @@ const KIT_GUARDED: readonly GuardedRoot[] = [
     root: '[forPopover]',
     piece: 'ForPopoverClose',
     host: ImpostorKitPopoverHost,
+  },
+  {
+    entryPoint: 'kit-tooltip',
+    source: 'kit-tooltip/src/tooltip-context.ts',
+    calls: 2,
+    token: 'FOR_TOOLTIP_CONTEXT',
+    root: '[forTooltip]',
+    piece: 'ForTooltipArrow',
+    host: ImpostorKitTooltipHost,
+  },
+  {
+    entryPoint: 'kit-hover-card',
+    source: 'kit-hover-card/src/hover-card-context.ts',
+    calls: 2,
+    token: 'FOR_HOVER_CARD_CONTEXT',
+    root: '[forHoverCard]',
+    piece: 'ForHoverCardArrow',
+    host: ImpostorKitHoverCardHost,
   },
   {
     entryPoint: 'kit-toggle-group',
