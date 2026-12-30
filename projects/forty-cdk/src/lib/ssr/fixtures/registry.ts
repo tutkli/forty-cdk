@@ -89,6 +89,7 @@ import {
   KitDropdownMenuOpenFixture,
   KitMenuCheckableOpenFixture,
   KitMenubarOpenFixture,
+  KitPopoverOpenFixture,
   KitRadioGroupFixture,
   KitSelectOpenFixture,
   KitTabsFixture,
@@ -464,6 +465,27 @@ export const KIT_SSR_FIXTURES: readonly SsrFixture[] = [
         pairs: { 'aria-labelledby': '[forMenubarTrigger][value="edit"]' },
         within: '[forMenubar]',
       },
+    ],
+  },
+  {
+    component: KitPopoverOpenFixture,
+    open: true,
+    markup: [
+      {
+        select: '[forPopoverTrigger]',
+        attributes: { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'true' },
+        pairs: { 'aria-controls': '[forPopoverContent]' },
+      },
+      {
+        select: '[forPopoverContent]',
+        attributes: { role: 'dialog', popover: 'manual', 'data-state': 'open' },
+        pairs: {
+          'aria-labelledby': '[forPopoverTitle]',
+          'aria-describedby': '[forPopoverDescription]',
+        },
+        within: '[forPopover]',
+      },
+      { select: '[forPopoverArrow]', attributes: { 'aria-hidden': 'true' } },
     ],
   },
   {

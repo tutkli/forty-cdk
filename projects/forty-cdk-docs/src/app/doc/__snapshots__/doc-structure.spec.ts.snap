@@ -4742,7 +4742,7 @@ exports[`document structure > projects/forty-cdk/kit/README.md declares the sect
           "What it does",
         ],
         "role": "plain",
-        "rows": 9,
+        "rows": 10,
       },
     ],
     "title": "API",
@@ -4955,6 +4955,39 @@ exports[`document structure > projects/forty-cdk/kit-menubar/README.md declares 
         ],
         "role": "plain",
         "rows": 7,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
+exports[`document structure > projects/forty-cdk/kit-popover/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [
+      {
+        "depth": 3,
+        "slug": "from-the-popover-to-popup",
+      },
+    ],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 6,
+      },
+      {
+        "columns": [
+          "Published",
+          "Here",
+        ],
+        "role": "plain",
+        "rows": 6,
       },
     ],
     "title": "API",

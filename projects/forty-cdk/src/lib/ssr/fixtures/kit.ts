@@ -38,6 +38,17 @@ import {
   ForMenuSubTrigger,
 } from 'forty-cdk/kit-menu';
 import { ForMenubar, ForMenubarTrigger } from 'forty-cdk/kit-menubar';
+import {
+  ForPopover,
+  ForPopoverAnchor,
+  ForPopoverArrow,
+  ForPopoverClose,
+  ForPopoverContent,
+  ForPopoverDescription,
+  ForPopoverInitialFocus,
+  ForPopoverTitle,
+  ForPopoverTrigger,
+} from 'forty-cdk/kit-popover';
 import { ForRadio, ForRadioGroup, ForRadioIndicator } from 'forty-cdk/kit-radio-group';
 import {
   ForSelect,
@@ -321,6 +332,34 @@ export class KitContextMenuOpenFixture {}
   `,
 })
 export class KitMenubarOpenFixture {}
+
+@Component({
+  imports: [
+    ForPopover,
+    ForPopoverAnchor,
+    ForPopoverArrow,
+    ForPopoverClose,
+    ForPopoverContent,
+    ForPopoverDescription,
+    ForPopoverInitialFocus,
+    ForPopoverTitle,
+    ForPopoverTrigger,
+  ],
+  host: { 'data-fixture': 'kit-popover-open' },
+  template: `
+    <div forPopover [open]="true">
+      <span forPopoverAnchor><button forPopoverTrigger>Filters</button></span>
+      <div forPopoverContent>
+        <h2 forPopoverTitle>Kit filters</h2>
+        <p forPopoverDescription>Applied at once.</p>
+        <button forPopoverInitialFocus>Apply</button>
+        <button forPopoverClose>Close</button>
+        <span forPopoverArrow></span>
+      </div>
+    </div>
+  `,
+})
+export class KitPopoverOpenFixture {}
 
 @Component({
   imports: [

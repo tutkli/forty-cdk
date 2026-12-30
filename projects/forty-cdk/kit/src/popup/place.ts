@@ -2,6 +2,8 @@ import type { Signal } from '@angular/core';
 
 import {
   type FloatingAlign,
+  type FloatingArrowMiddleware,
+  floatingArrowMiddleware,
   type FloatingFallbackAxisSideDirection,
   floatingPositioner,
   type FloatingSide,
@@ -9,6 +11,34 @@ import {
 } from 'forty-cdk/core-anchored';
 
 import type { Popup } from './popup';
+
+/**
+ * An arrow of a surface, as {@link arrow} returns it.
+ *
+ * @experimental It can change in any version.
+ */
+export interface Arrow {
+  /** The element of the arrow, or `null` while there is none. */
+  readonly element: Signal<HTMLElement | null>;
+  /** Pixels it keeps from the corners of the surface. Default `0`. */
+  readonly padding?: Signal<number>;
+  /** What places it. It is for {@link beside} only. */
+  readonly middleware: (element: HTMLElement, padding: number) => unknown;
+}
+
+/**
+ * An arrow that points from the surface at its reference. Pass it to {@link BesideOptions.arrow}.
+ *
+ * The element goes inside the surface. It gets `data-side`, and it is placed on the edge that faces
+ * the reference: how far it comes out is `--for-floating-arrow-offset`.
+ *
+ * @experimental It can change in any version.
+ */
+export const arrow = (element: Signal<HTMLElement | null>, padding?: Signal<number>): Arrow => ({
+  element,
+  padding,
+  middleware: floatingArrowMiddleware,
+});
 
 /**
  * Where to put a surface. Everything is optional: by default, below and centred.
@@ -36,6 +66,8 @@ export interface BesideOptions {
   readonly hideWhenDetached?: Signal<boolean>;
   /** Whether it is clipped until its first position is known. Default `true`. */
   readonly clipUntilPositioned?: Signal<boolean>;
+  /** The arrow it points at the reference with, from {@link arrow}. */
+  readonly arrow?: Arrow;
   /** Called each time it opens, once it is in place. */
   readonly onFirstPosition?: () => void;
 }
@@ -60,9 +92,17 @@ export interface OverOptions {
  * @experimental It can change in any version.
  */
 export const beside =
-  (options: BesideOptions = {}) =>
+  ({ arrow, ...options }: BesideOptions = {}) =>
   ({ open, reference }: Popup): void =>
-    floatingPositioner({ ...options, open, reference, portal: false }).attach();
+    floatingPositioner({
+      ...options,
+      arrow: arrow?.element,
+      arrowPadding: arrow?.padding,
+      arrowMiddleware: arrow?.middleware as FloatingArrowMiddleware | undefined,
+      open,
+      reference,
+      portal: false,
+    }).attach();
 
 /**
  * Places a list over what its popup refers to, with the selected item on top of it.

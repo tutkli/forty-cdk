@@ -21,7 +21,7 @@ You still choose the pattern. Start from the [WAI-ARIA Authoring Practices Guide
 
 ## Browsers
 
-The surfaces of the kit need the [native popover](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API): Chrome and Edge 114, Safari 17 and Firefox 125, or later. This covers everything made with `surface()`, and so the menus, the select and the combobox of the kit.
+The surfaces of the kit need the [native popover](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API): Chrome and Edge 114, Safari 17 and Firefox 125, or later. This covers everything made with `surface()`, and so the menus, the popover, the select and the combobox of the kit.
 
 There is no fallback and no warning. In an older browser the surface opens, but it is painted among the elements around it, so one of them can clip it or cover it. If you support one, use the published primitives, which do not need the popover.
 
@@ -233,12 +233,13 @@ protected readonly dragged = drag<string, number>(this.list, {
 | `trigger()`, `controls()`         | Relate an element that opens it in its own way, or one that holds it, such as a text field                     |
 | `surface()`                       | Makes the element the surface: above the page, dismissed with `Escape` and outside presses, with focus managed |
 | `beside()`, `over()`              | Place the surface next to what it refers to, or a list with the selected item over it                          |
+| `arrow()`                         | An arrow for `beside()`, on the edge of the surface that faces the reference                                   |
 | `isolate()`                       | Makes the rest of the page inert while the surface is open                                                     |
 | `hover()`, `contextArea()`        | Open it by resting the pointer, or with a right click, a long press and `Shift+F10`                            |
 | `gate()`, `cause()`, `mayClose()` | Refuse a change of `open`, know why it is changing, and emit the cancelable outputs that go with it            |
 | `dismisses()`                     | Closes the popup on `Escape` from an element that works it from outside the surface                            |
 
-`popup.closedBy()` says why it closed. `PopupReason` has the reasons of the kit, and any other string is yours. To have all of them checked, name them: `popup<PopupReason | 'select'>(…)`. The menus, the select and the combobox export theirs as `ForMenuCloseReason`, `ForSelectCloseReason` and `ForComboboxCloseReason`.
+`popup.closedBy()` says why it closed. `PopupReason` has the reasons of the kit, and any other string is yours. To have all of them checked, name them: `popup<PopupReason | 'select'>(…)`. The menus, the popover, the select and the combobox export theirs as `ForMenuCloseReason`, `ForPopoverCloseReason`, `ForSelectCloseReason` and `ForComboboxCloseReason`.
 
 ## Rules for a piece
 
@@ -250,7 +251,7 @@ protected readonly dragged = drag<string, number>(this.list, {
 - **The user goes beside an item that leaves the list** while they are on it. With `whenGone: 'start'` they go to where the list is entered, usually the selected item.
 - **Ask the list with the event.** `indexAt(event)` and `keyedAt(event)` find an item inside an open shadow root, and `event.target` does not.
 - **A control beside the items keeps its keys.** In a text field of yours inside a list or a surface, typing and the arrows are for the field. `Tab` goes to the next control, and closes the surface when there is none.
-- **An outside press closes one surface and the ones it was opened from.** Another surface that is open on its own waits for the next press. `Escape` is for the surface opened last.
+- **An outside press closes one surface and the ones it was opened from.** Another surface that is open on its own waits for the next press, unless its `cascade` option says otherwise. `Escape` is for the surface opened last.
 - **Read your inputs inside functions.** They have no value yet while the directive is constructed, and that is why the options are functions or signals.
 - **Announce what the user cannot see.** When something changes away from where they are, such as the number of results, inject `LiveAnnouncer` from [`forty-cdk/visually-hidden`](../visually-hidden/README.md). `drag()` already announces its own changes.
 - **The surface mounts when you say.** Render it inside `@if (open())`, and keep `open` in a signal of the root.
@@ -258,7 +259,7 @@ protected readonly dragged = drag<string, number>(this.list, {
 
 ## What changes from the published primitives
 
-Eleven primitives are also available rebuilt on the kit, with the same names and selectors. They work beside the published ones in one app, as long as each family comes from a single place: do not mix pieces of `forty-cdk/select` with pieces of `forty-cdk/kit-select`.
+Twelve primitives are also available rebuilt on the kit, with the same names and selectors. They work beside the published ones in one app, as long as each family comes from a single place: do not mix pieces of `forty-cdk/select` with pieces of `forty-cdk/kit-select`.
 
 ### The surface stays where you write it
 

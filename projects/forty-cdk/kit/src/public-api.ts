@@ -69,7 +69,14 @@ export {
 export { mayClose, type VetoChannel, type Vetoes } from './popup/vetoes';
 export { hover, type Hover, type HoverGroup, type HoverOptions } from './popup/hover';
 export { isolate, type Isolation } from './popup/isolate';
-export { beside, type BesideOptions, over, type OverOptions } from './popup/place';
+export {
+  type Arrow,
+  arrow,
+  beside,
+  type BesideOptions,
+  over,
+  type OverOptions,
+} from './popup/place';
 export { type AreaOpening, contextArea, type ContextAreaOptions } from './popup/context-area';
 export {
   controls,

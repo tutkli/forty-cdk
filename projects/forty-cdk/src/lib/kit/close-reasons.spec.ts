@@ -2,6 +2,7 @@ import type { Popup, PopupReason } from 'forty-cdk/kit';
 import type { ForCombobox, ForComboboxCloseReason } from 'forty-cdk/kit-combobox';
 import type { ForMenu, ForMenuCloseReason, MenuRoot } from 'forty-cdk/kit-menu';
 import type { ForMenubarTrigger } from 'forty-cdk/kit-menubar';
+import type { ForPopover, ForPopoverCloseReason } from 'forty-cdk/kit-popover';
 import type { ForSelect, ForSelectCloseReason } from 'forty-cdk/kit-select';
 
 type ReasonOf<T extends { readonly popup: { closedBy(): unknown } }> = Exclude<
@@ -14,6 +15,7 @@ describe('the reasons a popup of the kit closes for', () => {
     expectTypeOf<ReasonOf<ForMenu>>().toEqualTypeOf<ForMenuCloseReason>();
     expectTypeOf<ReasonOf<MenuRoot>>().toEqualTypeOf<ForMenuCloseReason>();
     expectTypeOf<ReasonOf<ForMenubarTrigger>>().toEqualTypeOf<ForMenuCloseReason>();
+    expectTypeOf<ReasonOf<ForPopover>>().toEqualTypeOf<ForPopoverCloseReason>();
     expectTypeOf<ReasonOf<ForSelect<string>>>().toEqualTypeOf<ForSelectCloseReason>();
     expectTypeOf<ReasonOf<ForCombobox<string>>>().toEqualTypeOf<ForComboboxCloseReason>();
     expectTypeOf<string>().not.toExtend<ForMenuCloseReason>();

@@ -16,6 +16,7 @@ export const PARALLEL_TOKENS = {
   FOR_MENU_GROUP_CONTEXT: ['kit-menu', 'menu'],
   FOR_MENU_RADIO_GROUP_CONTEXT: ['kit-menu', 'menu'],
   FOR_MENU_RADIO_ITEM: ['kit-menu', 'menu'],
+  FOR_POPOVER_CONTEXT: ['kit-popover', 'popover'],
   FOR_RADIO_GROUP_CONTEXT: ['kit-radio-group', 'radio-group'],
   FOR_RADIO: ['kit-radio-group', 'radio-group'],
   FOR_SELECT_CONTEXT: ['kit-select', 'select'],

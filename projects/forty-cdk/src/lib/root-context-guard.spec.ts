@@ -71,6 +71,10 @@ import {
   ForSelectValue as KitSelectValue,
 } from 'forty-cdk/kit-select';
 import {
+  FOR_POPOVER_CONTEXT as KIT_POPOVER_CONTEXT,
+  ForPopoverClose as KitPopoverClose,
+} from 'forty-cdk/kit-popover';
+import {
   FOR_TABS_CONTEXT as KIT_TABS_CONTEXT,
   ForTabsList as KitTabsList,
 } from 'forty-cdk/kit-tabs';
@@ -485,6 +489,15 @@ class ImpostorKitTabsHost {}
 class ImpostorKitToggleGroupHost {}
 
 @Component({
+  host: { 'data-fixture': 'impostor-kit-popover-host' },
+  imports: [KitPopoverClose],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_POPOVER_CONTEXT, useValue: {} }],
+  template: `<button forPopoverClose></button>`,
+})
+class ImpostorKitPopoverHost {}
+
+@Component({
   host: { 'data-fixture': 'impostor-kit-toolbar-host' },
   imports: [KitToolbarButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -842,6 +855,15 @@ const KIT_GUARDED: readonly GuardedRoot[] = [
     root: '[forSelect]',
     piece: 'ForSelectValue',
     host: ImpostorKitSelectHost,
+  },
+  {
+    entryPoint: 'kit-popover',
+    source: 'kit-popover/src/popover-context.ts',
+    calls: 2,
+    token: 'FOR_POPOVER_CONTEXT',
+    root: '[forPopover]',
+    piece: 'ForPopoverClose',
+    host: ImpostorKitPopoverHost,
   },
   {
     entryPoint: 'kit-toggle-group',

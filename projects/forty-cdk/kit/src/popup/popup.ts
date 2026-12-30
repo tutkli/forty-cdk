@@ -369,6 +369,11 @@ export interface SurfaceOptions {
   readonly tabOut?: (event: KeyboardEvent) => boolean | null;
   /** Elements that are not outside, besides the surface and its triggers. */
   readonly inside?: (target: Node) => readonly Element[];
+  /**
+   * Whether a press outside that closes a surface opened over it closes it too, when that one was
+   * not opened from it. One that was always takes it along. Default `false`.
+   */
+  readonly cascade?: () => boolean;
 }
 
 /**
@@ -426,6 +431,8 @@ export function surface(target: Popup, options: SurfaceOptions): void {
         node,
       ),
     owns: () => true,
+    cascades: () => options.cascade?.() ?? false,
+    isolated: options.isolate !== undefined,
     closedBy: (event) => {
       outside.tell(event);
       return closing === event;

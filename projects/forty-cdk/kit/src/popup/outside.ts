@@ -18,6 +18,10 @@ export interface OutsideSurface {
    * `null` when that was not outside it.
    */
   hears(event: Event, node: Node): 'closed' | 'kept' | 'covered' | null;
+  /** Whether a press that closes a surface over it, not opened from it, goes on to it. */
+  cascades(): boolean;
+  /** Whether it cuts the page off, so a press that closes it goes no further. */
+  readonly isolated: boolean;
 }
 
 /** Tells the open surfaces what happens in the page. */
@@ -26,7 +30,7 @@ export interface Outside {
   listen(surface: OutsideSurface): () => void;
   /**
    * Tells the surfaces about an event, once: the last one opened, and while each one closes, the one
-   * it was opened from.
+   * it was opened from, or one that {@link OutsideSurface.cascades}.
    */
   tell(event: Event): void;
   /** Says that the user closed `surface` with a key that also takes focus out of it. */
@@ -79,7 +83,8 @@ export const OUTSIDE = /* @__PURE__ */ new InjectionToken<Outside>('POPUP_OUTSID
       let closed = known?.closed ?? null;
       let covered = false;
       for (const surface of [...surfaces].reverse()) {
-        if (closed && !related(closed, surface)) {
+        const cascades = pressing && !closed?.isolated && surface.cascades();
+        if (closed && !cascades && !related(closed, surface)) {
           break;
         }
         const heard = surface.hears(event, node);
