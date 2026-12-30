@@ -177,12 +177,21 @@ describe('the rail the published corpus renders', () => {
     guideSlugs: GUIDE_DOCS.map((doc) => doc.slug),
   });
 
-  function railOf(slug: string): readonly TocEntry[] {
-    const doc = SITE_DOCS.find((entry) => entry.slug === slug);
-    if (doc === undefined) {
+  const rendered = SITE_DOCS.map((doc) => ({
+    slug: doc.slug,
+    page: renderDocument(compile(doc), { routes }),
+  }));
+
+  function pageOf(slug: string): (typeof rendered)[number]['page'] {
+    const found = rendered.find((entry) => entry.slug === slug);
+    if (found === undefined) {
       throw new Error(`the corpus holds no document at ${slug}`);
     }
-    const page = renderDocument(compile(doc), { routes });
+    return found.page;
+  }
+
+  function railOf(slug: string): readonly TocEntry[] {
+    const page = pageOf(slug);
     return buildTocItems(
       page.sections.map((entry) => ({
         ring: entry.ring,
@@ -234,8 +243,7 @@ describe('the rail the published corpus renders', () => {
   it('resolves every anchor the flat rail resolved, across every document', () => {
     const lost: string[] = [];
     let grouped = 0;
-    for (const doc of SITE_DOCS) {
-      const page = renderDocument(compile(doc), { routes });
+    for (const { slug, page } of rendered) {
       const sections = page.sections.map((entry) => ({
         ring: entry.ring,
         item: { title: entry.title, slug: entry.slug },
@@ -251,7 +259,7 @@ describe('the rail the published corpus renders', () => {
       lost.push(
         ...sections
           .filter((entry) => !anchors.has(entry.item.slug))
-          .map((entry) => `${doc.slug}#${entry.item.slug}`),
+          .map((entry) => `${slug}#${entry.item.slug}`),
       );
     }
 
@@ -262,8 +270,7 @@ describe('the rail the published corpus renders', () => {
   it('lists every entry in the order the document writes it, across every one', () => {
     const backwards: string[] = [];
     let ranked = 0;
-    for (const doc of SITE_DOCS) {
-      const page = renderDocument(compile(doc), { routes });
+    for (const { slug, page } of rendered) {
       const sections = page.sections.map((entry) => ({
         ring: entry.ring,
         item: { title: entry.title, slug: entry.slug },
@@ -279,7 +286,7 @@ describe('the rail the published corpus renders', () => {
           }
           ranked += 1;
           if (at < furthest) {
-            backwards.push(`${doc.slug}: #${entry.slug} listed below #${previous}`);
+            backwards.push(`${slug}: #${entry.slug} listed below #${previous}`);
           }
           furthest = at;
           previous = entry.slug;
@@ -292,8 +299,7 @@ describe('the rail the published corpus renders', () => {
   });
 
   it('leaves the ⌘K index reaching every section, grouped or not', () => {
-    const doc = SITE_DOCS.find((entry) => entry.slug === 'select')!;
-    const page = renderDocument(compile(doc), { routes });
+    const page = pageOf('select');
     const nested = groupOf(railOf('select')).children!.map((child) => child.slug);
     const entries = buildSearchEntries(
       [
