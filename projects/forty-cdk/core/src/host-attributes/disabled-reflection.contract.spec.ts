@@ -51,6 +51,10 @@ import {
   ForDropdownMenu as KitDropdownMenu,
   ForDropdownMenuTrigger as KitDropdownMenuTrigger,
 } from 'forty-cdk/kit-dropdown-menu';
+import {
+  ForPopover as KitPopover,
+  ForPopoverTrigger as KitPopoverTrigger,
+} from 'forty-cdk/kit-popover';
 
 import { LIBRARY_CODE } from '../../../src/test-utils/source-scan';
 
@@ -501,6 +505,19 @@ class KitDropdownMenuTriggerHost {
   readonly disabled = signal(false);
 }
 
+@Component({
+  host: { 'data-fixture': 'kit' },
+  imports: [KitPopover, KitPopoverTrigger],
+  template: `
+    <div forPopover>
+      <button forPopoverTrigger [disabled]="disabled()" data-testid="target">Open</button>
+    </div>
+  `,
+})
+class KitPopoverTriggerHost {
+  readonly disabled = signal(false);
+}
+
 interface HostCase<T> {
   readonly fixture: Type<T>;
   readonly providers?: Provider[];
@@ -540,6 +557,7 @@ const LOCAL_INPUT_HOSTS: Readonly<Record<string, HostCase<LocalInputHost>>> = {
   'input/src/input.ts': { fixture: InputHost },
   'input/src/textarea.ts': { fixture: TextareaHost },
   'kit-dropdown-menu/src/dropdown-menu-trigger.ts': { fixture: KitDropdownMenuTriggerHost },
+  'kit-popover/src/popover-trigger.ts': { fixture: KitPopoverTriggerHost },
   'number-input/src/number-input.ts': { fixture: NumberInputRootHost },
   'pagination/src/pagination-item.ts': { fixture: PaginationItemHost },
   'popover/src/popover-trigger.ts': { fixture: PopoverTriggerHost },

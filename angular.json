@@ -92,6 +92,7 @@
               "../kit-dropdown-menu/src/**/*.spec.ts",
               "../kit-context-menu/src/**/*.spec.ts",
               "../kit-menubar/src/**/*.spec.ts",
+              "../kit-popover/src/**/*.spec.ts",
               "../kit-toolbar/src/**/*.spec.ts",
               "../kit-toggle-group/src/**/*.spec.ts",
               "../kit-select/src/**/*.spec.ts",

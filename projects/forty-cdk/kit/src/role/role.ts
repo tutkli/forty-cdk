@@ -110,6 +110,11 @@ export interface RoleStates {
   };
   /** Controls that share a tab stop. */
   toolbar: OrientableStates;
+  /** A window over the page. */
+  dialog: Pick<CommonStates, 'label'> & {
+    readonly labelledby?: () => string | null;
+    readonly describedby?: () => string | null;
+  };
   /** Elements that belong together. */
   group: CommonStates & { readonly invalid?: () => boolean; readonly busy?: () => boolean };
 }
