@@ -26,6 +26,11 @@ import {
   ForSelectContent as KitSelectContent,
   ForSelectTrigger as KitSelectTrigger,
 } from 'forty-cdk/kit-select';
+import {
+  ForTimePicker as KitTimePicker,
+  ForTimePickerContent as KitTimePickerContent,
+  ForTimePickerTrigger as KitTimePickerTrigger,
+} from 'forty-cdk/kit-time-picker';
 
 interface PopupHost {
   readonly labelled: WritableSignal<boolean>;
@@ -286,6 +291,30 @@ class TimePickerHost implements PopupHost {
 }
 
 @Component({
+  host: { 'data-fixture': 'kit-time-picker' },
+  imports: [ForField, ForLabel, KitTimePicker, KitTimePickerTrigger, KitTimePickerContent],
+  providers: [provideNativeDateAdapter()],
+  template: `
+    <div forField>
+      @if (labelled()) {
+        <span forLabel id="label">Label</span>
+      }
+      <div forTimePicker [(open)]="open">
+        <button forTimePickerTrigger id="control" [attr.aria-label]="name()">Value</button>
+        @if (open()) {
+          <div forTimePickerContent data-test-id="popup"></div>
+        }
+      </div>
+    </div>
+  `,
+})
+class KitTimePickerHost implements PopupHost {
+  readonly labelled = signal(false);
+  readonly name = signal<string | null>(null);
+  readonly open = signal(false);
+}
+
+@Component({
   imports: [ForSelect, ForSelectTrigger, ForSelectContent],
   template: `
     <span id="caption">Caption</span>
@@ -308,6 +337,7 @@ const HOSTS: readonly (readonly [string, Type<PopupHost>])[] = [
   ['kit combobox picker', KitPickerHost],
   ['date picker', DatePickerHost],
   ['time picker', TimePickerHost],
+  ['kit time picker', KitTimePickerHost],
 ];
 
 afterEachOverlayCleanup();

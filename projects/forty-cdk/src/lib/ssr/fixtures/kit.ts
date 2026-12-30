@@ -74,6 +74,15 @@ import {
   ForSelectTrigger,
   ForSelectValue,
 } from 'forty-cdk/kit-select';
+import {
+  ForTimePicker,
+  ForTimePickerAnchor,
+  ForTimePickerContent,
+  ForTimePickerOption,
+  ForTimePickerTrigger,
+  ForTimePickerValue,
+} from 'forty-cdk/kit-time-picker';
+import { provideNativeDateAdapter } from 'forty-cdk/date-adapter';
 import { ForTabs, ForTabsContent, ForTabsList, ForTabsTrigger } from 'forty-cdk/kit-tabs';
 import { ForToggleGroup, ForToggleGroupItem } from 'forty-cdk/kit-toggle-group';
 import {
@@ -372,6 +381,34 @@ export class KitMenubarOpenFixture {}
   `,
 })
 export class KitPopoverOpenFixture {}
+
+@Component({
+  imports: [
+    ForTimePicker,
+    ForTimePickerAnchor,
+    ForTimePickerContent,
+    ForTimePickerOption,
+    ForTimePickerTrigger,
+    ForTimePickerValue,
+  ],
+  providers: [provideNativeDateAdapter()],
+  host: { 'data-fixture': 'kit-time-picker-open' },
+  template: `
+    <div forTimePicker [open]="true" [step]="60" #picker="forTimePicker">
+      <span forTimePickerAnchor>
+        <button forTimePickerTrigger>
+          Kit time <span forTimePickerValue placeholder="Pick a time"></span>
+        </button>
+      </span>
+      <div forTimePickerContent>
+        @for (slot of picker.slots(); track slot.id) {
+          <div forTimePickerOption [value]="slot.value">{{ slot.label }}</div>
+        }
+      </div>
+    </div>
+  `,
+})
+export class KitTimePickerOpenFixture {}
 
 @Component({
   imports: [ForTooltip, ForTooltipArrow, ForTooltipContent, ForTooltipTrigger],

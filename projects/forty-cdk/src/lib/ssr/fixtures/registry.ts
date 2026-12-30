@@ -94,6 +94,7 @@ import {
   KitRadioGroupFixture,
   KitSelectOpenFixture,
   KitTabsFixture,
+  KitTimePickerOpenFixture,
   KitToggleGroupFixture,
   KitToolbarFixture,
   KitTooltipOpenFixture,
@@ -505,6 +506,25 @@ export const KIT_SSR_FIXTURES: readonly SsrFixture[] = [
         within: '[forTooltip]',
       },
       { select: '[forTooltipArrow]', attributes: { 'aria-hidden': 'true' } },
+    ],
+  },
+  {
+    component: KitTimePickerOpenFixture,
+    open: true,
+    markup: [
+      {
+        select: '[forTimePickerTrigger]',
+        attributes: { role: 'combobox', 'aria-haspopup': 'listbox', 'aria-expanded': 'true' },
+        pairs: { 'aria-controls': '[forTimePickerContent]' },
+        within: '[forTimePickerAnchor]',
+      },
+      {
+        select: '[forTimePickerContent]',
+        attributes: { role: 'listbox', popover: 'manual', 'data-state': 'open' },
+        pairs: { 'aria-labelledby': '[forTimePickerTrigger]' },
+        within: '[forTimePicker]',
+      },
+      { select: '[forTimePickerOption]', attributes: { role: 'option' } },
     ],
   },
   {

@@ -75,6 +75,7 @@
       "forty-cdk/kit-toggle-group": ["../forty-cdk/kit-toggle-group/src/public-api.ts"],
       "forty-cdk/kit-select": ["../forty-cdk/kit-select/src/public-api.ts"],
       "forty-cdk/kit-tabs": ["../forty-cdk/kit-tabs/src/public-api.ts"],
+      "forty-cdk/kit-time-picker": ["../forty-cdk/kit-time-picker/src/public-api.ts"],
       "forty-cdk/kit-radio-group": ["../forty-cdk/kit-radio-group/src/public-api.ts"],
       "forty-cdk/kit-combobox": ["../forty-cdk/kit-combobox/src/public-api.ts"],
       "forty-cdk/kit-tree": ["../forty-cdk/kit-tree/src/public-api.ts"],

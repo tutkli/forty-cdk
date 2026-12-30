@@ -5113,6 +5113,39 @@ exports[`document structure > projects/forty-cdk/kit-tabs/README.md declares the
 ]
 `;
 
+exports[`document structure > projects/forty-cdk/kit-time-picker/README.md declares the sections and table shapes it declared before 1`] = `
+[
+  {
+    "headings": [
+      {
+        "depth": 3,
+        "slug": "from-overlay-to-popup",
+      },
+    ],
+    "slug": "api",
+    "tables": [
+      {
+        "columns": [
+          "Where",
+          "Difference",
+        ],
+        "role": "plain",
+        "rows": 8,
+      },
+      {
+        "columns": [
+          "Published",
+          "Here",
+        ],
+        "role": "plain",
+        "rows": 8,
+      },
+    ],
+    "title": "API",
+  },
+]
+`;
+
 exports[`document structure > projects/forty-cdk/kit-toggle-group/README.md declares the sections and table shapes it declared before 1`] = `
 [
   {

@@ -61,7 +61,7 @@ Seven entry points are shared rather than per-primitive:
 - **[`forty-cdk/id-salt`](../../projects/forty-cdk/id-salt/README.md)**: the `FOR_ID_SALT` token and `provideForIdSalt`, which give each forty-cdk app on a page its own id salt. Import the provider from here rather than from `forty-cdk/shared`, for the same startup reason.
 - **`forty-cdk/internationalized-date`**: the `@internationalized/date` calendar adapters, kept apart so only consumers who provide one need that peer.
 - **[`forty-cdk/testing`](../../projects/forty-cdk/testing/README.md)**: spec helpers for code built on forty-cdk, such as browser-shaped keyboard and pointer events and stubs for the browser APIs jsdom lacks.
-- **[`forty-cdk/kit`](../../projects/forty-cdk/kit/README.md)**: experimental. The blocks to build your own primitives with, beside fourteen primitives rebuilt on them in `forty-cdk/kit-<primitive>`. It can change in any version.
+- **[`forty-cdk/kit`](../../projects/forty-cdk/kit/README.md)**: experimental. The blocks to build your own primitives with, beside fifteen primitives rebuilt on them in `forty-cdk/kit-<primitive>`. It can change in any version.
 
 ## Angular version support
 

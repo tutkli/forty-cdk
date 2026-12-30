@@ -126,6 +126,7 @@ describe('root provider helpers (meta-guard)', () => {
       'ForTableRow',
       'ForTimeField',
       'ForTimePicker',
+      'ForTimePicker',
       'ForTimeRangeFieldEnd',
       'ForTimeRangeFieldStart',
       'ForToolbar',

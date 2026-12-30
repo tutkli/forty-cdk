@@ -71,6 +71,11 @@ import {
   ForSelectValue as KitSelectValue,
 } from 'forty-cdk/kit-select';
 import {
+  FOR_TIME_PICKER_CONTEXT as KIT_TIME_PICKER_CONTEXT,
+  ForTimePickerTrigger as KitTimePickerTrigger,
+  ForTimePickerValue as KitTimePickerValue,
+} from 'forty-cdk/kit-time-picker';
+import {
   FOR_POPOVER_CONTEXT as KIT_POPOVER_CONTEXT,
   ForPopoverClose as KitPopoverClose,
 } from 'forty-cdk/kit-popover';
@@ -459,6 +464,24 @@ class ImpostorKitSelectHost {}
   template: `<button forSelectTrigger></button>`,
 })
 class ImpostorKitSelectTriggerHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-time-picker-host' },
+  imports: [KitTimePickerValue],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_TIME_PICKER_CONTEXT, useValue: {} }],
+  template: `<span forTimePickerValue></span>`,
+})
+class ImpostorKitTimePickerHost {}
+
+@Component({
+  host: { 'data-fixture': 'impostor-kit-time-picker-trigger-host' },
+  imports: [KitTimePickerTrigger],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: KIT_TIME_PICKER_CONTEXT, useValue: {} }],
+  template: `<button forTimePickerTrigger></button>`,
+})
+class ImpostorKitTimePickerTriggerHost {}
 
 @Component({
   host: { 'data-fixture': 'impostor-kit-combobox-host' },
@@ -883,6 +906,15 @@ const KIT_GUARDED: readonly GuardedRoot[] = [
     host: ImpostorKitSelectHost,
   },
   {
+    entryPoint: 'kit-time-picker',
+    source: 'kit-time-picker/src/time-picker-context.ts',
+    calls: 2,
+    token: 'FOR_TIME_PICKER_CONTEXT',
+    root: '[forTimePicker]',
+    piece: 'ForTimePickerValue',
+    host: ImpostorKitTimePickerHost,
+  },
+  {
     entryPoint: 'kit-popover',
     source: 'kit-popover/src/popover-context.ts',
     calls: 2,
@@ -1290,6 +1322,7 @@ describe('split-root context guard', () => {
   for (const [entryPoint, piece, host] of [
     ['kit-select', 'ForSelectTrigger', ImpostorKitSelectTriggerHost],
     ['kit-combobox', 'ForComboboxTrigger', ImpostorKitComboboxTriggerHost],
+    ['kit-time-picker', 'ForTimePickerTrigger', ImpostorKitTimePickerTriggerHost],
   ] as const) {
     it(`fails ${piece} of ${entryPoint}, which may name its root explicitly`, () => {
       expect(() => renderHost(host)).toThrow(expectedFailure({ ...entryFor(entryPoint), piece }));

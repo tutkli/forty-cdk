@@ -888,7 +888,7 @@ describe('native form reset (#2432)', () => {
     const DRAFT_HOLDER =
       /\bnew\s+(?:DateFieldEngine|TimeFieldEngine|RangeFieldComposer)\b|\bprovide:\s*FOR_(?:DATE|TIME)_FIELD_HOST\b/;
     const DRAFT_RESET =
-      /\binjectNativeFormResetToInitial\(\s*this\.value,\s*\(\)\s*=>\s*this\.reset\(\)/;
+      /\binjectNativeFormResetToInitial\(\s*this\.#?value,\s*\(\)\s*=>\s*this\.reset\(\)/;
 
     const submittingControls = () =>
       [...LIBRARY_CODE]

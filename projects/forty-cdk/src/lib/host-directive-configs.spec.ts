@@ -63,6 +63,11 @@ import {
 } from 'forty-cdk/time-picker';
 
 import {
+  FOR_TIME_PICKER_HOST_DIRECTIVE_INPUTS as KIT_TIME_PICKER_INPUTS,
+  FOR_TIME_PICKER_HOST_DIRECTIVE_OUTPUTS as KIT_TIME_PICKER_OUTPUTS,
+  ForTimePicker as KitTimePicker,
+} from 'forty-cdk/kit-time-picker';
+import {
   FOR_INPUT_HOST_DIRECTIVE_INPUTS,
   FOR_INPUT_HOST_DIRECTIVE_OUTPUTS,
   FOR_TEXTAREA_HOST_DIRECTIVE_INPUTS,
@@ -279,6 +284,12 @@ const cases: readonly ConfigCase[] = [
     directive: KitToggleGroup,
     inputs: KIT_TOGGLE_GROUP_INPUTS,
     outputs: KIT_TOGGLE_GROUP_OUTPUTS,
+  },
+  {
+    name: 'ForTimePicker of the kit',
+    directive: KitTimePicker,
+    inputs: KIT_TIME_PICKER_INPUTS,
+    outputs: KIT_TIME_PICKER_OUTPUTS,
   },
 ];
 
