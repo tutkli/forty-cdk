@@ -36,8 +36,8 @@ export interface Entry<T> {
   readonly disabled: boolean;
   /** What the element shows. */
   text(): string;
-  /** What typing looks for. */
-  search(): string;
+  /** What typing looks for. With several texts, any of them is found. */
+  search(): string | readonly string[];
 }
 
 const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
@@ -46,7 +46,7 @@ const TAB_REACHES = new WeakMap<Element, () => boolean>();
 interface DataSource<T> {
   readonly isDisabled: (value: T) => boolean;
   readonly text: (value: T, at: number) => string;
-  readonly search?: (value: T) => string;
+  readonly search?: (value: T) => string | readonly string[];
 }
 
 /** The entry of a value of the data. It reads what it says when asked: a list can have thousands. */
@@ -65,7 +65,7 @@ class DataEntry<T> implements Entry<T> {
     return this.source.text(this.value, this.at);
   }
 
-  search(): string {
+  search(): string | readonly string[] {
     return this.source.search?.(this.value) ?? this.text();
   }
 }
@@ -76,7 +76,7 @@ interface Mounted<T> {
   readonly value: () => T | Unset;
   readonly disabled: () => boolean;
   readonly text: () => string;
-  readonly search: () => string;
+  readonly search: () => string | readonly string[];
   readonly label: () => string | null;
 }
 
@@ -153,8 +153,8 @@ export interface ItemsOptions<T> {
   readonly isDisabled?: (value: T) => boolean;
   /** The text of one value of {@link from}. */
   readonly text?: (value: T) => string;
-  /** What typing looks for in one value of {@link from}, when it is not {@link text}. */
-  readonly search?: (value: T) => string;
+  /** What typing looks for in one value of {@link from}, when it is not {@link text}: one or several. */
+  readonly search?: (value: T) => string | readonly string[];
   /** Called to show the item at an index whose element is not mounted. */
   readonly scrollTo?: (index: number) => void;
   /**
@@ -624,8 +624,8 @@ export interface ItemOptions<T> {
   readonly disabled?: () => boolean;
   /** What the element shows, for a list that is searched or shown elsewhere. */
   readonly text?: () => string;
-  /** What typing looks for, when it is not {@link text}. */
-  readonly search?: () => string;
+  /** What typing looks for, when it is not {@link text}: one text or several. */
+  readonly search?: () => string | readonly string[];
   /**
    * The text it gives its value instead of the one the list has for it, or `null` for none. It stays
    * after the element unmounts while the list remembers the value.

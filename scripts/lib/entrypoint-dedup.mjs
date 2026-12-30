@@ -23,6 +23,7 @@ export const PARALLEL_TOKENS = {
   FOR_SELECT_CONTEXT: ['kit-select', 'select'],
   FOR_SELECT_OPTION: ['kit-select', 'select'],
   FOR_TABS_CONTEXT: ['kit-tabs', 'tabs'],
+  FOR_TIME_PICKER_CONTEXT: ['kit-time-picker', 'time-picker'],
   FOR_TOGGLE_GROUP_CONTEXT: ['kit-toggle-group', 'toggle'],
   FOR_TOOLBAR_CONTEXT: ['kit-toolbar', 'toolbar'],
   FOR_TOOLTIP_CONTEXT: ['kit-tooltip', 'tooltip'],

@@ -248,6 +248,10 @@
         "./dist/forty-cdk/kit-tabs",
         "./projects/forty-cdk/kit-tabs/src/public-api.ts"
       ],
+      "forty-cdk/kit-time-picker": [
+        "./dist/forty-cdk/kit-time-picker",
+        "./projects/forty-cdk/kit-time-picker/src/public-api.ts"
+      ],
       "forty-cdk/kit-radio-group": [
         "./dist/forty-cdk/kit-radio-group",
         "./projects/forty-cdk/kit-radio-group/src/public-api.ts"

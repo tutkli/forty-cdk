@@ -42,6 +42,7 @@ describe('picker source host adoption (meta-guard, #2226)', () => {
     expect([...queriedTokens()].sort()).toEqual(['FOR_CALENDAR_CONTEXT', 'FOR_TIME_VALUE_SOURCE']);
     expect(projectedSources()).toEqual([
       'calendar/src/calendar.ts',
+      'kit-time-picker/src/time-picker.ts',
       'time-field/src/time-field.ts',
       'time-picker/src/time-picker.ts',
     ]);

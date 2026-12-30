@@ -529,6 +529,11 @@ export const routes: Routes = [
     loadComponent: () => import('./fixtures/kit-popover.fixture').then((m) => m.KitPopoverFixture),
   },
   {
+    path: 'kit-time-picker',
+    loadComponent: () =>
+      import('./fixtures/kit-time-picker.fixture').then((m) => m.KitTimePickerFixture),
+  },
+  {
     path: 'kit-toolbar',
     loadComponent: () => import('./fixtures/kit-toolbar.fixture').then((m) => m.KitToolbarFixture),
   },

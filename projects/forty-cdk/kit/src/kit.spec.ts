@@ -1027,3 +1027,72 @@ describe('kit: elements that keep Tab among them', () => {
     expect([...el.querySelectorAll('[kitTaken]')].map(({ id }) => id)).toEqual(['given', 'own']);
   });
 });
+
+@Directive({ selector: '[kitSometimes]' })
+class Sometimes {
+  readonly on = signal(true);
+
+  constructor() {
+    role('combobox', { required: () => true }, () => this.on());
+  }
+}
+
+@Component({
+  host: { 'data-fixture': 'kit-sometimes' },
+  imports: [Sometimes],
+  template: `<button kitSometimes></button>`,
+})
+class SometimesHost {
+  readonly piece = viewChild.required(Sometimes);
+}
+
+describe('kit: a role the element has only at times', () => {
+  it('goes away with its states, and comes back', () => {
+    const { fixture, instance, query } = renderHost(SometimesHost);
+    const button = query('button')!;
+    expect(button.getAttribute('role')).toBe('combobox');
+    expect(button.getAttribute('aria-required')).toBe('true');
+
+    instance.piece().on.set(false);
+    fixture.detectChanges();
+    expect(button.hasAttribute('role')).toBe(false);
+    expect(button.hasAttribute('aria-required')).toBe(false);
+
+    instance.piece().on.set(true);
+    fixture.detectChanges();
+    expect(button.getAttribute('role')).toBe('combobox');
+  });
+});
+
+@Directive({ selector: '[kitTimes]' })
+class Times {
+  readonly found = signal<string | null>(null);
+  readonly list = items<string>({
+    from: () => ['01:00', '06:00', '12:00'],
+    search: (time) => [time, time.replace(/^0/, '')],
+  });
+
+  constructor() {
+    typeahead(() => this.list, {
+      from: () => -1,
+      onMatch: (index) => this.found.set(this.list.known()[index]!.value as string),
+    });
+  }
+}
+
+@Component({
+  host: { 'data-fixture': 'kit-times' },
+  imports: [Times],
+  template: `<button kitTimes></button>`,
+})
+class TimesHost {
+  readonly times = viewChild.required(Times);
+}
+
+describe('kit: an item that is found by several texts', () => {
+  it.each(['06', '6'])('finds it by %s', (typed) => {
+    const { instance, query } = renderHost(TimesHost);
+    [...typed].forEach((key) => pressKey(query('button')!, key));
+    expect(instance.times().found()).toBe('06:00');
+  });
+});

@@ -75,6 +75,7 @@ const FORMS_ENTRY_POINTS = [
   'kit-combobox',
   'kit-radio-group',
   'kit-select',
+  'kit-time-picker',
   'kit-toggle-group',
   'listbox',
   'number-input',

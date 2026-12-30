@@ -134,14 +134,19 @@ const REPORTED_WHEN_FALSE: ReadonlySet<string> = /* @__PURE__ */ new Set([
 ]);
 
 /**
- * Gives the element a role together with the ARIA states that role takes.
+ * Gives the element a role together with the ARIA states that role takes, while `when` says so.
  *
  * @experimental It can change in any version.
  */
-export function role<R extends keyof RoleStates>(name: R, states: RoleStates[R]): void {
+export function role<R extends keyof RoleStates>(
+  name: R,
+  states: RoleStates[R],
+  when: () => boolean = () => true,
+): void {
   const self = host();
-  self.attr('role', () => name);
-  for (const [state, read] of Object.entries(states) as [string, () => AttributeValue][]) {
+  self.attr('role', () => (when() ? name : null));
+  for (const [state, value] of Object.entries(states) as [string, () => AttributeValue][]) {
+    const read = (): AttributeValue => (when() ? value() : null);
     const attribute = `aria-${state}`;
     if (CONSUMER_FIRST.has(state)) {
       self.attr(attribute, () => read() || null);

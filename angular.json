@@ -99,6 +99,7 @@
               "../kit-toggle-group/src/**/*.spec.ts",
               "../kit-select/src/**/*.spec.ts",
               "../kit-tabs/src/**/*.spec.ts",
+              "../kit-time-picker/src/**/*.spec.ts",
               "../kit-radio-group/src/**/*.spec.ts",
               "../kit-combobox/src/**/*.spec.ts",
               "../kit-tree/src/**/*.spec.ts",
