@@ -78,7 +78,7 @@
     "@angular/platform-server": "^22.3.2",
     "@angular/ssr": "^22.3.0",
     "@floating-ui/dom": "^1.8.0",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.1",
     "@tanstack/virtual-core": "^3.19.13",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^5.1.2",
