@@ -80,7 +80,7 @@
     "@floating-ui/dom": "^1.8.0",
     "@playwright/test": "^1.65.1",
     "@tanstack/virtual-core": "^3.19.13",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.16.0",
